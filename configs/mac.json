@@ -1,0 +1,22 @@
+{
+  "model": "gpt-oss:20b",
+  "runtime": "Ollama",
+  "endpoint": "http://127.0.0.1:11434",
+  "context_tokens": 65536,
+  "thinking": "medium",
+  "image": "local-coding-agent:0.4.0",
+  "coding": {
+    "calls": 96,
+    "output_tokens": 96000,
+    "response_tokens": 4096,
+    "seconds": 2400,
+    "tool_seconds": 180
+  },
+  "review": {
+    "calls": 32,
+    "output_tokens": 32000,
+    "response_tokens": 4096,
+    "seconds": 1200,
+    "tool_seconds": 180
+  }
+}

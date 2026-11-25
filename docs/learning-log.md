@@ -1,0 +1,254 @@
+# Learning and issue log
+
+Started 2026-11-25, before dependency installation or service setup.
+
+Current status: historical task and Mac enforcement qualified. Two Qwen settings and two gpt-oss settings failed and are preserved; a dense local candidate is being prepared. See the final phase entries and immutable attempt reports for actual outcomes. Final Dell validation remains pending.
+
+Every phase records: phase and issue ID; environment and versions; expected and observed behavior; reproduction and evidence; workshop impact; confirmed cause versus hypothesis; attempted fixes and outcomes; resolution and verification; elapsed time and limitations; product, documentation, or enablement lesson. Do not put private host details or credentials here.
+
+## DISC-001 — Mac environment discovery
+
+- Phase/type: environment preparation; successful read-only inventory with readiness gaps. Implementation environment, not an agent failure.
+- Environment: macOS 26.7.1 build 25G241, arm64; MacBook Pro, M4 Pro; 14 CPU cores (10 performance, 4 efficiency), 20 GPU cores; 48 GB unified memory. Dedicated VRAM is not applicable. Data volume reports 926 GiB total, 358 GiB used, 530 GiB available; these APFS figures are not additive capacity guarantees.
+- Versions: Ollama client 0.40.5; Docker client 29.9.1; uv 0.11.29; default Python 3.14.6; Node 22.23.1; npm 10.9.8. Docker, Ollama, LM Studio and Chrome applications present. Application presence does not prove an operational service.
+- Expected/observed: identify usable local serving, isolation, browser and notebook tools. Ollama client cannot connect; Docker daemon socket absent; default Python lacks Jupyter, ipykernel, Playwright, MLX and torch. OpenShell, vLLM, llama-server, Podman, Colima and Lima are absent from PATH. Other environments have not been exhaustively inventoried.
+- Reproduction/evidence: `sw_vers`, `uname -m`, hardware/display inventory, `df -h .`, command discovery, package metadata, `ollama --version`, `docker info`, and `python3 -m jupyter --version`. Hardware output was summarized without serial numbers or machine identifiers.
+- Impact: no claim of ready local inference, browser automation, notebook kernel or enforced sandbox is justified yet.
+- Confirmed cause: missing service endpoints and missing default-environment packages. Hypotheses: applications may be installed but stopped; process-list access was denied, so process state was not established.
+- Attempts/outcomes: read-only probes only. No service started, package installed, or model loaded.
+- Resolution/verification: inventory complete at this scope; readiness unresolved. Hardware confirmation requested before stack selection.
+- Time/limitations: approximately 4 minutes initial discovery, including concurrent source inspection; not an instrumented timing measurement. Full model and alternate-environment inventory pending.
+- Lesson: distinguish installed clients, cached models, reachable servers, and completed application checks in the setup experience.
+
+## TASK-001 — Historical task source check
+
+- Phase/type: task preparation; source discovery succeeded, behavior unverified.
+- Environment/versions: Chart.js issue 11286 retrieved through GitHub on 2026-11-25. Report names Chart.js 4.3.0 and Chrome 112.0.5615.49.
+- Expected/observed: report concerns object dataset keys and insertion order affecting interactions. Current issue state is open, with eight comments; this does not establish current-branch behavior or root cause.
+- Reproduction/evidence: <https://github.com/chartjs/Chart.js/issues/11286>; linked line and bar examples still require inspection and local execution.
+- Impact: source 4.3.0 is a candidate, not yet an accepted evaluation baseline.
+- Confirmed cause/hypothesis: no cause confirmed. No inferred repair recorded or exposed to an agent.
+- Attempts/outcomes: read issue body; browser reproduction, current-branch control, deterministic failing baseline and passing reference control pending.
+- Resolution/verification: unresolved until faithful browser reproduction passes the task-validity gate.
+- Time/limitations: approximately 1 minute source inspection; not instrumented. No browser version pinned yet.
+- Lesson: an open report is evidence of a reported problem, not proof of a valid historical evaluation.
+
+## DESIGN-001 — Hardware and architecture gate
+
+- Phase/type: design discovery; awaiting user hardware confirmation.
+- Environment/versions: current Mac as above. Inspiration repository describes a previous Quadro RTX 5000 16 GiB run; this is historical repository evidence, not a current Dell inventory.
+- Expected/observed: select local stack using demonstrated hardware fit. Dell OS, CPU, RAM, GPU/VRAM, disk, remote/local status and additional machines are not confirmed.
+- Reproduction/evidence: hardware questions presented before model or deployment selection; <https://github.com/manimalakumar/local-ai-inference>.
+- Impact: model, serving runtime, agent harness and sandbox deployment choices remain pending.
+- Confirmed cause/hypothesis: information dependency, not a software failure.
+- Attempts/outcomes: asked for machine details; no dependent installation or inference launched.
+- Resolution/verification: pending user response.
+- Time/limitations: gate remains open; do not count this waiting interval as agent latency.
+- Lesson: preserve previous-machine evidence while asking whether it still identifies the intended target.
+
+## Final synthesis (provisional)
+
+| Observed friction | User impact | Improvement opportunity | Evidence |
+| --- | --- | --- | --- |
+| Installed clients lack reachable services | Setup may appear complete before execution works | Show separate installation, reachability and smoke-test states | DISC-001 |
+| Default Python has no notebook/browser stack | Run All cannot start yet | Use a pinned project environment and explicit readiness checks | DISC-001 |
+| Reported version is known but behavior is unverified | An invalid task could produce misleading success | Require failing baseline and passing control before measured attempts | TASK-001 |
+| Historical GPU configuration is not current inventory | A model choice could exceed actual hardware | Confirm target and record runtime inventory | DESIGN-001 |
+
+## DISC-002 — Target confirmation and source access
+
+- Phase/type: preparation; partial success and retrieval friction, not a measured agent failure.
+- Environment/versions: user confirms this Mac and the earlier Dell target. Historical records identify Dell Precision 7740, Quadro RTX 5000 16 GiB, driver 595.91.07, vLLM 0.32.0, torch 2.13.0+cu130. Ubuntu 26.04 and direct execution confirmed in response to the target question. CPU, RAM and current Dell disk remain unknown; collect with Dell readiness before final deployment/model qualification. Chrome on Mac: 158.0.8127.37. Only cached Ollama manifests found: Qwen2.5 0.5b base/instruct. LM Studio model directory empty.
+- Expected/observed: original CodePen examples retrievable; web reader fails, direct HTTPS returns 403 for both examples, including full-page/source requests. Default shell DNS is restricted; approved elevated trusted-preparation download reaches the server.
+- Reproduction/evidence: issue and all eight comments read; original CodePen URLs tried with direct source/full-page requests. Earlier Dell hardware evidence: local-ai-inference historical MVP3 Dell setup notes and MVP4 Nemotron provenance.
+- Impact: reconstruct a minimal case from the reported semantics and label it synthetic; do not claim original CodePen execution. Task validity still requires an intended baseline failure and passing control.
+- Cause: HTTP 403 confirmed; reason for server refusal unknown. No Chart.js cause confirmed.
+- Attempts/outcomes: browser reader and direct downloads both unsuccessful. No bypass, seeded defect or alternate task introduced.
+- Resolution: original-source access unresolved. Continue reported-data-shape reproduction; stop for user decision if that cannot faithfully establish the defect.
+- Time/limitations: approximately 5 minutes investigation, not instrumented. Historical installed versions do not establish current Dell readiness.
+- Lesson: make inaccessible external reproduction assets explicit and keep deterministic local fixtures self-contained.
+
+## PREP-001 — Diagnostic environment and source builds
+
+- Phase/type: trusted setup completed; implementation friction, not agent failures.
+- Environment/versions: isolated Python 3.11.15, JupyterLab 4.5.0, Playwright 1.58.0, Chromium 145.0.7632.6; package inventory saved in requirements-macos-validated.txt. esbuild 0.25.12; baseline color dependency 0.3.2, current 0.6.6.
+- Expected/observed: build pinned unmodified Chart.js source and automate a loopback page. Default host sandbox denies loopback listening and network DNS; elevated trusted preparation runs succeeded. No OpenShell enforcement is claimed for this phase.
+- Reproduction/evidence: preparation commands downloaded dedicated Chromium and source, then bundled src/index.ts. Baseline 83ba8fd77689645d0f915a6c8b4881b882be5276; current default master a2ef2865c9bfd8742384686c2077df374bed6aa9.
+- Impact: self-contained browser diagnostics are now executable on Mac. Full tutorial and Dell readiness remain pending.
+- Causes: npm resolution hit a pre-existing Karma peer-dependency conflict even with development dependencies omitted. An engineer initially supplied an unsupported esbuild CLI flag and then an incorrect entry path. These are implementation mistakes, not model-agent measurements.
+- Attempts/outcomes: avoided changing upstream manifests by installing runtime dependencies in separate directories. Replaced the unsupported flag with NODE_PATH and used the actual src/index.ts entry point. Both source builds succeeded.
+- Resolution/verification: real browser executed 352 targets in the final diagnostic run. Hashes saved with results; exact JS dependency lockfiles copied under configs.
+- Time/limitations: approximately 6 minutes setup and diagnosis, not instrumented inference measurements. No measured model run or sandbox proof yet.
+- Lesson: qualify source build commands separately from agent execution and report environment faults independently.
+
+## TASK-002 — Reported mismatch reproduced; behavior contract unresolved
+
+- Phase/type: task validation; material acceptance-design gate.
+- Environment/versions: PREP-001 source/browser matrix; line/bar, aligned/reordered/sparse data, nearest/index modes, object/aligned-array controls.
+- Expected/observed: selected-point labels/values correct in all 352 final targets. Object index-mode grouping meets a proposed same-label contract in only 22/44 targets per source commit. The concrete reordered January target groups A February 22 with B January 51. Aligned-array control groups both January values correctly. Existing documentation defines index mode by numeric position.
+- Reproduction/evidence: scripts/investigate.py, repro/index.html and evidence/task-investigation/results.json; detailed interpretation in docs/task-investigation.md.
+- Impact: cannot claim a repair to a confirmed existing-contract defect without deciding scope. A key-aware grouping change is a proposed behavior change that requires compatibility review.
+- Cause versus hypothesis: mixed labels result from datasets sharing a numeric index but different keys. This explains the tested group mismatch; it does not prove the cause of every original report symptom. Tooltip geometry, original example settings and implicit labels remain untested.
+- Attempts/outcomes: initial diagnostic read three stale click callbacks; resetting lastClick and waiting for callback completion removed all three mismatches. That diagnostic race is not a Chart.js failure. Final run has zero click/tooltip mapping discrepancies. Aligned-array controls pass 84/88 proposed same-label targets; sparse bars can include a null placeholder (four cases). Do not call the strict omit-absent contract universally validated.
+- Resolution/verification: user asked whether to proceed as an explicit behavior-change proposal or pause for an existing-contract defect. No dependent task freeze, patch attempt or replacement issue selected.
+- Time/limitations: approximately 5 minutes investigation and analysis; final browser matrix itself took about 18 seconds. This is not agent latency. Original CodePen source remains inaccessible.
+- Lesson: acceptance checks can manufacture an apparent success if a desired new contract is confused with the library's existing promise. Require a passing control and human scope decision before measuring agents.
+
+## Updated synthesis
+
+| Observed friction | User impact | Improvement opportunity | Evidence |
+| --- | --- | --- | --- |
+| Original reproduction endpoints return 403 | Exact original settings cannot be established | Preserve portable minimal source data and provenance | DISC-002 |
+| Source dependency resolver conflicts | Full upstream setup blocks simple investigation | Separate minimal runtime builds from full development tests | PREP-001 |
+| Diagnostic event callbacks are asynchronous | Stale state can be misclassified as library failure | Wait for observed event completion | TASK-002 |
+| Report expectations differ from documented index contract | A patch may be an API behavior change rather than defect repair | Freeze explicit semantics before agent measurement | TASK-002 |
+
+## TASK-003 — Chart.js screening disposition and replacement authorization
+
+- Phase/type: task screening; successful rejection of an unsuitable measured task.
+- Environment/versions: unchanged Chart.js 4.3.0/current-default-source browser evidence from TASK-002.
+- Expected/observed: preserve investigation without describing a repaired defect. User paused patch work, then requested Recharts 6075 screening. Observed Chart.js grouping matched its existing numeric-index contract.
+- Reproduction/evidence: original 352-target observations, screenshots and SHA-256 manifest remain unchanged under evidence/task-investigation; docs/task-investigation.md now records final disposition.
+- Impact: no misleading defect-repair or agent-success claim; notebook and measured workflow are not adapted before the new gate passes.
+- Confirmed cause/hypothesis: index grouping explains tested mixed labels; original inaccessible example settings and geometry remain untested.
+- Attempts/outcomes: no patch, seeded defect or agent launch.
+- Resolution/verification: Chart.js candidate closed; preserve original evidence. Recharts 3.0.2 versus 3.6.0 must meet the same unrelated-series tooltip assertion before proceeding.
+- Time/limitations: documentation update only; not inference or repair time.
+- Lesson: a rejected task can be a valid engineering outcome and must remain visible.
+
+## RC-PREP-001 — Recharts historical task screening started
+
+- Phase/type: trusted preparation, not a measured agent attempt.
+- Environment/versions: current Mac environment; candidate Recharts 3.0.2, trusted reference control 3.6.0.
+- Expected/observed: baseline must fail and control must pass an identical browser assertion that item-tooltip payload excludes unrelated scatter series. Issue and all maintainer comments retrieved; maintainer acknowledges the bug, intended 2.x behavior, and release in 3.6. Browser behavior not yet measured.
+- Reproduction/evidence: https://github.com/recharts/recharts/issues/6075 . Source data will use distinct coordinates and series identities.
+- Impact: task validity must be established before adapting notebook, freezing acceptance or launching agents.
+- Cause/hypothesis: no implementation root cause assumed or fixed source inspected.
+- Attempts/outcomes: documentation and release verification in progress; no model call.
+- Resolution/verification: pending real browser gate. Fixed control assets and trusted screening code must never be mounted into measured agents.
+- Time/limitations: phase start; durations will be recorded by preparation/runner.
+- Lesson: establish a behavioral oracle independently of upstream implementation details.
+
+## RC-PREP-002 — Reproduction and trusted release control passed
+
+- Phase/type: trusted historical task validation; success with one implementation setup error. Not an agent performance observation.
+- Environment/versions: macOS 26.7.1 arm64 / M4 Pro / 48 GB; Python 3.11.15; Playwright 1.58.0; dedicated headless Chromium 145.0.7632.6 (revision 1208); Node 22.23.1 / npm 10.9.8; React, React DOM and React Is 18.3.1; esbuild 0.25.12. Recharts 3.0.2 and trusted control 3.6.0, exact npm package locks preserved.
+- Expected/observed: ScatterChart item mode should supply only the hovered point's coordinate entries. Unique Alpha and Beta identities and distinct X/Y/Z coordinates make expected contents explicit. Across three identical runs, every multi-series baseline target fails because another series appears (36/36); all single-series baseline controls pass (12/12); all trusted release-control targets pass the same assertion (48/48). Zero page errors or attempted external browser requests.
+- Reproduction/evidence: repro/recharts6075; trusted/screening/recharts6075; docs/recharts6075-screening.md; evidence/recharts6075-screening/summary.json plus all three immutable run directories. Documentation and maintainer statement URLs are recorded in the screening report. Original Chart.js manifest verified unchanged.
+- Impact: replacement candidate meets the release-package task-validity gate. Tutorial architecture and local two-agent/OpenShell/independent-verifier requirements remain intact.
+- Confirmed cause/hypothesis: observed public tooltip payload includes unrelated series; no source-level root cause inferred. No fixed-source diff/implementation inspected in designing the oracle. An initial build helper incorrectly traversed one directory too far; correcting the project-root calculation resolved module lookup. This preparation error is not a measured agent failure.
+- Attempts/outcomes: common app and identical oracle tested default item mode, explicit shared=false, reversed series order and single-series controls. First two browser runs agreed; a third run after npm ci from pinned locks reproduced the same outcomes. All inputs, checker hashes, package/bundle identities matched across runs. All screenshots and results hashed; representative baseline/control screenshots visually inspected.
+- Resolution/verification: release-package gate passed. Fixed-release code/bundles remain in ignored trusted storage; trusted locks/checker/evidence are excluded from future measured agent handoffs. No agents have access because none have been launched. Enforcement still requires actual OpenShell probes before measured execution.
+- Time/limitations: approximately 8 minutes preparation/documentation (rough, not instrumented inference latency); individual browser durations are recorded per run. Baseline source-build qualification, held-out acceptance cases, model serving, sandbox boundaries, patch generation, independent review and Dell execution remain pending. Source gitHead values are registry provenance, not a tested source checkout.
+- Product/documentation/enablement lesson: combine maintainer-confirmed semantics with an identity-aware browser oracle, a valid positive control and preserved raw observations before presenting a visual coding benchmark.
+
+| Observed friction | User impact | Improvement opportunity | Evidence |
+| --- | --- | --- | --- |
+| Chart.js report expectations differed from documented semantics | Risk of calling an intended behavior a repaired defect | Preserve rejected screening results and verify contracts first | TASK-003 |
+| Multiple scalar entries can describe one legitimate scatter item | A simplistic payload-length assertion could be wrong | Check explicit point identity and coordinate values, then reject unrelated identities | RC-PREP-002 |
+| Initial helper resolved the wrong project root | Preparation build temporarily failed | Resolve and test portable root discovery before model runs | RC-PREP-002 |
+| A release claim alone does not establish a passing oracle | An invalid benchmark could reward a non-repair | Execute the exact same browser assertion on affected and trusted releases | Three run records and summary.json |
+
+## BUILD-001 — Full Mac implementation resumed
+
+- Phase/type: implementation start; user explicitly requests complete repository on this laptop.
+- Environment/versions: confirmed Mac and existing pinned screening stack.
+- Expected/observed: finish linear tutorial and supporting two-session local workflow, not just screening assets. OpenShell is absent from PATH; Docker daemon is not responding to the current probe. Local inference endpoint needs an unrestricted loopback check before interpreting sandbox-denied access.
+- Reproduction/evidence: command discovery and Docker/Ollama readiness probes.
+- Impact: actual enforcement and serving must be established before measured agents.
+- Cause/hypothesis: services may be stopped; not an agent failure.
+- Attempts/outcomes: read-only inventory; official compatibility docs and harness selection now in progress.
+- Resolution/verification: pending.
+- Time/limitations: phase start; final Dell execution remains user-operated.
+- Lesson: distinguish an installed runtime from a working bounded workflow.
+
+## BUILD-002 — Source, inference and OpenShell readiness validated
+
+- Phase/type: trusted setup success with implementation-environment friction; not coding-agent failures.
+- Environment/versions: OpenShell 0.1.10 official binaries checked against release SHA-256 files; Docker 29.9.1 on Apple Silicon; pinned Node image resolves Node 22.23.5 inside Debian 12, while host Node is 22.23.1. mini-SWE-agent 2.4.6 is the only measured agent harness. Ollama 0.40.5 serves Qwen3-Coder 30.5B Q4_K_M, digest 06c1097efce0431c2045fe7b2e5108366e43bee1b4603a7aded8f21689e90bca, approximately 18.56 GB file size, Apache-2.0 license. Context deliberately limited to 32768 tokens.
+- Expected/observed: unmodified Recharts source at 21bfe32b18e2a9168bdc9912f8b2959a112e2d26 reproduces all eight public development failures. Independent three-series and unequal-length checks fail on this source while single-series controls pass; trusted release control passes all 26 independent targets.
+- Reproduction/evidence: evidence/source-qualification/20261125-source-gate; evidence/mac-readiness; exact task dependency locks; three readiness workspaces preserved in ignored attempt storage.
+- Impact: task and real enforcement now qualify for a measured Mac attempt; no kernel or sandbox compatibility is inferred for the Dell.
+- Confirmed cause/hypothesis: system LibreSSL lacks Ed25519 generation, so Node's built-in cryptography generated a separate local gateway signing key. An optional cryptography download stalled twice and was abandoned. OpenShell REST allow rules require an allow wrapper; an initial policy was rejected before inference. OpenShell exec did not retain the expected Python PATH, so explicit interpreter paths and a clean agent PATH are used. Initial esbuild preparation incorrectly combined plugins with a synchronous build and was corrected before source qualification.
+- Attempts/outcomes: gateway uses loopback-bound mTLS and Docker bridge networking; no personal files or host browser are mounted. Image context explicitly allowlists agent/tool/dependency inputs and excludes trusted controls. Hard-requirement Landlock denies an existing harmless dummy file. Coding checkout writes allowed; review checkout writes return PermissionError. Local inference GET is allowed; an unapproved API path returns HTTP error; GitHub and unrelated host connections are denied. Browser external navigation is denied.
+- Browser compatibility issue: ordinary Chromium child-process credential setup fails under the enforced boundary. Chromium runs with no-zygote/single-process/disable-gpu flags inside OpenShell and a fresh browser process per scenario. Chromium's own OS sandbox is disabled; OpenShell is the enforcing boundary. A second-context lifecycle crash was corrected by using a fresh browser process. The frozen development check runs inside OpenShell and fails only for the intended unrelated-series payloads.
+- Resolution/verification: both role policies and browser networking passed actual allow/deny probes. An explicitly separate preflight model call returned a valid bash tool call; approximately 9.95 s latency, 8.97 s native model-load duration, 293 input and 26 output tokens. It is setup evidence, not a coding success. Model download duration was not instrumented and remains unavailable.
+- Time/limitations: setup durations and command evidence retained where available; log narrative times are not inference measurements. No silent cloud fallback; native local transport uses one pinned model. GPU allocation will be sampled from Ollama /api/ps, which is server-reported allocation on unified memory, not physical peak RSS.
+- Lesson: qualify the actual process/browser/runtime topology, not a brand-level compatibility claim; preserve setup failures separately from measured attempts.
+
+## RUN-001 — Frozen measured Mac attempt started
+
+- Phase/type: one coding attempt, then one fresh review; measured agent work.
+- Environment/versions: BUILD-002 stack; attempt 20261125T230145Z-a18d99be.
+- Expected/observed: coding agent investigates baseline, adds regression, repairs source, runs checks and submits evidence. Started only after task validity and role-policy readiness. Outcome pending.
+- Reproduction/evidence: task/issue.md, configs/mac.json, frozen skills/policies/image and attempt identity saved in private run storage.
+- Impact: establishes whether this local model can produce an independently checked patch under the frozen workflow.
+- Cause/hypothesis: no agent failure claimed yet.
+- Attempts/outcomes: one measured coding session dispatched; no automatic repair/review loop.
+- Resolution/verification: pending; final workspace capture is attempted for every termination.
+- Time/limitations: per-call and end-to-end clocks active; Dell execution remains pending.
+- Lesson: submission, development checks, acceptance, independent review and human approval are separate states.
+
+## RUN-002 — Two Qwen settings failed; preserved without a repair claim
+
+- Phase/type: measured coding and separate review outcomes, not setup failures.
+- Environment/versions: RUN-001 stack. First attempt `20261125T230145Z-a18d99be`: 32K context, coding 36 calls, review 16. Second `20261125T231017Z-eacad688`: 64K context, coding 96 calls, review 40; image 0.2.0 added explicit budget reminders.
+- Expected/observed: first coding session exhausted 36 calls in 226.727 s without submission; its reviewer exhausted 16 calls. Second coding session submitted at 90 calls in 637.387 s, but changed only a regression test, with no library repair. All eight public browser checks failed; hidden multi-series and unequal-length cases failed, while single-series controls passed. New regression test did not collect successfully; this is not a meaningful red regression. Both baseline and candidate passed the 39 existing neighboring tests. Second reviewer exhausted 40 calls in 112.399 s without the required structured report.
+- Reproduction/evidence: immutable records and exports under both attempt IDs. Traces record ineffective repeated reads/writes and shell interpolation mistakes. No private reasoning is exported.
+- Impact: a fluent agent session and even an explicit submission do not establish a usable patch. Neither attempt is ready for human review.
+- Cause/hypothesis: confirmed outcome is failure to repair and report within budgets. Broader model/harness capability causes are hypotheses; two different settings do not isolate them.
+- Attempts/outcomes: no automatic repair loop. Second development setting used a clean affected source, unchanged skills and no previous attempt content. Both final workspaces captured, each with a fresh separately scoped reviewer; failures preserved.
+- Resolution/verification: independent verifier rejected the submitted second workspace. Next step is a separately disclosed local model capability qualification with fresh task context, not editing the failed result.
+- Time/limitations: measured coding/review timing is in each session record; preparation was not uniformly timed. These are development attempts, not repeated frozen trials or a controlled model comparison.
+- Lesson: retain submission, development checks, acceptance, reviewer report and human decision as separate states.
+
+## BUILD-003 — Isolated verification and clean notebook execution
+
+- Phase/type: implementation-environment fixes and successful infrastructure checks, separate from agent outcomes.
+- Environment/versions: Docker 29.9.1, Playwright 1.58.0, Chromium 145.0.7632.0, Python 3.11.15, JupyterLab 4.5, host dependencies installed with `uv sync --frozen`.
+- Expected/observed: patched source and agent-added tests must never execute on the trusted host. A separate verifier image now executes with network none, read-only root, dropped capabilities, no-new-privileges and no host mounts. Its actual Docker configuration is captured. Initial tmpfs output vanished after exit; a project-owned output volume now survives capture and is removed afterward. Vite needed a writable scratch cache beside read-only dependency symlinks.
+- Reproduction/evidence: isolated verifier readiness records; second attempt independent-verification results. Original trusted identity/coordinate oracle and hidden fixtures remain unchanged. Isolation wrapper was completed after second-attempt dispatch but before candidate verification; this is not a fully frozen end-to-end benchmark.
+- Impact: untrusted regression code is contained; runtime collection errors are distinguished from meaningful regression assertions.
+- Confirmed cause/fixes: synchronous Playwright cannot run inside Jupyter's active event loop; notebook reproduction now launches a separate process. Clean Plan, failed Replay, and Live with the inference gate closed execute successfully. Nine control tests pass, including no-import-inference, launch gate, distinct attempts, frozen-skill guard and unsafe archive rejection.
+- Resolution/verification: meaningful regression requires candidate green and the same test failing on baseline with actual failed tests; 39 neighboring tests are checked on both. Host setup doctor passes. Public audit passes before final packaging.
+- Time/limitations: fixes span local development, wall time not measured uniformly. Final NVIDIA execution remains pending.
+- Lesson: a tutorial must be exercised in an actual notebook kernel; browser and output lifetime behavior differ from a shell script.
+
+## BUILD-004 — Alternative local model qualification
+
+- Phase/type: trusted model/tool preparation, not a measured repair.
+- Environment/versions: Ollama 0.40.5, `gpt-oss:20b`, MXFP4, 20.9B parameters, Apache-2.0, digest `f38aa0c53da5f8c49d08c43a99df24ff53167fe68e24664a7777288e7656fdfe`; 13,793,441,566 weight bytes. Official local-serving documentation recommends at least 16 GB unified/VRAM for this model. This Mac has 48 GB shared memory. Actual allocation and task capability still require measurement.
+- Expected/observed: model declares completion, tools and thinking capabilities. Download completed locally; project Qwen model unloaded before qualification. Image 0.3.0 carries native private reasoning state between tool rounds in memory, strips it recursively from persisted trajectories, and exports only actions and telemetry.
+- Reproduction/evidence: local model metadata, official Ollama thinking documentation and official gpt-oss local-serving guide. Harmless multiround file continuity smoke runs inside the same enforced OpenShell boundary.
+- Impact: a different candidate may complete the task, but changing model/context/budgets invalidates a controlled comparison.
+- Cause/hypothesis: this is capability exploration after preserved failures, not evidence that one model is generally superior.
+- Attempts/outcomes: qualification pending; no measured coding calls launched for this candidate yet.
+- Resolution/verification: require valid tool calls and preserved observable continuity before a new clean attempt.
+- Time/limitations: model-download log retained privately; no reliable setup-duration comparison available. No cloud fallback.
+- Lesson: preserve reasoning-model session state without publishing private reasoning; qualify the actual transport and tool protocol.
+
+## RUN-003 / BUILD-005 — Local format failure and explicit recovery qualification
+
+- Phase/type: measured model-format failure plus a separately identified adapter/failure-handling improvement.
+- Environment/versions: attempt `20261125T232942Z-dfa1a3e3`, gpt-oss 20B MXFP4, medium reasoning, 64K context, image 0.3.0.
+- Expected/observed: after reproducing and investigating the task, the model generated malformed tool-call JSON. Ollama returned an explicit parser error at request 36; no edit was executed. Session ended RuntimeError after 252.118 s, unsubmitted. Workspace contained no changes. There is no repaired defect or passing patch.
+- Reproduction/evidence: immutable attempt session/trace/export. The raw error contains observable attempted command text, not private reasoning. Independent acceptance was not run for this unsubmitted workspace; no reviewer was launched.
+- Impact: the fatal adapter behavior prevented normal model-format recovery. A separate capture/export guard also incorrectly rejected an empty workspace before producing a failure report.
+- Confirmed cause/fixes: native runtime tool parsing error was treated as fatal. Image 0.4.0 now turns this specific error into the harness's ordinary explicit FormatError observation, charges one request and conservatively reserves the response cap when usage is unavailable. It does not retry transport errors or silently use another model. Empty/outside-scope diffs are preserved with failed eligibility instead of preventing a report. New tests cover both cases. Task setup now states available editors and an exact existing-test command; no known repair or hidden answer is supplied. Skills remain version 1.0.0 unchanged.
+- Attempts/outcomes: a synthetic, network-disabled adapter contract check confirms the format error, subsequent standard tool parsing, private state in memory and its removal from serialization. Initial test construction omitted required harness templates and was corrected; this is test-setup friction, not an agent result. Real local smoke showed exact dummy file readback, but its requested JSON report was not written; that limitation was disclosed before measured coding.
+- Resolution/verification: adapter contract passes; control suite expanded. Failed attempt remains immutable. New clean attempt `20261125T233708Z-d2b8bca8` explicitly changes image, task-command documentation and budgets; no earlier context or patch is transferred. Config freezes original oracle, policies, skills, task, runtime and image. Coding: 96 calls, 96K output cap, 40 min; review: 32 calls, 32K output cap, 20 min.
+- Time/limitations: prior measured session 252.118 s; preparation duration not consistently instrumented. Different settings are development exploration, not controlled repetitions.
+- Lesson: distinguish correctable model-output format errors from serving/transport failure; reserve budgets before recovery and preserve empty final workspaces honestly.
+
+## RUN-004 — Explicit format recovery followed by a local serving failure
+
+- Phase/type: measured session with model-format and serving failure statuses kept separate from infrastructure claims.
+- Environment/versions: attempt `20261125T233708Z-d2b8bca8`, gpt-oss 20B, image 0.4.0 and declared extended budgets.
+- Expected/observed: format recovery continued in the same session after a rejected model response, consuming budget. Session later ended HTTPError at request 68 after 518.646 s. Local server returned HTTP 500; no source changes or submission. No independent acceptance or reviewer was launched for the unsubmitted workspace.
+- Reproduction/evidence: immutable attempt trace/session/empty patch, per-role boundary probe results and failed human-review report. Failed request usage remains unknown; conservative reserved tokens are separate from measured token totals.
+- Impact: valid isolation, a local endpoint and tool smoke do not establish end-to-end model task capability. The desired generated repair remains outstanding.
+- Confirmed cause/hypothesis: HTTP 500 is confirmed; server-side cause is not established. It may involve generated output or serving, but is not labeled a confirmed agent reasoning defect. The earlier malformed streaming response is explicitly recorded separately.
+- Attempts/outcomes: final workspace captured despite failure; empty patch exported as not ready. No hidden retries, repair loop or cloud fallback. Dense Qwen3.5 27B is being downloaded for independent local qualification; it is not loaded concurrently with gpt-oss.
+- Resolution/verification: failed result preserved. Cleanup successfully deleted only a prior stopped project sandbox while keeping all records and weights. Fifteen control cases now include remote/empty-model rejection and invalid-scope capture; final suite results will be recorded after validation.
+- Time/limitations: measured session 518.646 s; no verified-patch time exists for failed work. Settings differ, so no controlled comparison or reliability estimate.
+- Lesson: capture HTTP failure as an observed serving outcome, leave root cause unknown without evidence, and keep qualification distinct from task acceptance.

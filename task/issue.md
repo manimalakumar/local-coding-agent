@@ -1,0 +1,27 @@
+# Scatter tooltip includes unrelated series data
+
+Affected source: Recharts 3.0.2 at commit `21bfe32b18e2a9168bdc9912f8b2959a112e2d26`.
+
+When a ScatterChart contains multiple Scatter children, hovering one point supplies tooltip payload entries from an unrelated series. ScatterChart uses item tooltips: all coordinate entries must belong to the one hovered item. Multiple X/Y/Z entries for that same item are valid; entries for other points or series are not.
+
+The permitted reproduction uses unique Alpha/Beta identities and distinct numeric coordinates. Inspect `/opt/task-tools/data.json`. Source data provides explicit expected contents. Do not repair the demo or filter its tooltip props. Repair library behavior with a focused source change and an appropriate regression test. Preserve ordinary ScatterChart behavior, multiple series, reversed declaration order and single-series charts.
+
+First reproduce with:
+
+```sh
+python /opt/task-tools/browser_check.py --source /sandbox/source --output /sandbox/out/reproduction
+```
+
+The untouched baseline exits 1 with `Unrelated series data`. This is a permitted development check, not the independent acceptance suite.
+
+Investigate the affected source; add a regression under `test/`; run focused tests and the development browser check after the change. Test dependencies are preinstalled at `/opt/deps/node_modules`, linked into the source checkout. The network permits local inference only. Do not fetch releases, upstream solutions or external sources.
+
+Available editing tools are ordinary shell utilities, Python and `patch`; there is no `apply_patch` shell executable. Prefer short commands and quoted Python/heredoc text when editing. A focused existing-test command is:
+
+```sh
+node node_modules/vitest/vitest.mjs run --config vitest.config.mts --maxWorkers 2 --no-file-parallelism test/chart/ScatterChart.spec.tsx
+```
+
+Use an appropriate existing test directory and its relative import conventions when adding regression tests. Run that file with the same runner. These commands are task setup, not a repair hint.
+
+Write `/sandbox/out/coding-summary.md` with changed files, evidence-backed checks and remaining limitations. Submit with the harness command `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT`. Submission is not acceptance. The runner captures the workspace even on failure or exhausted budget.

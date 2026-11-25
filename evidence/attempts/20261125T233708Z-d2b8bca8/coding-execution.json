@@ -1,0 +1,6 @@
+{
+  "exit_code": 0,
+  "stdout": "{\"exit_status\": \"HTTPError\", \"error\": \"500 Server Error: Internal Server Error for url: http://host.openshell.internal:11434/api/chat\", \"role\": \"coding\", \"session_id\": \"coding-fd1e7c0af9fe45e9b307fb2cc59d5e99\", \"model_calls\": 68, \"budget_output_tokens_charged\": 22544, \"elapsed_seconds\": 518.646170945, \"submitted\": false}\n",
+  "stderr": "",
+  "including_setup_seconds": 522.1032902500592
+}

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Chart.js object dataset investigation</title>
+<style>
+body {font: 16px system-ui; margin: 32px; color: #172033; background: #f7f9fc}
+main {max-width: 960px; margin: auto} canvas {background: white; border: 1px solid #d6deeb}
+pre {white-space: pre-wrap; background: white; padding: 16px}
+</style>
+<main>
+<h1>Object dataset ordering</h1>
+<p>Synthetic minimal case based on Chart.js issue 11286. Original CodePen source was unavailable.</p>
+<p id="configuration"></p>
+<canvas id="chart" width="880" height="420"></canvas>
+<h2>Source data</h2><pre id="source"></pre>
+<h2>Last click</h2><pre id="click">No click yet.</pre>
+</main>
+<script>
+const params = new URLSearchParams(location.search);
+const build = params.get('build') || 'baseline';
+if (!['baseline', 'current'].includes(build)) throw Error('Unknown build');
+const script = document.createElement('script');
+script.src = `/build/${build}.js`;
+script.onload = () => {
+  const {Chart, registerables} = ChartJS;
+  Chart.register(...registerables);
+  const type = params.get('type') || 'line';
+  const mode = params.get('mode') || 'nearest';
+  const variant = params.get('variant') || 'reordered';
+  const control = params.get('control') === 'aligned-array';
+  const labels = ['January', 'February', 'March', 'April'];
+  const first = {January: 11, February: 22, March: 33, April: 44};
+  const second = variant === 'sparse' ? {April: 72, February: 58}
+    : variant === 'aligned' ? {January: 51, February: 58, March: 65, April: 72}
+    : {March: 65, January: 51, April: 72, February: 58};
+  window.sourceData = [first, second];
+  window.lastClick = null;
+  const format = items => items.map(item => {
+    const meta = window.chart.getDatasetMeta(item.datasetIndex);
+    const parsed = meta.controller.getParsed(item.index);
+    return {datasetIndex: item.datasetIndex, index: item.index,
+      label: labels[parsed.x], value: parsed.y};
+  });
+  window.chart = new Chart(document.querySelector('canvas'), {
+    type,
+    data: {labels, datasets: window.sourceData.map((data, i) => ({
+      label: i ? 'Contributor B' : 'Contributor A',
+      data: control ? labels.map(label => data[label] ?? null) : data,
+      borderColor: i ? '#e07824' : '#2563eb',
+      backgroundColor: i ? '#e0782488' : '#2563eb88', pointRadius: 7,
+      borderWidth: 2
+    }))},
+    options: {responsive: false, animation: false, devicePixelRatio: 1,
+      interaction: {mode, intersect: true},
+      scales: {y: {min: 0, max: 85}},
+      plugins: {title: {display: true, text: `${type} · ${variant} · ${mode} · ${control ? 'aligned-array control' : 'object data'}`}},
+      onClick(event) {
+        window.lastClick = format(window.chart.getElementsAtEventForMode(event, mode, {intersect: true}, false));
+        document.querySelector('#click').textContent = JSON.stringify(window.lastClick, null, 2);
+      }
+    }
+  });
+  document.querySelector('#source').textContent = JSON.stringify(window.sourceData, null, 2);
+  document.querySelector('#configuration').textContent = `${build} source · Chart.js ${Chart.version} · ${mode} mode`;
+  window.ready = true;
+};
+document.head.append(script);
+</script>
+</html>

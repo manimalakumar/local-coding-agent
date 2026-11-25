@@ -1,0 +1,26 @@
+{
+  "mode": "trusted-screening",
+  "issue": "https://github.com/recharts/recharts/issues/6075",
+  "baseline": "3.0.2",
+  "control": "3.6.0",
+  "gate_passed": true,
+  "run_ids": [
+    "20261125T202024Z-3031f52f",
+    "20261125T202122Z-a640a926",
+    "20261125T202317Z-708ecfa5"
+  ],
+  "totals": {
+    "baseline_multi_failed_for_unrelated_series": 36,
+    "baseline_single_passed": 12,
+    "control_passed": 48
+  },
+  "frozen_inputs_identical": true,
+  "artifacts_hash_verified": true,
+  "prior_chartjs_evidence_unchanged": true,
+  "locally_generated_patch": false,
+  "measured_agent_attempts": 0,
+  "fixed_source_inspected_to_design_assertion": false,
+  "source_build_qualified": false,
+  "openshell_enforcement_verified": false,
+  "dell_validated": false
+}

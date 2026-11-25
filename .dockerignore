@@ -1,0 +1,11 @@
+**
+!sandbox/
+!sandbox/Dockerfile
+!sandbox/agent_entry.py
+!task/
+!task/tools/
+!task/tools/**
+!configs/
+!configs/task-deps/
+!configs/task-deps/package.json
+!configs/task-deps/package-lock.json

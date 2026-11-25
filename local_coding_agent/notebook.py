@@ -1,0 +1,238 @@
+"""Concise notebook presentation and explicit execution controls."""
+import html
+from datetime import datetime,timezone
+import importlib.util
+import json
+import os
+import sys
+from pathlib import Path
+import time
+import uuid
+
+from IPython.display import HTML,Image,display
+from .runtime import ROOT,BASELINE,create_attempt,model_metadata,openshell,run_session,write,digest,run
+from .workflow import finalize_coding,prepare_handoff,read_file,all_events,measurements,export_attempt,review_status
+
+
+def table(headers,rows):
+    cells=lambda values,tag:''.join(f'<{tag}>{html.escape(str(v))}</{tag}>' for v in values)
+    display(HTML('<table class="lca-table"><thead><tr>'+cells(headers,'th')+'</tr></thead><tbody>'+''.join('<tr>'+cells(row,'td')+'</tr>' for row in rows)+'</tbody></table>'))
+
+
+def note(text):display(HTML('<p class="lca-note">'+html.escape(text)+'</p>'))
+
+
+class Tutorial:
+    def __init__(self,mode='live',replay_attempt=None,config_path='configs/mac.json'):
+        if mode not in ['live','plan','replay']:raise ValueError('Choose live, plan or replay explicitly.')
+        self.config_path=Path(config_path)
+        if self.config_path.is_absolute() or '..' in self.config_path.parts:raise ValueError('Configuration must be a project-relative path.')
+        self.mode=mode;self.attempt=None;self.outcome=None;self.exported=None;self.reproduction=None
+        if mode=='replay':
+            if not replay_attempt:raise ValueError('Replay needs an explicit preserved attempt ID.')
+            if Path(replay_attempt).name!=replay_attempt:raise ValueError('Invalid replay ID')
+            self.attempt=ROOT/'evidence/attempts'/replay_attempt
+            if not self.attempt.exists():raise ValueError('Requested replay does not exist.')
+            self.outcome=read_file(self.attempt,'coding-outcome.json',{})
+        display(HTML('''<style>.lca-note{border-left:4px solid #3178c6;background:#edf5ff;padding:12px 16px;color:#20364e}.lca-table{border-collapse:collapse;width:100%;font:14px system-ui}.lca-table th,.lca-table td{padding:9px 12px;border-bottom:1px solid #dbe3ef;text-align:left;vertical-align:top}.lca-table th{background:#f1f5fa;color:#263e5d}.lca-card{padding:18px;border:1px solid #dbe3ef;border-radius:10px;background:#f8fafd}</style>'''))
+        self.label()
+
+    def label(self):
+        if self.attempt:
+            meta=read_file(self.attempt,'attempt.json',{})
+            table(['Mode','Attempt','UTC timestamp','Source commit'],[[self.mode,self.attempt.name,meta.get('timestamp',''),meta.get('source_commit',BASELINE)]])
+            model=meta.get('model',{})
+            table(['Model / checkpoint digest','Quantization','Runtime','Hardware'],[[model.get('model','')+' / '+model.get('digest',''),model.get('details',{}).get('quantization_level',''),meta.get('config',{}).get('runtime','')+' '+model.get('runtime_version',''),meta.get('hardware','')]])
+        else:note(f'Mode: {self.mode}. No measured attempt has been launched. Source: {BASELINE}.')
+
+    def architecture(self):
+        display(HTML('''<svg viewBox="0 0 1000 520" role="img" aria-label="Actual execution and data boundaries" style="width:100%;font:16px system-ui">
+        <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3z" fill="#355d8c"/></marker></defs>
+        <rect x="10" y="10" width="980" height="500" rx="16" fill="#f3f7fc" stroke="#b6c9de"/>
+        <text x="30" y="42" font-weight="bold">Mac host: trusted preparation, notebook and deterministic controller</text>
+        <rect x="40" y="70" width="280" height="100" rx="8" fill="white" stroke="#3178c6"/>
+        <text x="60" y="100">Ollama · pinned local model</text><text x="60" y="128">Model weights remain on this Mac</text><text x="60" y="153" font-size="13">Only approved native inference paths</text>
+        <rect x="365" y="70" width="570" height="100" rx="8" fill="white" stroke="#6f8cae"/>
+        <text x="385" y="100">Isolated Docker verifier · network none</text><text x="385" y="128">Frozen oracle · rebuild source · disposable browser</text><text x="385" y="153" font-size="13">Reference controls and hidden cases never enter agent images</text>
+        <rect x="40" y="205" width="895" height="230" rx="12" fill="#e5edf8" stroke="#6f8cae" stroke-dasharray="7 4"/>
+        <text x="60" y="236" font-weight="bold">Docker Desktop Linux VM · OpenShell 0.1.10 enforcement</text>
+        <rect x="70" y="260" width="350" height="140" rx="8" fill="white" stroke="#2563eb"/>
+        <text x="90" y="289" font-weight="bold">Coding session</text><text x="90" y="317">mini-SWE-agent + tools + browser</text><text x="90" y="345">Disposable writable source</text><text x="90" y="374" font-size="13">Hard-requirement filesystem + egress policy</text>
+        <rect x="550" y="260" width="350" height="140" rx="8" fill="white" stroke="#7c3aed"/>
+        <text x="570" y="289" font-weight="bold">Fresh review session</text><text x="570" y="317">Same local model; separate context</text><text x="570" y="345">Submitted source is read-only</text><text x="570" y="374" font-size="13">Own output/scratch space and tested policy</text>
+        <path d="M420 330H545" stroke="#355d8c" stroke-width="2" marker-end="url(#arrow)"/><text x="435" y="306" font-size="12">Host handoff</text>
+        <path d="M180 260V176" stroke="#355d8c" stroke-width="2" marker-end="url(#arrow)"/>
+        <path d="M725 260V190H260V176" stroke="#355d8c" stroke-width="2" marker-end="url(#arrow)"/>
+        <text x="55" y="467" font-size="14">Denied: upstream destinations, unrelated networks, dummy secret, host files and reference implementations.</text>
+        <text x="55" y="491" font-size="13">Browser uses a fresh process/profile; Chromium OS sandbox disabled inside the enforcing OpenShell boundary.</text></svg>'''))
+
+    def readiness(self):
+        rows=[]
+        for name,path in [('Pinned source',ROOT/'.local/recharts-baseline/src/index.ts'),
+                          ('Verifier dependencies',ROOT/'configs/task-deps/node_modules/esbuild'),
+                          ('Dedicated browser',ROOT/'.local/browsers')]:rows.append([name,'available' if path.exists() else ('run setup' if self.mode=='live' else 'optional for '+self.mode)])
+        if self.mode=='live':
+            try:rows.append(['OpenShell gateway','connected' if openshell('status',check=False).returncode==0 else 'not ready'])
+            except Exception:rows.append(['OpenShell gateway','not ready'])
+            try:
+                model=model_metadata(json.loads((ROOT/self.config_path).read_text())['model'])
+                rows.extend([['Local model',model['model']],['Quantization',model['details']['quantization_level']],['Runtime','Ollama '+model['runtime_version']]])
+            except Exception as exc:rows.append(['Local model','not ready: '+str(exc)[:160]])
+        else:rows.append(['Services','not contacted in '+self.mode+' mode'])
+        table(['Readiness item','Status'],rows)
+
+    def source_data(self):
+        data=json.loads((ROOT/'task/tools/data.json').read_text())
+        table(['Series','Point','X','Y','Z'],[[p['series'],p['pointId'],p['x'],p['y'],p['z']] for s in data['series'] for p in s['points']])
+        note('Item semantics: the three coordinate entries must all belong to the hovered point. Multiple coordinate rows for that item are valid; another series is not.')
+
+    def reproduce(self):
+        if self.mode=='plan':note('Plan: rebuild affected source and run real browser hovers. No browser or inference launched.');return
+        if self.mode=='replay':note('Replay: preserved observations below; no browser or inference launched.');self.screening();return
+        os.environ.setdefault('LCA_DEPS',str(ROOT/'configs/task-deps'))
+        os.environ.setdefault('PLAYWRIGHT_BROWSERS_PATH',str(ROOT/'.local/browsers'))
+        out=ROOT/'.local/notebook-reproductions'/uuid.uuid4().hex
+        # A separate process avoids the running Jupyter asyncio loop.
+        execution=run([sys.executable,ROOT/'task/tools/browser_check.py','--source',ROOT/'.local/recharts-baseline',
+                       '--output',out],timeout=120,check=False)
+        if not (out/'development.json').exists():
+            raise RuntimeError('Live browser preparation failed; no Replay was substituted. '+execution.stderr[-500:].replace(str(ROOT),'[PROJECT]'))
+        data=json.loads((out/'observations.json').read_text());checks=json.loads((out/'development.json').read_text())
+        self.reproduction=out
+        table(['Mode','Browser','Targets','Baseline result'],[['live trusted reproduction',data['browser'],len(data['records']),f'{len(checks["failures"])} intended failures']])
+        display(Image(filename=str(out/'forward.png'),width=850))
+
+    def screening(self):
+        summary=json.loads((ROOT/'evidence/recharts6075-screening/summary.json').read_text())
+        table(['Historical gate','Recorded result'],[['Affected release','3.0.2: unrelated-series assertion fails'],['Trusted release control','3.6.0: identical assertion passes'],['Preserved screening runs',len(summary['run_ids'])]])
+        note('Recorded trusted screening evidence; the fixed release is a positive control, not a locally generated repair.')
+
+    def policy_results(self):
+        directory=self.attempt if self.attempt and (self.attempt/'coding-probes.json').exists() else ROOT/'evidence/mac-readiness'
+        rows=[]
+        for role in ['coding','review']:
+            file=directory/(role+'-probes.json')
+            if file.exists():
+                data=json.loads(file.read_text())
+                rows.extend([[role,k,v] for k,v in data['observed'].items()])
+        table(['Role','Probe','Observed'],rows)
+        note('These are actual recorded results. Fresh live attempts rerun probes before inference. An absent unmounted path is distinguished from PermissionError on an existing dummy file.')
+
+    def prepare(self):
+        if self.mode!='live':note('No new attempt prepared in '+self.mode+' mode.');return None
+        self.attempt=create_attempt(json.loads((ROOT/self.config_path).read_text()))
+        meta=read_file(self.attempt,'attempt.json',{})
+        meta['frozen']={'files':{str(p.relative_to(ROOT)):digest(p) for directory in ['skills','policies','sandbox','task','trusted']
+                               for p in (ROOT/directory).rglob('*') if p.is_file() and 'node_modules' not in p.parts and '__pycache__' not in p.parts},
+                        'image_id':run(['docker','image','inspect',meta['config']['image'],'--format','{{.Id}}']).stdout.strip()}
+        for path in ['local_coding_agent/runtime.py','configs/task-deps/package-lock.json']:
+            meta['frozen']['files'][path]=digest(ROOT/path)
+        write(self.attempt/'attempt.json',meta)
+        self.label()
+        table(['Attempt ID','Hardware','Model','Context'],[[self.attempt.name,meta['hardware'],meta['config']['model'],meta['config']['context_tokens']]])
+        table(['Role','Calls','Output-token cap','Wall seconds'],[[role,*[meta['config'][role][k] for k in ['calls','output_tokens','seconds']]] for role in ['coding','review']])
+        note('Inference is still stopped. Copy the displayed attempt ID into CONFIRM_ATTEMPT_ID in the next cell to launch. Do not rerun preparation unless you want a new clean attempt.')
+        return self.attempt.name
+
+    def coding(self,confirmation):
+        if self.mode!='live':note(self.mode.capitalize()+': no coding inference.');return
+        if not self.attempt or confirmation!=self.attempt.name:
+            note('Launch gate is closed. No model request was made.');return
+        note('Launching one coding session inside OpenShell. Workspace is captured even on failure.')
+        run_session(self.attempt,'coding')
+        table(['Coding termination'],[[read_file(self.attempt/'coding','session.json',{})]])
+
+    def verify(self):
+        if self.mode!='live':note(self.mode.capitalize()+': no new verification execution.');return
+        if not self.attempt or not list((self.attempt/'coding').rglob('session.json')):
+            note('No captured coding session to verify.');return
+        self.outcome=finalize_coding(self.attempt)
+        table(['Agent submitted','Independent acceptance','Changed files'],[[self.outcome['agent_submission'].get('submitted'),self.outcome['independent_acceptance'].get('passed'),', '.join(self.outcome['changed_files'])]])
+
+    def review(self):
+        if self.mode!='live':note(self.mode.capitalize()+': no review inference.');return
+        if not self.outcome or not self.outcome['agent_submission'].get('submitted'):
+            note('Review was not launched because no explicit coding submission is available.');return
+        handoff=prepare_handoff(self.attempt)
+        note('Starting a fresh reviewer with explicit handoff files. Coding conversation, reference controls and acceptance answers are excluded.')
+        run_session(self.attempt,'review',self.attempt/'submitted-source',handoff)
+        self.handoff()
+
+    def handoff(self):
+        if not self.attempt:note('No coding-to-review handoff exists yet.');return
+        data=read_file(self.attempt,'handoff-manifest.json',{})
+        if not data:note('No handoff has been executed.');return
+        table(['Coding session','Fresh review session','Handoff UTC'],[[data.get('coding_session'),read_file(self.attempt/'review','session.json',{}).get('session_id',data.get('review_session')),data.get('timestamp','not recorded in this earlier setting')]])
+        table(['Transferred file','SHA-256'],list(data['files'].items()))
+        note('Coding summary trust: untrusted claim. Reviewer session is separate and source writes are denied.')
+
+    def timeline(self):
+        if not self.attempt:note('No measured trace exists.');return
+        events=all_events(self.attempt)
+        rows=[]
+        for e in events:
+            if e['event']=='model_request':detail=f"call {e['call']}; {e['message_count']} messages; {e['prior_tool_results']} prior tool results"
+            elif e['event']=='command':detail=e.get('command','')[:240]
+            elif e['event']=='command_exit':detail='exit '+str(e.get('exit_code',e.get('exception')))
+            elif e['event']=='model_response':detail=f"{e.get('usage')}; {e.get('latency_seconds',0):.2f}s"
+            else:detail=e.get('session_id',e.get('message',''))
+            rows.append([datetime.fromtimestamp(e['timestamp'],timezone.utc).strftime('%H:%M:%S'),e['role'],f"{e['elapsed_seconds']:.1f}s",e['event'],detail])
+        table(['UTC','Session','Session elapsed','Event','Observable detail'],rows[-60:])
+        note(f'{len(events)} total events. Full command/result traces are in the exported records. Assistant reasoning is excluded from public traces.')
+
+    def dashboard(self):
+        self.label()
+        if not self.attempt or not self.outcome:note('No agent patch is available. Historical screening does not count as a repair.');return
+        review=read_file(self.attempt/'review','review.json',{})
+        table(['Human review state','Result'],[
+            ['Agent submission',self.outcome.get('agent_submission',{}).get('submitted')],
+            ['Development checks',self.outcome.get('development_checks',{})],
+            ['Independent acceptance',self.outcome.get('independent_acceptance',{}).get('passed')],
+            ['Reviewer recommendation',review.get('recommendation','not available')],
+            ['Review report validity',review_status(review,read_file(self.attempt/'review','session.json',{}))],
+            ['Reviewer findings',review.get('findings',[])],['Human approval','pending'],['NVIDIA final run','pending']])
+        self.source_data()
+        observed_path=self.attempt/'independent-verification/development-browser/observations.json'
+        if observed_path.exists():
+            observations=json.loads(observed_path.read_text())
+            rows=[]
+            for record in observations.get('records',[]):
+                target=record['target'];actual=record['observed'].get('rows',[])
+                identities=sorted(set((str(p.get('series')),str(p.get('pointId'))) for p in actual))
+                rows.append([record['order'],target['series']+'/'+target['pointId'],[(k,target[k]) for k in ['x','y','z']],identities,[(p.get('dataKey'),p.get('value')) for p in actual]])
+            table(['Order','Hovered item','Expected coordinates','Observed identities','Observed scalar values'],rows)
+        note('This replacement task checks scatter item-tooltip behavior. The earlier Chart.js click/index investigation remains separately preserved; no click-result repair is claimed here.')
+        patch=self.attempt/'submission.patch'
+        if patch.exists():display(HTML('<details><summary>Submitted patch diff</summary><pre>'+html.escape(patch.read_text())+'</pre></details>'))
+        for label,path in [('Buggy baseline (recorded screening)',ROOT/'evidence/recharts6075-screening/20261125T202024Z-3031f52f/3.0.2-forward-shared-default-multi-alpha-1.png'),
+                           ('Submitted patch (independent browser run, same public fixture)',self.attempt/'independent-verification/development-browser/forward.png')]:
+            if path.exists():note(label);display(Image(filename=str(path),width=850))
+        note('The displayed baseline and submitted-source images use the same public fixture. Additional held-out fixtures and results are preserved in the verification report; compare structured assertions rather than pixels across browser platforms.')
+
+    def attempt_history(self):
+        rows=[]
+        for report in sorted((ROOT/'evidence/attempts').glob('*/human-review.json')):
+            data=json.loads(report.read_text());session=data.get('agent_submission') or {}
+            rows.append([data['attempt_id'],data.get('model',{}).get('model'),session.get('exit_status'),data.get('independent_acceptance',{}).get('passed'),data.get('review_session',{}).get('exit_status'),data.get('ready_for_human_review')])
+        table(['Preserved attempt','Local model','Coding exit','Acceptance','Review exit','Ready'],rows)
+        note('Development settings differ. This history is not a controlled comparison or repeated frozen evaluation. An unsubmitted workspace may have no review session.')
+
+    def metrics(self):
+        if not self.attempt:note('No measured inference results.');return
+        rows=[]
+        for m in measurements(self.attempt):
+            rows.append([m['role'],m['model_requests'],m['known_input_tokens'],m['known_output_tokens'],round(m['model_latency_seconds'],2),
+                         round(m['peak_reported_gpu_allocation_bytes']/2**30,2) if m['peak_reported_gpu_allocation_bytes'] else 'unavailable'])
+        table(['Role','Calls','Known input tokens','Known output tokens','Model latency s','Peak sampled allocation GiB'],rows)
+        note('First-content/tool-chunk timing is client-observed, not a guaranteed decoder first-token measurement. Allocation is sampled Ollama server data, not physical peak RSS; Mac CPU/GPU share memory. Missing usage stays unavailable. Qualification may prewarm the model; reported load durations are not a controlled cold-start measurement. One attempt is a demonstration, not a reliability estimate or hardware benchmark. Local hardware and energy have costs.')
+
+    def export(self):
+        if self.mode!='live':
+            note(self.mode.capitalize()+': exports are preserved results; nothing new was executed.')
+            if self.mode=='replay' and read_file(self.attempt,'human-review.json',{}).get('ready_for_human_review'):print('Patch ready for human review.')
+            return
+        if not self.outcome:note('No captured attempt to export.');return
+        self.exported,report=export_attempt(self.attempt)
+        note('Exported patch, structured human review report and sanitized evidence archive. Human approval is pending.')
+        if report['ready_for_human_review']:print('Patch ready for human review.')
+        else:note('The patch is not ready for human review; inspect the separate failure or review statuses.')

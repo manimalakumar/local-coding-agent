@@ -1,0 +1,14 @@
+{
+  "version": "3.6.0",
+  "gitHead": "3bc45e34fe982fe5501f6c1d47bc9b599db777ba",
+  "dist.integrity": "sha512-L5bjxvQRAe26RlToBAziKUB7whaGKEwD3znoM6fz3DrTowCIC/FnJYnuq1GEzB8Zv2kdTfaxQfi5GoH0tBinyg==",
+  "dist.tarball": "https://registry.npmjs.org/recharts/-/recharts-3.6.0.tgz",
+  "engines": {
+    "node": ">=18"
+  },
+  "peerDependencies": {
+    "react": "^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0",
+    "react-is": "^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0",
+    "react-dom": "^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0"
+  }
+}

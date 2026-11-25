@@ -1,0 +1,49 @@
+# Slide-ready findings
+
+## 1. Qualify the task before measuring an agent
+
+- Persona: freelance developer preparing an open-source contribution for human review.
+- The Chart.js candidate matched its existing index contract and was rejected as a repair task.
+- Replacement Recharts #6075 has explicit item-tooltip semantics, unique coordinates and series identities.
+- Three browser-screening runs: affected 3.0.2 fails the same unrelated-series assertion that trusted 3.6.0 passes. The affected source checkout was separately qualified.
+- Evidence: `docs/task-investigation.md`, `docs/recharts6075-screening.md`, `evidence/recharts6075-screening/`, `evidence/source-qualification/`.
+
+## 2. Two local sessions, separately scoped actions
+
+- One coding agent and one fresh review agent use mini-SWE-agent, locally served inference and explicit execution budgets.
+- OpenShell encloses agents and their execution tools. Coding can edit a disposable checkout; reviewer source writes are denied.
+- Actual probes cover an existing dummy secret, host/reference absence, local API allow/deny, external egress and real browser navigation.
+- Deterministic acceptance runs outside both agent environments, inside a separate network-disabled container with no host mounts.
+- Evidence: `policies/`, per-role probe and boundary records, `verifier-execution.json`, handoff manifests.
+
+## 3. Preserve failure as measured evidence
+
+- First Qwen setting exhausted its coding budget without submission. The extended setting submitted a test-only change; independent checks still failed.
+- Both Qwen reviewers exhausted budgets without required structured reports.
+- The alternative gpt-oss qualification demonstrated multiround tool continuity but failed its requested report-writing step; this is disclosed before task execution.
+- These development settings differ. They are not a controlled comparison, repeated frozen trials or proof of general model reliability.
+- Evidence: immutable per-attempt sessions, observable command/result traces, separate submission and verification states.
+
+## 4. Human review receives evidence, not a “done” claim
+
+- One linear notebook shows synthetic source data, expected mapping, browser observations, patch diff, development checks, independent acceptance and reviewer findings.
+- Reviewer receives an explicit handoff with the coding summary labeled as an untrusted claim; no hidden answers or coding conversation.
+- Public exports exclude private reasoning, credentials, personal paths and source snapshots.
+- Human approval and final NVIDIA execution remain separate pending states. No upstream submission or public deployment is performed.
+- Evidence: `tutorial.ipynb`, `exports/ATTEMPT_ID/`, `docs/TESTED_PLATFORMS.md`, `docs/NVIDIA_RUN.md`.
+
+## Friction → impact → improvement opportunity → evidence
+
+| Observed friction | User/workshop impact | Improvement opportunity | Evidence |
+| --- | --- | --- | --- |
+| A reported bug can match an existing contract | A tutorial may reward an unwanted behavior change | Require documentation, maintainer statements, failing baseline and passing trusted control before agent work | Chart.js disposition; Recharts screening |
+| Installed clients can have stopped services | Setup looks finished while inference/isolation cannot run | Separate install, reachability, policy and tool-smoke readiness | DISC-001, BUILD-002 |
+| Browser child-process topology differs under enforcement | A normal browser launch fails despite installed dependencies | Qualify actual flags and lifecycle inside the boundary; disclose disabled browser OS sandbox | BUILD-002; browser probes |
+| Synchronous browser API conflicts with notebook event loop | A shell-tested tutorial breaks during Run All | Execute reproduction in a separate process and test clean kernels | BUILD-003; notebook-validation records |
+| An agent submits without a source repair or meaningful regression | False readiness can reach a human reviewer | Independent identity/coordinate assertions plus candidate-green/baseline-red tests | RUN-002; second-attempt verification |
+| Shell quoting/redirection mistakes consume agent budget | Missing or corrupted reports obscure handoff | Keep exit/output evidence, validate report schema, reserve reporting budget; future skill changes require a new version | Qwen review traces; gpt-oss smoke |
+| Model output can lack a valid structured review | “Review completed” becomes an unsupported claim | Require explicit submission, complete schema and no conflicting blocking finding for readiness | `workflow.review_status`; control tests |
+| Unified memory and sampled server allocations are easy to overinterpret | Hardware-fit or performance slides may mislead | State method, preserve unavailable metrics, avoid cross-platform benchmark claims | Per-attempt measurements; platform table |
+| Different development settings are tempting to compare | Tiny changing samples appear statistically meaningful | Preserve every attempt; repeat a frozen configuration separately before reliability claims | Attempt configurations; future-work section |
+
+Local inference has model, memory, energy and maintenance costs. This demonstration makes no comparative speed, price or reliability claim. Final campaign results must reference a concrete attempt report, not a release control or a preliminary smoke test.

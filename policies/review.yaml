@@ -1,0 +1,19 @@
+version: 1
+filesystem_policy:
+  include_workdir: false
+  read_only: [/usr, /bin, /lib, /lib64, /etc, /proc, /opt/venv, /opt/deps, /opt/browsers, /opt/task-tools, /opt/agent_entry.py, /sandbox/source, /sandbox/handoff, /sandbox/config.json, /sandbox/instructions.md, /dev/urandom]
+  read_write: [/sandbox/out, /tmp, /dev/null, /dev/shm]
+landlock:
+  compatibility: hard_requirement
+network_policies:
+  local_inference:
+    endpoints:
+      - host: host.openshell.internal
+        port: 11434
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: {method: POST, path: /api/chat}
+          - allow: {method: GET, path: /api/tags}
+    binaries:
+      - path: /usr/bin/python3.11

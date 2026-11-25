@@ -1,0 +1,38 @@
+{
+  "agent_submission": {
+    "exit_status": "HTTPError",
+    "error": "500 Server Error: Internal Server Error for url: http://host.openshell.internal:11434/api/chat",
+    "role": "coding",
+    "session_id": "coding-fd1e7c0af9fe45e9b307fb2cc59d5e99",
+    "model_calls": 68,
+    "budget_output_tokens_charged": 22544,
+    "elapsed_seconds": 518.646170945,
+    "submitted": false
+  },
+  "changed_files": [],
+  "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "human_review": "pending",
+  "patch_scope_valid": false,
+  "independent_acceptance": {
+    "passed": false,
+    "status": "not_run_unsubmitted_workspace"
+  },
+  "development_checks": {
+    "agent_record": {
+      "checks": 8,
+      "passed": false,
+      "failures": [
+        "Unrelated series data on alpha-1 (forward)",
+        "Unrelated series data on alpha-2 (forward)",
+        "Unrelated series data on beta-1 (forward)",
+        "Unrelated series data on beta-2 (forward)",
+        "Unrelated series data on beta-1 (reverse)",
+        "Unrelated series data on beta-2 (reverse)",
+        "Unrelated series data on alpha-1 (reverse)",
+        "Unrelated series data on alpha-2 (reverse)"
+      ]
+    },
+    "trusted_browser_recheck": null,
+    "trusted_regression_run": null
+  }
+}
