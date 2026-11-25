@@ -1,0 +1,39 @@
+{
+  "kind": "trusted_preparation_not_task_attempt",
+  "passed": true,
+  "model": {
+    "model": "qwen3.5:27b",
+    "digest": "2d2e4b8fc7c0479b70f8cba9fc8bdb49a3c9a43a8a6da3873b724c9fca4672ef",
+    "size_bytes": 19763237532,
+    "details": {
+      "parent_model": "",
+      "format": "safetensors",
+      "family": "",
+      "families": null,
+      "parameter_size": "",
+      "quantization_level": "nvfp4",
+      "runner": "mlx"
+    },
+    "capabilities": [
+      "completion",
+      "vision",
+      "thinking",
+      "tools"
+    ],
+    "license": "\n                                Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n  ",
+    "runtime_version": "0.40.5"
+  },
+  "hardware": "Apple M4 Pro / 48 GB unified memory",
+  "observed_readback": true,
+  "report_written": true,
+  "session": {
+    "exit_status": "Submitted",
+    "role": "coding",
+    "session_id": "coding-b7bcf461e6fe4fecb2d81dd63fb67443",
+    "model_calls": 4,
+    "budget_output_tokens_charged": 425,
+    "elapsed_seconds": 51.69712218999939,
+    "submitted": true
+  },
+  "boundary_probes_passed": true
+}

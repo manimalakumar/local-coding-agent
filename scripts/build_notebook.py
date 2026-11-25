@@ -45,7 +45,7 @@ Chromium uses a fresh process and profile with a tested single-process configura
 code('lab.architecture()')
 md('''## 3. Environment readiness and setup
 
-Tested Mac: M4 Pro, 14 CPU cores, 20 GPU cores, 48 GB unified memory. The current development configuration uses gpt-oss 20B MXFP4 through Ollama 0.40.5, medium reasoning, with context limited to 64K. Earlier Qwen3-Coder failures remain preserved; each attempt has its own exact configuration and outcome. OpenShell 0.1.10 and mini-SWE-agent 2.4.6 are pinned. Exact image, model and dependency identities accompany each attempt.
+Tested Mac: M4 Pro, 14 CPU cores, 20 GPU cores, 48 GB unified memory. The current development configuration uses Qwen3.5 27B NVFP4 through Ollama 0.40.5 with its Mac MLX runner and thinking enabled, with context limited to 64K. Earlier Qwen3-Coder and gpt-oss failures remain preserved; each attempt has its own exact configuration and outcome. OpenShell 0.1.10 and mini-SWE-agent 2.4.6 are pinned. Exact image, model and dependency identities accompany each attempt.
 
 From a terminal in this project, create the project environment and run trusted setup:
 

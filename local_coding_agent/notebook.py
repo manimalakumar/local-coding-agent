@@ -42,7 +42,7 @@ class Tutorial:
             meta=read_file(self.attempt,'attempt.json',{})
             table(['Mode','Attempt','UTC timestamp','Source commit'],[[self.mode,self.attempt.name,meta.get('timestamp',''),meta.get('source_commit',BASELINE)]])
             model=meta.get('model',{})
-            table(['Model / checkpoint digest','Quantization','Runtime','Hardware'],[[model.get('model','')+' / '+model.get('digest',''),model.get('details',{}).get('quantization_level',''),meta.get('config',{}).get('runtime','')+' '+model.get('runtime_version',''),meta.get('hardware','')]])
+            table(['Model / checkpoint digest','Quantization','Runtime','Hardware'],[[model.get('model','')+' / '+model.get('digest',''),model.get('details',{}).get('quantization_level',''),meta.get('config',{}).get('runtime','')+' '+model.get('runtime_version','')+' / '+model.get('details',{}).get('runner',''),meta.get('hardware','')]])
         else:note(f'Mode: {self.mode}. No measured attempt has been launched. Source: {BASELINE}.')
 
     def architecture(self):

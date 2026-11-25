@@ -4,7 +4,7 @@ Use one notebook: `tutorial.ipynb`, from the project root. Its default is live w
 
 ## Tested Mac stack
 
-The local machine is macOS 26.7.1 arm64, M4 Pro, 14 CPU cores, 20 GPU cores and 48 GB unified memory. Allow at least 35–45 GB free space for model, browser, images, dependencies and preserved workspaces; actual use varies. Retaining both development candidates uses about 32.35 GB in weight files alone: Qwen 18.56 GB and gpt-oss 13.79 GB. Preparation pulls only the configured model. Dedicated VRAM is not applicable on this Mac.
+The local machine is macOS 26.7.1 arm64, M4 Pro, 14 CPU cores, 20 GPU cores and 48 GB unified memory. Allow at least 35–45 GB free space for model, browser, images, dependencies and preserved workspaces; actual use varies. Retaining all three development candidates uses about 52.11 GB in weight files alone: Qwen3-Coder 18.56 GB, gpt-oss 13.79 GB and Qwen3.5 19.76 GB. Preparation pulls only the configured model. Dedicated VRAM is not applicable on this Mac.
 
 | Component | Purpose | Tested version |
 | --- | --- | --- |
@@ -13,6 +13,7 @@ The local machine is macOS 26.7.1 arm64, M4 Pro, 14 CPU cores, 20 GPU cores and 
 | Ollama | Local model serving; no cloud fallback | 0.40.5 |
 | Qwen3-Coder | Earlier failed development settings, native tools, Apache-2.0 | 30.5B, Q4_K_M; immutable digest in attempt metadata |
 | gpt-oss | Alternative local reasoning/tool candidate, Apache-2.0 | 20.9B, MXFP4; digest and actual outcome per attempt |
+| Qwen3.5 | Current dense Mac candidate, native tools/thinking, Apache-2.0 | 27B upstream model label; local NVFP4 safetensors, MLX runner; exact digest in attempt metadata |
 | OpenShell | Process, filesystem and network mediation around agents and tools | 0.1.10 |
 | Docker | Linux workload/companion supervisor and independent verifier | Desktop/Engine 29.9.1 |
 | Node | Source build and development tests | Host 22.23.1; image 22.23.5 |
@@ -44,7 +45,7 @@ On a managed Mac, Docker startup, virtualization or registry access can be block
 
 Run the notebook linearly. The preparation cell creates a unique attempt and displays its ID, model/checkpoint, quantization, hardware, context and budgets. Copy the exact ID into `CONFIRM_ATTEMPT_ID` immediately before the coding cell. The default empty value makes no model request.
 
-The following cells capture and verify the patch, then run a fresh reviewer with its explicit handoff. They do not launch if the required prior state is missing. Each new attempt uses a clean affected checkout. Never resume a failed coding conversation as if it were a fresh measurement. The notebook's default configuration is the current gpt-oss development setting; earlier failures remain preserved under their original identities.
+The following cells capture and verify the patch, then run a fresh reviewer with its explicit handoff. They do not launch if the required prior state is missing. Each new attempt uses a clean affected checkout. Never resume a failed coding conversation as if it were a fresh measurement. The notebook's default configuration is the current Qwen3.5 dense development setting; earlier failures remain preserved under their original identities.
 
 Measured sessions cannot download packages or inspect upstream fixes. Coding/review environments have no host bind mounts. Their image payloads contain only allowlisted baseline source, instructions, skills and explicitly transferred evidence. The project root, trusted controls and independent test fixtures are excluded.
 
@@ -96,3 +97,5 @@ uv run python scripts/package_project.py
 The adapter contract check uses synthetic responses inside a network-disabled container; it does not invoke a model. Malformed native tool JSON is returned as an explicit harness format-error observation, consuming a request and conservatively reserving the response-token cap when the runtime does not report usage. Transport failures stop execution. Recovery attempts remain visible and bounded by the same session budget; there is no automatic repair/review loop.
 
 The public package excludes local environments, model weights, credentials, dependency caches and private attempts. It includes sanitized replay evidence and manifests. Generated archives are saved in ignored local delivery storage, keeping repository source separate from private runtime material.
+
+On this Mac, Ollama selected an MLX/NVFP4 artifact for `qwen3.5:27b`. That runner and artifact are platform-specific; do not assume that transferring the model alias to Linux selects identical weights, quantization or serving behavior. The Dell needs fresh local qualification.

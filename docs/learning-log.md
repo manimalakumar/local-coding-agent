@@ -252,3 +252,16 @@ Every phase records: phase and issue ID; environment and versions; expected and 
 - Resolution/verification: failed result preserved. Cleanup successfully deleted only a prior stopped project sandbox while keeping all records and weights. Fifteen control cases now include remote/empty-model rejection and invalid-scope capture; final suite results will be recorded after validation.
 - Time/limitations: measured session 518.646 s; no verified-patch time exists for failed work. Settings differ, so no controlled comparison or reliability estimate.
 - Lesson: capture HTTP failure as an observed serving outcome, leave root cause unknown without evidence, and keep qualification distinct from task acceptance.
+
+## BUILD-006 — Dense local model passes actual tool/report qualification
+
+- Phase/type: successful trusted model preparation, separate from measured repair work.
+- Environment/versions: Qwen3.5 27B upstream label; Ollama 0.40.5 selected a safetensors/NVFP4 artifact and MLX runner on this Mac. Weight bytes 19,763,237,532; digest `2d2e4b8fc7c0479b70f8cba9fc8bdb49a3c9a43a8a6da3873b724c9fca4672ef`; declared completion, vision, thinking and tools; Apache-2.0. The runtime leaves parameter_size/family metadata empty; the 27B label is upstream naming, not a locally measured parameter count.
+- Expected/observed: actual local load, distinct tool rounds writing then reading a harmless nonce, valid JSON report and explicit submission. All passed inside OpenShell after the role boundary probes passed. Report validation checks observed tool output as well as model claims.
+- Reproduction/evidence: `scripts/qualify_model.py --config configs/mac-dense.json --run`; qualification `20261125T235400Z-79bec4d5` under `evidence/model-qualification/`. Server-reported resident GPU allocation approximately 20.61 GB at 64K configured context, not physical peak RSS.
+- Impact: this candidate qualifies for a fresh task attempt; qualification itself is not a bug repair or acceptance result.
+- Confirmed cause/hypothesis: earlier models did not produce a usable submission. Dense-model capability is an exploration hypothesis; no comparative claim is supported because the model and serving backend differ.
+- Attempts/outcomes: prior project model unloaded before qualification. One harness remains; Ollama's platform-selected MLX backend serves the model locally, with no separate agent layer. New task attempt will use clean affected source and no previous attempt content. Skills and original oracle remain unchanged.
+- Resolution/verification: native multiround tool and report smoke passed. Public model record and observable trace preserved. Default Mac configuration now selects this explicitly qualified candidate.
+- Time/limitations: qualification session records actual timing. Download/setup time was not uniformly instrumented. Mac MLX artifact does not establish Linux/NVIDIA compatibility or 16 GiB fit.
+- Lesson: inspect the actual artifact/runner returned on each platform; a common model alias is not proof of an identical hardware configuration.
