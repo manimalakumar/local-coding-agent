@@ -66,9 +66,21 @@ except FormatError as error:
  assert 'single ```mswea_bash_command' in error.messages[0]['content']
  assert '2 action blocks' in error.messages[0]['content']
 
-print(json.dumps({'passed':True,'native_synthetic_requests':native_requests,'text_synthetic_requests':entry.CALLS,'checks':['explicit format recovery','private state excluded from serialization','marked bounded output','native completion-limit telemetry','monotonic budget survives UTC step','supported text parser and actionable multiple-block rejection','explicit sampler and no native schema in text mode'],'inference':False}))
+# Observed gpt-oss runtime encoding: a structured call even with no tools schema.
+raw=[{'function':{'name':'mswea_bash_command','arguments':{'cmd':['bash','-lc','printf harmless']}}}]
+normalized=entry.text_action_from_runtime_calls('',raw)
+assert normalized and text_model._parse_actions({'choices':[{'message':{'content':normalized}}]})[0]['command']=="bash -lc 'printf harmless'"
+assert entry.text_action_from_runtime_calls('also text',raw) is None
+assert entry.text_action_from_runtime_calls('',raw+raw) is None
+assert entry.text_action_from_runtime_calls('',[{'function':{'name':'other','arguments':raw[0]['function']['arguments']}}]) is None
+assert entry.text_action_from_runtime_calls('',[{'function':{'name':'mswea_bash_command','arguments':{'cmd':['bash','-lc','echo ```']}}}]) is None
+entry.CALLS=0
+entry.requests.post=lambda *args,**kwargs:Response({'message':{'tool_calls':raw},'done':True,'prompt_eval_count':11,'eval_count':12})
+assert text_model.query([{'role':'user','content':'Synthetic runtime encoding'}])['extra']['actions'][0]['command']=="bash -lc 'printf harmless'"
+
+print(json.dumps({'passed':True,'native_synthetic_requests':native_requests,'text_synthetic_requests':entry.CALLS,'checks':['explicit format recovery','private state excluded from serialization','marked bounded output','native completion-limit telemetry','monotonic budget survives UTC step','supported text parser and actionable multiple-block rejection','explicit sampler and no native schema in text mode','strict observed-runtime argv normalization; ambiguous output rejected'],'inference':False}))
 """
 if __name__=='__main__':
-    image=sys.argv[1] if len(sys.argv)>1 else 'local-coding-agent:0.9.0'
+    image=sys.argv[1] if len(sys.argv)>1 else 'local-coding-agent:0.10.0'
     result=subprocess.run(['docker','run','--rm','-i','--network','none','--read-only','--cap-drop','ALL','--tmpfs','/sandbox:rw,mode=1777','--tmpfs','/tmp:rw,mode=1777',image,'python','-'],input=PROGRAM,text=True,capture_output=True,check=True)
     print(result.stdout.strip())

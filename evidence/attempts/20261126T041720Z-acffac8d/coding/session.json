@@ -1,0 +1,13 @@
+{
+  "exit_status": "KeyboardInterrupt",
+  "error": "",
+  "role": "coding",
+  "session_id": "coding-19598f1bdf0b440b95dc9c6bb9ff8a4d",
+  "model_calls": 47,
+  "budget_output_tokens_charged": 7064,
+  "elapsed_seconds": 377.64828462999867,
+  "submitted": false,
+  "budget_clock": "monotonic; upstream UTC guard disabled",
+  "utc_interval_seconds": 377.64346265792847,
+  "clock_difference_seconds": -0.004823306073376443
+}

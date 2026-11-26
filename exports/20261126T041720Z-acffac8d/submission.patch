@@ -1,0 +1,33 @@
+diff --git a/src/state/selectors/combiners/combineTooltipPayloadConfigurations.ts b/src/state/selectors/combiners/combineTooltipPayloadConfigurations.ts
+index 868b209..f7aa8cd 100644
+--- a/src/state/selectors/combiners/combineTooltipPayloadConfigurations.ts
++++ b/src/state/selectors/combiners/combineTooltipPayloadConfigurations.ts
+@@ -34,5 +34,28 @@ export const combineTooltipPayloadConfigurations = (
+      */
+     return [tooltipState.tooltipItemPayloads[0]];
+   }
++  
++  // For scatter charts with multiple series, we need to be more careful about filtering
++  // The key insight: when hovering over a specific point index, we want to ensure 
++  // that only the tooltip data from that specific point is shown
++  const activeIndex = trigger === 'hover' 
++    ? tooltipState.itemInteraction.hover.index 
++    : tooltipState.itemInteraction.click.index;
++  
++  // If we have an active index, we should be more precise in our filtering
++  if (activeIndex !== null && activeIndex !== undefined) {
++    // Filter by dataKey first (the standard approach)
++    const filteredByDataKey = tooltipState.tooltipItemPayloads.filter(tpc => tpc.settings?.dataKey === filterByDataKey);
++    
++    // For scatter charts specifically, we also need to make sure we're getting 
++    // the right configuration for the specific point being interacted with
++    if (filteredByDataKey.length > 0) {
++      return filteredByDataKey;
++    }
++    
++    // If no matching by dataKey, fall back to original behavior but be more careful
++    return tooltipState.tooltipItemPayloads.filter(tpc => tpc.settings?.dataKey === filterByDataKey);
++  }
++  
+   return tooltipState.tooltipItemPayloads.filter(tpc => tpc.settings?.dataKey === filterByDataKey);
+ };

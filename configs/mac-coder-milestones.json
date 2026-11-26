@@ -1,0 +1,30 @@
+{
+  "model": "qwen3-coder:30b",
+  "runtime": "Ollama",
+  "endpoint": "http://127.0.0.1:11434",
+  "task_version": "recharts6075-hover-click-v2",
+  "context_tokens": 65536,
+  "image": "local-coding-agent:0.9.0",
+  "license_provenance": {
+    "declared_license": "Apache-2.0",
+    "source": "local checkpoint /api/show license",
+    "note": "Cached Q4_K_M GGUF checkpoint; Mac validation only."
+  },
+  "coding": {
+    "calls": 72,
+    "output_tokens": 48000,
+    "response_tokens": 4096,
+    "seconds": 1200,
+    "tool_seconds": 180
+  },
+  "review": {
+    "calls": 32,
+    "output_tokens": 16000,
+    "response_tokens": 4096,
+    "seconds": 900,
+    "tool_seconds": 180
+  },
+  "tool_protocol": "text",
+  "temperature": 0.2,
+  "preparation_variant": "baseline-runtime-observations-milestones-v2"
+}

@@ -138,3 +138,19 @@ The following console-only observations were collected from the affected source 
 ```
 
 The public page mounts a ZAxis with dataKey="z". Its click variant explicitly uses Tooltip trigger="click". A regression test must mirror the configuration whose behavior it asserts; inspect the public page and existing test helpers.
+
+
+## Execution plan (explicit engineering assistance)
+
+This is a bounded implementation task, not an open-ended source survey. Batch related reads into a single action; avoid repeatedly printing whole files. Reproduce first, inspect the relevant pipeline in at most six investigation actions, then implement your best evidence-backed candidate and run the focused regression and browser check. Reserve the last two minutes for checks and an honest submission summary. A failing check should inform a focused correction, not restart a repository-wide survey.
+
+Source navigation only (affected baseline, not reference implementation):
+
+- `src/cartesian/Scatter.tsx`: item handlers and tooltip configuration registration.
+- `src/context/tooltipContext.tsx`: hover/click dispatch hooks.
+- `src/state/tooltipSlice.ts`: selected item state and activation reducers.
+- `src/state/selectors/combiners/combineTooltipPayloadConfigurations.ts`: selection of item configurations before payload construction.
+- `src/state/selectors/selectors.ts`: payload construction from selected configurations.
+- `test/chart/ScatterChart.spec.tsx` and `test/component/Tooltip/`: existing render, activation and tooltip assertion conventions.
+
+These paths and milestones are disclosed preparation assistance. Choose and justify the repair yourself. No reference repair or independent acceptance answers are supplied.

@@ -50,6 +50,28 @@ def remaining():
     return value
 
 
+def text_action_from_runtime_calls(content, calls):
+    """Normalize one observed runtime tool encoding, never ambiguous output."""
+    if content.strip() or len(calls) != 1:
+        return None
+    function = calls[0].get('function', {})
+    if function.get('name') != 'mswea_bash_command':
+        return None
+    args = function.get('arguments')
+    if not isinstance(args, dict) or set(args) != {'cmd'}:
+        return None
+    argv = args['cmd']
+    if not (isinstance(argv, list) and len(argv) == 3
+            and argv[0] in ['bash', '/bin/bash'] and argv[1] in ['-c', '-lc']
+            and isinstance(argv[2], str)):
+        return None
+    command = shlex.join(argv)
+    # A delimiter inside a shell argument must not become a second parser action.
+    if '```' in command:
+        return None
+    return '```mswea_bash_command\n' + command + '\n```'
+
+
 class LocalNativeModel(OpenRouterModel):
     abort_exceptions=[Exception]  # No hidden retries or alternate provider.
 
@@ -121,6 +143,14 @@ class LocalNativeModel(OpenRouterModel):
             TOKENS+=cap
             raise BudgetStop('missing_generation_usage')
         TOKENS+=usage['completion_tokens']
+        received_native_calls = len(toolcalls)
+        if CONFIG.get('tool_protocol') == 'text':
+            normalized = text_action_from_runtime_calls(content, toolcalls)
+            if normalized is not None:
+                content = normalized
+                emit('protocol_normalization',kind='runtime_mswea_argv_to_text_action',
+                     received_tool_calls=toolcalls,reason='Runtime returned a structured call despite text-only request; exact single-call argv shape validated.')
+                toolcalls = []
         calls=[{'id':'tool-'+uuid.uuid4().hex,'type':'function','function':{
             'name':c['function']['name'],'arguments':json.dumps(c['function']['arguments'])}}
             for c in toolcalls]
@@ -128,7 +158,7 @@ class LocalNativeModel(OpenRouterModel):
             time_to_first_model_chunk_seconds=first_model_chunk,
             time_to_first_content_or_tool_chunk_seconds=first,
             native_done_reason=final.get('done_reason'),
-            response_shape={'content_chars':len(content),'native_tool_calls':len(calls),
+            response_shape={'content_chars':len(content),'native_tool_calls':received_native_calls,
                             'action_blocks':content.count('```mswea_bash_command'),'bash_blocks':content.count('```bash')},
             native_timings_ns={k:final.get(k) for k in ['total_duration','load_duration','prompt_eval_duration','eval_duration']},
             tool_calls=[{'name':c['function']['name'],'arguments':c['function']['arguments']} for c in calls])
