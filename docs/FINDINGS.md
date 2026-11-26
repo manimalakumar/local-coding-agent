@@ -10,7 +10,7 @@
 
 ## 2. Two local sessions, separately scoped actions
 
-- One coding agent and one fresh review agent use mini-SWE-agent, locally served inference and explicit execution budgets.
+- One coding agent and one fresh review agent use the selected harness (Aider in the recovery configuration; mini-SWE-agent in historical attempts), locally served inference and explicit execution budgets.
 - OpenShell encloses agents and their execution tools. Coding can edit a disposable checkout; reviewer source writes are denied.
 - Actual probes cover an existing dummy secret, host/reference absence, local API allow/deny, external egress and real browser navigation.
 - Deterministic acceptance runs outside both agent environments, inside a separate network-disabled container with no host mounts.
@@ -18,7 +18,7 @@
 
 ## 3. Preserve failures and distinguish their causes
 
-- Fourteen preserved task attempts have no accepted local coding-agent patch: unsubmitted workspaces, a test-only submission that failed independent checks, local transport errors, execution limits and a command-format failure are preserved.
+- Sixteen preserved task attempts have no accepted local coding-agent patch: unsubmitted workspaces, a test-only submission that failed independent checks, local transport errors, execution limits and a command-format failure are preserved.
 - Model, protocol, image, context or budgets differ across settings. These are not repeated frozen trials or a controlled comparison.
 - A mixed UTC/monotonic budget was a confirmed runner integration problem. Its cause was corrected before new attempts; original outcomes and both clocks remain visible. The cause of the underlying clock disagreement is unknown.
 - Actual tool-context qualification proves readback and literal transfer across model rounds; it does not establish repair capability.
@@ -32,7 +32,7 @@
 - One linear notebook shows synthetic source data, expected mapping, browser observations, patch diff, development checks, independent acceptance and reviewer findings.
 - Reviewer receives an explicit handoff with the coding summary labeled as an untrusted claim; no hidden answers or coding conversation.
 - Public exports exclude private reasoning, credentials, personal paths and source snapshots.
-- Human approval and final NVIDIA execution remain separate pending states. No upstream submission or public deployment is performed.
+- Human approval remains pending; Dell/NVIDIA execution was removed from scope. No upstream submission or public deployment is performed.
 - Evidence: `tutorial.ipynb`, `exports/ATTEMPT_ID/`, `docs/TESTED_PLATFORMS.md`, `docs/NVIDIA_RUN.md`.
 
 ## Friction → impact → improvement opportunity → evidence
@@ -54,3 +54,17 @@
 | Different development settings are tempting to compare | Tiny changing samples appear statistically meaningful | Preserve every attempt; repeat a frozen configuration separately before reliability claims | Attempt configurations; future-work section |
 
 Local inference has model, memory, energy and maintenance costs. This demonstration makes no comparative speed, price or reliability claim. Final campaign results must reference a concrete attempt report, not a release control or a preliminary smoke test.
+
+
+## Recovery qualification evidence
+
+- Aider 0.86.2 and local reasoning-enabled Qwen3.5 27B passed an actual two-file edit, unchanged-test execution, context-marker retention and submitted-report qualification: two calls, 77.848 seconds. This is synthetic integration evidence, not task success.
+- Two preceding API-wiring failures occurred before any model call; record them as implementation friction.
+- Changing harness, model configuration and staged interaction together cannot identify which change caused a later task outcome.
+- Evidence: `docs/AIDER_RECOVERY.md`, `evidence/model-qualification/20261126T145439Z-8bb2e86b/`, learning entries RECOVERY-002 through RECOVERY-005.
+
+
+| New observed friction | User impact | Improvement opportunity | Evidence |
+| --- | --- | --- | --- |
+| Tiny edit/report exercise passed but final trace logging failed | Incomplete integration readiness was mistaken for a complete pass | Require process exit and terminal event; add termination regression | RECOVERY-007; complete qualification 5e3a5eb9 |
+| Aider automatically added a large mentioned test file and only warned on overflow | Valid text output still produced no applied repair; another request ran with potentially truncated context | Hard pre-request input/output-reserve gate and deliberate source context | RECOVERY-010; attempt f7a15df1 |

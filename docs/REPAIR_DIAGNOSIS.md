@@ -38,3 +38,10 @@ Broader available suites recorded 677 passing and 12 skipped tests on both build
 A fresh, isolated local reviewer exhausted 16 calls without reporting. This is not an approval. The control is explicitly engineer-authored and is not replayed or counted as a successful local coding-agent result. [Patch, browser evidence and report](../evidence/engineer-controls/20261126T045255Z-3d0cfe6b/control-report.md).
 
 Observed friction → user impact → improvement: task repair was never qualified despite successful tool smoke tests; repeated read loops and runtime parsing failures consumed time without the deliverable. Qualify actual source editing, a meaningful regression and report submission before investing in the full experience. Keep the working boundary; changing sandboxes is not supported as the current remedy. A future model/runtime setting must prove this actual task without access to the control repair.
+
+
+## Recovery evidence: context growth is a confirmed integration blocker
+
+Aider plus Qwen3-Coder produces actual edits and reports in synthetic qualification. On the real task, it emitted text edit blocks without native tool-call errors, then automatically loaded a large mentioned test file before applying edits. Its own estimate reached 45,666 tokens against a 32,768-token context, yet it issued another request. The controller stopped and preserved this invalid run. No repair was submitted. This is an actionable harness integration problem; it is not evidence that the patch itself was tested and failed.
+
+Preparation v4 now rejects oversized requests before inference, limits automatic context additions and requests concise focused replacements/new regression files. The older dense-model Aider trial also ended on a provider error after no applied edits. Neither outcome supports raising call count alone as the fix. Keep the engineer-authored passing control separate from local-model outcomes. See `docs/AIDER_RECOVERY.md` and learning entries RECOVERY-006 through RECOVERY-010.

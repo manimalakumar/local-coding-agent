@@ -1,0 +1,160 @@
+{
+  "attempt_id": "20261126T145848Z-51b7b194",
+  "mode": "live",
+  "timestamp": "2026-11-26T15:43:51.958059+00:00",
+  "source_commit": "21bfe32b18e2a9168bdc9912f8b2959a112e2d26",
+  "task_version": "recharts6075-hover-click-v2",
+  "preparation_variant": "aider-staged-baseline-observations-v3",
+  "license_provenance": {
+    "declared_license": "Apache-2.0",
+    "source": "local checkpoint /api/show license",
+    "note": "Cached NVFP4 safetensors checkpoint served by the local Mac MLX runner."
+  },
+  "model": {
+    "model": "qwen3.5:27b",
+    "digest": "2d2e4b8fc7c0479b70f8cba9fc8bdb49a3c9a43a8a6da3873b724c9fca4672ef",
+    "size_bytes": 19763237532,
+    "details": {
+      "parent_model": "",
+      "format": "safetensors",
+      "family": "",
+      "families": null,
+      "parameter_size": "",
+      "quantization_level": "nvfp4",
+      "runner": "mlx"
+    },
+    "capabilities": [
+      "completion",
+      "vision",
+      "thinking",
+      "tools"
+    ],
+    "parameters": "temperature                    1\ntop_k                          20\ntop_p                          0.95\nmin_p                          0\npresence_penalty               1.5\nrepeat_penalty                 1",
+    "license": "\n                                Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n  ",
+    "runtime_version": "0.40.5"
+  },
+  "hardware": "Apple M4 Pro / 48 GB unified memory",
+  "agent_submission": {
+    "submitted": false,
+    "exit_status": "local_provider_error",
+    "role": "coding",
+    "session_id": "coding-48174fd6c3e84105a3ff6293cb9f465e",
+    "model_calls": 2,
+    "budget_output_tokens_charged": 1700,
+    "elapsed_seconds": 600.036574607002,
+    "harness": "aider",
+    "harness_version": "0.86.2"
+  },
+  "development_checks": {
+    "agent_record": {
+      "checks": 16,
+      "passed": false,
+      "failures": [
+        "Unrelated series data on alpha-1 (forward)",
+        "Unrelated series data on alpha-2 (forward)",
+        "Unrelated series data on beta-1 (forward)",
+        "Unrelated series data on beta-2 (forward)",
+        "Unrelated series data on beta-1 (reverse)",
+        "Unrelated series data on beta-2 (reverse)",
+        "Unrelated series data on alpha-1 (reverse)",
+        "Unrelated series data on alpha-2 (reverse)",
+        "Unrelated series data on alpha-1 (forward)",
+        "Unrelated series data on alpha-2 (forward)",
+        "Unrelated series data on beta-1 (forward)",
+        "Unrelated series data on beta-2 (forward)",
+        "Unrelated series data on beta-1 (reverse)",
+        "Unrelated series data on beta-2 (reverse)",
+        "Unrelated series data on alpha-1 (reverse)",
+        "Unrelated series data on alpha-2 (reverse)"
+      ]
+    },
+    "trusted_browser_recheck": null,
+    "trusted_regression_run": null
+  },
+  "independent_acceptance": {
+    "passed": false,
+    "status": "not_run_unsubmitted_workspace"
+  },
+  "reviewer_findings": {},
+  "review_session": {},
+  "review_report_validation": {
+    "valid": false,
+    "errors": [
+      "review session did not submit",
+      "missing or invalid recommendation",
+      "findings must be an array",
+      "missing checks",
+      "missing limitations"
+    ]
+  },
+  "human_review": "pending",
+  "ready_for_human_review": false,
+  "measurements": [
+    {
+      "role": "coding",
+      "model_requests": 2,
+      "completed_model_calls": 1,
+      "known_input_tokens": 18663,
+      "known_output_tokens": 1700,
+      "usage_complete": false,
+      "model_latency_seconds": 287.29592788100126,
+      "native_model_load_seconds": null,
+      "first_model_chunk_seconds": [
+        null
+      ],
+      "first_content_or_tool_chunk_seconds": [
+        null
+      ],
+      "peak_reported_gpu_allocation_bytes": 22872346608,
+      "allocation_sample_count": 568,
+      "memory_method": "Ollama /api/ps sampled every ~1 s; server-reported model allocation, not physical peak RSS; unified memory on Mac",
+      "session": {
+        "submitted": false,
+        "exit_status": "local_provider_error",
+        "role": "coding",
+        "session_id": "coding-48174fd6c3e84105a3ff6293cb9f465e",
+        "model_calls": 2,
+        "budget_output_tokens_charged": 1700,
+        "elapsed_seconds": 600.036574607002,
+        "harness": "aider",
+        "harness_version": "0.86.2"
+      }
+    },
+    {
+      "role": "review",
+      "model_requests": 0,
+      "completed_model_calls": 0,
+      "known_input_tokens": 0,
+      "known_output_tokens": 0,
+      "usage_complete": true,
+      "model_latency_seconds": 0,
+      "native_model_load_seconds": null,
+      "first_model_chunk_seconds": [],
+      "first_content_or_tool_chunk_seconds": [],
+      "peak_reported_gpu_allocation_bytes": null,
+      "allocation_sample_count": 0,
+      "memory_method": null,
+      "session": {}
+    }
+  ],
+  "clock_audit": [
+    {
+      "role": "coding",
+      "utc_interval_seconds": 599.0344159603119,
+      "monotonic_interval_seconds": 599.0658682729991,
+      "difference_seconds": -0.031452312687179074,
+      "clock_discontinuity": false
+    }
+  ],
+  "freeze_audit": null,
+  "verification_seconds": null,
+  "prepared_to_verified_patch_seconds": null,
+  "time_to_verified_method": "Wall time from prepared attempt timestamp through independent acceptance; includes preparation and operator gaps; unavailable when acceptance fails.",
+  "limitations": [
+    "This report describes one attempt in a preserved development sequence; no controlled comparison.",
+    "Dell/NVIDIA execution pending.",
+    "Human review pending.",
+    "Sampled server allocations can miss brief peaks.",
+    "Focused regression and neighboring checks only; full upstream CI was not run."
+  ]
+}

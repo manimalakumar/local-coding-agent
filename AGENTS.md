@@ -4,7 +4,7 @@ Project name: `local-coding-agent`.
 
 Public material must use portable project-relative paths. Never include personal workspace parent paths, account names, hostnames, machine identifiers, credentials, or private environment details. Sanitize notebook output, traces, screenshots, patches, archives, and reports before export.
 
-Develop and validate first on the Mac. The final demonstration runs on the user's Dell NVIDIA machine. Confirm hardware and host access before selecting models or deployment details. Never use cloud inference as a fallback.
+Develop and validate on the Mac. The user removed Dell/NVIDIA validation from scope; the Mac is the demonstration target. Select models against its demonstrated memory and runtime fit. Never use cloud inference as a fallback.
 
 Do not create upstream issues, pull requests, pushes, or public deployments. Do not modify the two source inspiration repositories.
 

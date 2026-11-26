@@ -11,6 +11,6 @@ Use synthetic data only. Hide personal desktop notifications and machine-specifi
 5. Display model/checkpoint, quantization, hardware, attempt ID and budgets. Deliberately open the launch gate. For a short recording, use an explicitly labeled Replay of preserved output instead of pretending that inference is live.
 6. Walk through observable commands, test failures, edits and context counts. Do not narrate or reveal private reasoning. Keep failed attempts visible.
 7. Show the patch capture, independent browser assertions, candidate regression checks and the same regression failing on baseline source. Then show the explicit fresh-review handoff and structured findings.
-8. Finish at the human review dashboard: patch, screenshots, separate statuses and remaining limitations. Human approval and the final NVIDIA run stay pending until actually performed. Export locally; do not submit upstream.
+8. Finish at the human review dashboard: patch, screenshots, separate statuses and remaining limitations. Human approval stays pending until actually performed; Dell/NVIDIA validation is outside the revised scope. Export locally; do not submit upstream.
 
 Record inference timing from preserved metadata, not video duration. Mention sampled memory limitations and hardware/energy costs. Do not attribute changes between development settings solely to model or hardware performance.

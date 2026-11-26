@@ -1,0 +1,119 @@
+{
+  "project_commit": "483134fac2d4a74ef171676b08ae099745748335",
+  "hardware_inventory": null,
+  "attempt_id": "20261126T162152Z-f7a15df1",
+  "mode": "live",
+  "timestamp": "2026-11-26T16:21:52.774202+00:00",
+  "source_commit": "21bfe32b18e2a9168bdc9912f8b2959a112e2d26",
+  "config": {
+    "model": "qwen3-coder:30b",
+    "runtime": "Ollama",
+    "endpoint": "http://127.0.0.1:11434",
+    "task_version": "recharts6075-hover-click-v2",
+    "context_tokens": 32768,
+    "image": "local-coding-agent:aider-0.1.5",
+    "license_provenance": {
+      "declared_license": "Apache-2.0",
+      "source": "local checkpoint /api/show license",
+      "note": "Cached Q4_K_M checkpoint, local Ollama GGML runner; no reasoning mode."
+    },
+    "coding": {
+      "calls": 96,
+      "output_tokens": 128000,
+      "response_tokens": 4096,
+      "seconds": 1800,
+      "tool_seconds": 180
+    },
+    "review": {
+      "calls": 48,
+      "output_tokens": 64000,
+      "response_tokens": 4096,
+      "seconds": 900,
+      "tool_seconds": 180
+    },
+    "temperature": 0.2,
+    "preparation_variant": "aider-staged-baseline-observations-v3",
+    "thinking": false,
+    "harness": "aider",
+    "editable_files": [
+      "src/cartesian/Scatter.tsx",
+      "src/context/tooltipContext.tsx",
+      "src/state/tooltipSlice.ts",
+      "src/state/selectors/combiners/combineTooltipPayloadConfigurations.ts",
+      "src/state/selectors/selectors.ts"
+    ],
+    "per_call_seconds": 600
+  },
+  "model": {
+    "model": "qwen3-coder:30b",
+    "digest": "06c1097efce0431c2045fe7b2e5108366e43bee1b4603a7aded8f21689e90bca",
+    "size_bytes": 18556700761,
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen3moe",
+      "families": [
+        "qwen3moe"
+      ],
+      "parameter_size": "30.5B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 262144,
+      "embedding_length": 2048,
+      "runner": "ggml"
+    },
+    "capabilities": [
+      "completion",
+      "tools"
+    ],
+    "parameters": "top_p                          0.8\nrepeat_penalty                 1.05\nstop                           \"<|im_start|>\"\nstop                           \"<|im_end|>\"\nstop                           \"<|endoftext|>\"\ntemperature                    0.7\ntop_k                          20",
+    "license": "                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n  ",
+    "runtime_version": "0.40.5"
+  },
+  "hardware": "Apple M4 Pro / 48 GB unified memory",
+  "human_review": "pending",
+  "status": "prepared",
+  "frozen": {
+    "files": {
+      "skills/reproduce-evidence/SKILL.md": "27cd92f249ddeaa8bc397a290089f0b2345fa00f564722f13439e77e2146f5a1",
+      "skills/focused-regression/SKILL.md": "b945420f8d4d49836fbd14f5c988ead5429bd501ae4f6342c37c28be5f711243",
+      "skills/review-handoff/SKILL.md": "eada1b727a45658772a4ee29e54143190942e20ee3df25cfbd8d86c4516b2b9e",
+      "skills/visual-check/SKILL.md": "ab0ac55aa724eff97d88655b1a34fe43438ec53239e38267f14399ed2e5a4ea5",
+      "policies/review.yaml": "417bf20e5470e1f4446712e2770067b1ac7dda9e2799beec7460bf4e89fcb471",
+      "policies/coding.yaml": "1aee6fad9618a93866a4cf441e1a6515e750c011a9126c3cd96453dfe3dba130",
+      "sandbox/agent_entry.py": "d809feb2f36a351411f70056366a6d3469f4836811ddb93cdb8f41d514c0e60b",
+      "sandbox/aider_entry.py": "d78d500773cbb29d684c301812fbec5df70840c320254c857785498d6041e92a",
+      "sandbox/Dockerfile.aider": "208f095a1eeccb5cf404c2101dca976daa636a4e960e6bb566789276e85a5658",
+      "sandbox/Dockerfile": "ff12931aeecacc94375ee19e32a0fabe8d342722f5490fbe95a1b4f924800e23",
+      "task/runtime-observations.json": "0e805283d4317dd963148534b04011a5c1ddc26ea9ed3e8303e6ca24d54f0195",
+      "task/issue.md": "5550a8cb172a84403780a15f179f7466167e060b42f4c658d6a6641e49a97168",
+      "task/definition.json": "9fbfe4093b747895cb58f1059e1c15d3620b82256c6ad272ce13851d476c7501",
+      "task/tools/index.html": "6c2674a86129e4cd9ef4627981b7b8e520ee656b05b7e31b09ccf6ffbd99446e",
+      "task/tools/data.json": "cb43516cb0ec8f5eda4f875b4c09733ea353ba217d468a09dc04e0d475268c73",
+      "task/tools/capture.py": "8a70c9e974b50cf3d6fcc7c87286ddd988504634202d9dac68256d20f374eabc",
+      "task/tools/browser_check.py": "43c50e82b58fd4016babde4e76ee59663f25dbcc0ea49516935d7d82136cd35e",
+      "task/tools/app.jsx": "ad3b4d2aa0f6b97aebf622ba6c06f55b3b79b533908f8bd65405e15ea2e19b03",
+      "task/tools/build.cjs": "37a22b1af4d2a74c3bfb2dcc22fa2190a620393edfdee6b83a7cedb4f526709e",
+      "trusted/container_entry.py": "9a0a65a47faa31e332d47d1cf60ac8e93ad8de474483e198697311588dcb76c5",
+      "trusted/README.md": "11b0b245650bb3b75240ce3b3946435165b7a5f2dfba980c40c80b867bc29d37",
+      "trusted/verify.py": "c8dce290d3d59bdd3488ad8497844bc9c658b33d75ef123099399e830dcea2ec",
+      "trusted/container_verification.py": "3407a4ab537224a9edd54849c9fe1911c9f828062de73f4ad53c0068b6ee5e1a",
+      "trusted/screening/recharts6075/screen.py": "dc7620ba3d5c2a6c04d7aac7f0d7f5fa7cd99f46c3833d4152fddcd93b2873ec",
+      "trusted/screening/recharts6075/build.cjs": "8f893da92ebe3e9938e0adf585c08e6edc6781df8d3e99c84b2a4f1f3105ba9a",
+      "trusted/screening/recharts6075/prepare.py": "5db19d753164b68237f36bc3012d1d2a16bdae84eae7909c60661d8877f4bb04",
+      "trusted/screening/recharts6075/dependencies/3.0.2/package-lock.json": "88aa352e38fe8f91e6f0c54d7636de5ec32284e501892b3e3ab8c7278678dbe1",
+      "trusted/screening/recharts6075/dependencies/3.0.2/package.json": "d20924614e2ddddead6c368e8f2c5cab90b3d2d6e8223e2bf53049a61d0da2ef",
+      "trusted/screening/recharts6075/dependencies/3.0.2/registry-metadata.json": "772b07d03d587a21c297d40e1c1875f14a9caaffe8c1280317387bdfb94b9851",
+      "trusted/screening/recharts6075/dependencies/3.6.0/package-lock.json": "d57f44fe26b0102ecf9d4db476f4d5753246187ff943d3c26c98fbf8c0717dcc",
+      "trusted/screening/recharts6075/dependencies/3.6.0/package.json": "e50b8cd530c0a8b47dda54b344e25728d8546ba2199694efe4fa211eb677e38c",
+      "trusted/screening/recharts6075/dependencies/3.6.0/registry-metadata.json": "b6cf0118feebcbbcda0c1339e3be471909025570028eaa3e8528849127265c60",
+      "local_coding_agent/runtime.py": "a431ab58e712f08984b649aed15ef100eb88158579c715cfc6b3abd5ac02cfe1",
+      "local_coding_agent/workflow.py": "db9d85c25e03596214e7dcc8227088b49282de6a3a5f0bb566ff3a74adaf9ae0",
+      "configs/task-deps/package.json": "82bc16234b1735bb17aaf1faa4659def8c9c13ee40c87b3eb43d89bb244c6d3d",
+      "configs/task-deps/package-lock.json": "fdbb17140699cd32c1ead36787adf8740d59eabf505fdb443beaa3d8e167173f",
+      "uv.lock": "8f8a07fb2df7ab033787a11e81a43bfcc27d9cc3c1478132eb0a34ba2f454d34"
+    },
+    "image_id": "sha256:cd8a3c52f7431f8b39c364e23008ef5974a4418c2283c71e47d4239b5d8d3f06",
+    "recorded_at": "2026-11-26T16:21:52.864362+00:00",
+    "method": "Shared prelaunch snapshot; checked before both measured roles."
+  }
+}

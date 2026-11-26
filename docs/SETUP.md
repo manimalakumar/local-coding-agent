@@ -9,7 +9,8 @@ The local machine is macOS 26.7.1 arm64, M4 Pro, 14 CPU cores, 20 GPU cores and 
 | Component | Purpose | Tested version |
 | --- | --- | --- |
 | Python/Jupyter | Trusted notebook and deterministic controller | Python 3.11.15; JupyterLab 4.5.0 |
-| mini-SWE-agent | One supported agent loop and bash-tool protocol, reused for separate sessions | 2.4.6 |
+| Aider | Active recovery harness; text edits, separate coding/review sessions | 0.86.2 |
+| mini-SWE-agent | Historical attempts only; not invoked by Aider configuration | 2.4.6 |
 | Ollama | Local model serving; no cloud fallback | 0.40.5 |
 | Qwen3-Coder | Earlier failed development settings, native tools, Apache-2.0 | 30.5B, Q4_K_M; immutable digest in attempt metadata |
 | gpt-oss | Alternative local reasoning/tool candidate, Apache-2.0 | 20.9B, MXFP4; digest and actual outcome per attempt |
@@ -21,9 +22,9 @@ The local machine is macOS 26.7.1 arm64, M4 Pro, 14 CPU cores, 20 GPU cores and 
 | Playwright/Chromium | Fresh automated browser profiles | 1.58.0 / 145.0.7632.0 inside agent/verifier |
 | Recharts | Historical task source | 3.0.2, `21bfe32b18e2a9168bdc9912f8b2959a112e2d26` |
 
-Full transitive notebook dependencies are in `uv.lock`. The realized sandbox Python environment is recorded in `configs/agent-environment.txt`; `evidence/component-versions.json` captures actual host/image versions. Task build/test dependencies are pinned by `configs/task-deps/package-lock.json`. The agent image pins the Node base digest and Python direct dependencies; the realized image ID is frozen per measured attempt. OpenShell CLI/gateway downloads are checked against the official release checksum files.
+Full transitive notebook dependencies are in `uv.lock`. The realized sandbox Python environment is recorded in `configs/agent-environment.txt`; Aider dependencies are pinned in `configs/aider-environment.txt`; `evidence/component-versions.json` captures actual host/image versions. Task build/test dependencies are pinned by `configs/task-deps/package-lock.json`. The agent image pins the Node base digest and Python direct dependencies; the realized image ID is frozen per measured attempt. OpenShell CLI/gateway downloads are checked against the official release checksum files.
 
-The image contains mini-SWE-agent and only the Python packages its selected local adapter needs, not its optional benchmark/cloud-provider dependency collection. The stock agent loop, bash parser, observations and submission protocol are used. A small subclass supplies native local Ollama transport, budget accounting and observable trace events. It never invokes the inherited cloud transport.
+The active Aider image builds on the existing tools image but executes only Aider for this configuration. Its supported Python API and LiteLLM Ollama integration use the cached local model; deterministic checks provide development feedback inside the boundary. Raw reasoning is suppressed. See `docs/AIDER_RECOVERY.md` for qualification, transport, budgets and limitations. The former mini-SWE adapter remains available only for historical configuration provenance.
 
 ## Trusted preparation
 
@@ -46,7 +47,7 @@ On a managed Mac, Docker startup, virtualization or registry access can be block
 
 Run the notebook linearly. The preparation cell creates a unique attempt and displays its ID, model/checkpoint, quantization, hardware, context and budgets. Copy the exact ID into `CONFIRM_ATTEMPT_ID` immediately before the coding cell. The default empty value makes no model request.
 
-The following cells capture and verify the patch, then run a fresh reviewer with its explicit handoff. They do not launch if the required prior state is missing. Each new attempt uses a clean affected checkout. Never resume a failed coding conversation as if it were a fresh measurement. The notebook's default configuration is the current Devstral Small 2 development setting; earlier failures remain preserved under their original identities.
+The following cells capture and verify the patch, then run a fresh reviewer with its explicit handoff. They do not launch if the required prior state is missing. Each new attempt uses a clean affected checkout. Never resume a failed coding conversation as if it were a fresh measurement. The notebook's default configuration is the current Aider/Qwen3-Coder 30B recovery setting; earlier failures remain preserved under their original identities.
 
 Measured sessions cannot download packages or inspect upstream fixes. Coding/review environments have no host bind mounts. Their image payloads contain only allowlisted baseline source, instructions, skills and explicitly transferred evidence. The project root, trusted controls and independent test fixtures are excluded.
 
@@ -111,6 +112,6 @@ Execution budgets use one monotonic clock; the overlapping harness UTC guard is 
 
 On the Mac, an active role temporarily requests idle-sleep prevention with `caffeinate -i`; the controller ends that process after capture/cleanup. Global power settings stay unchanged. Actual assertion startup/cleanup status is recorded. This does not prevent explicit user sleep or prove why an earlier clock differed. Linux skips this Mac-specific utility.
 
-The current setting uses mini-SWE-agent’s supported text-action parser with exactly one `mswea_bash_command` code block per response and explicit multi-block error feedback, direct local Ollama transport, and explicitly recorded sampler/thinking settings. The bounded Qwen3.5 setting uses thinking disabled and temperature 1. Native-protocol records remain labeled separately. No parser/model switch occurs after a live failure. Public traces retain executed commands/results rather than raw assistant text.
+The active setting uses Aider's supported text edit format, local Ollama chat transport, explicit reasoning and a deterministic development-feedback controller. Synthetic multi-file edit/test/context/report qualification passed before the real recovery attempt. There is no in-run parser/model switch. Public traces contain observable reads, writes, checks and call telemetry rather than private reasoning.
 
 Historical configurations belong to their recorded project commits. The runner rejects a configuration whose preparation variant differs from the current task. The active assisted setting has not produced an accepted patch; qualification establishes tools/context only.

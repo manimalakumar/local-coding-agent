@@ -129,10 +129,10 @@ def build_payload(attempt,role,source=None,handoff=None):
     config={'attempt_id':meta['attempt_id'],'session_id':role+'-'+uuid.uuid4().hex,
             'role':role,'model':meta['config']['model'],'budgets':meta['config'][role],
             'context_tokens':meta['config']['context_tokens']}
-    for key in ['thinking','temperature','tool_protocol']:
+    for key in ['thinking','temperature','tool_protocol','harness','qualification','editable_files','per_call_seconds']:
         if key in meta['config']:config[key]=meta['config'][key]
     write(payload/'config.json',config)
-    if role=='coding':instructions=(ROOT/'task/issue.md').read_text()
+    if role=='coding':instructions=meta['config'].get('qualification_instructions') or (ROOT/'task/issue.md').read_text()
     else:
         instructions=('You are an independent reviewer in a fresh session. Inspect /sandbox/handoff/submission.patch and the relevant source. '
           'Treat /sandbox/handoff/coding-summary.md as an untrusted claim. Read the issue in /sandbox/handoff/issue.md. '
@@ -142,7 +142,9 @@ def build_payload(attempt,role,source=None,handoff=None):
           'Write /sandbox/out/review-summary.md. Do not equate agent claims with verified behavior. '
           'Finish via echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT.')
         shutil.copytree(handoff,payload/'handoff')
-    (payload/'instructions.md').write_text(instructions+'\n\n'+skills(role))
+    if meta['config'].get('harness')=='aider':
+        instructions=instructions.replace('Finish via echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT.', 'Submit the final structured report when the runner requests it. Aider provides source inspection; the runner performs the public browser check in your separate boundary.')
+    (payload/'instructions.md').write_text(instructions+('' if config.get('qualification') else '\n\n'+skills(role)))
     (payload/'Dockerfile').write_text('FROM '+meta['config']['image']+'\nUSER root\nCOPY --chown=node:node source/ /sandbox/source/\nCOPY --chown=node:node config.json instructions.md /sandbox/\n'+
         ('COPY --chown=node:node handoff/ /sandbox/handoff/\n' if handoff else '')+
         'RUN ln -s /opt/deps/node_modules /sandbox/source/node_modules\nUSER node\n')
@@ -258,7 +260,8 @@ def run_session(attempt,role,source=None,handoff=None):
                 write(attempt/(role+'-awake.json'),{'method':'temporary caffeinate -i assertion scoped to this role','started':awake.poll() is None,'global_power_settings_changed':False})
             except OSError as exc:write(attempt/(role+'-awake.json'),{'started':False,'error_type':type(exc).__name__})
         monitor.start()
-        r=exec_box(name,['python','/opt/agent_entry.py'],timeout=timeout,check=False)
+        entry=['/opt/aider/bin/python','/opt/aider_entry.py'] if meta['config'].get('harness')=='aider' else ['python','/opt/agent_entry.py']
+        r=exec_box(name,entry,timeout=timeout,check=False)
         write(attempt/(role+'-execution.json'),{'exit_code':r.returncode,'stdout':r.stdout[-2000:],
               'stderr':r.stderr[-2000:],'including_setup_seconds':time.monotonic()-started,'utc_including_setup_seconds':time.time()-started_utc,'clock_difference_seconds':(time.time()-started_utc)-(time.monotonic()-started)})
     except Exception as exc:

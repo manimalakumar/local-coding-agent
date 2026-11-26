@@ -49,7 +49,11 @@ def prepare(config_path="configs/mac.json"):
     subprocess.run([sys.executable,'-m','playwright','install','chromium'],env=env,check=True)
     config=json.loads((ROOT/config_path).read_text())
     run(['ollama','pull',config['model']],timeout=1800,env=dict(os.environ,OLLAMA_HOST='http://127.0.0.1:11434'))
-    run(['docker','build','-f','sandbox/Dockerfile','-t',config['image'],'.'],timeout=900)
+    if config.get('harness')=='aider':
+        run(['docker','build','-f','sandbox/Dockerfile','-t','local-coding-agent:0.12.0','.'],timeout=900)
+        run(['docker','build','-f','sandbox/Dockerfile.aider','-t',config['image'],'.'],timeout=900)
+    else:
+        run(['docker','build','-f','sandbox/Dockerfile','-t',config['image'],'.'],timeout=900)
     print('Trusted preparation complete. No measured agent was launched.')
 
 

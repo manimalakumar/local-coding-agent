@@ -1,0 +1,19 @@
+{
+  "submission.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "coding-execution.json": "c825fdc79b09f4f7f4726bbe23cba4e8c82eb1d0deeb8feb48b2499b5422d9e2",
+  "coding-capture.json": "669f13282034f93df272c436295e2a9af2b7d8d653e51b7e17237493cad06ebc",
+  "coding-boundary.json": "d044e96f940b939489165de3592ab1b44e96be75f1c9e1c4ee21a6cbcc7157b4",
+  "coding-probes.json": "c90ae6c84516509939e3ea080776c8d111f9c229809e9a159d2b65aac86418ea",
+  "coding-outcome.json": "eede37750d0f610ceae1f7c4bfdc9df6827fd09dd88ef486d6202d389330c295",
+  "attempt.json": "9693a79c86597bb2fcc31b65631ce67da20c572bb9dd2b697e820c0edf3f85e4",
+  "coding-awake.json": "8c2a4d14f48959d24b129cb8c14d375c27e01875057028722bbf3a9c2fe3be89",
+  "human-review.md": "3f892b463bbe0a4e71fb39f46c9a686562cd8609d27312a4aa4fbaad018fbede",
+  "human-review.json": "9919686ce4e12eae8bee663b999870cd6b97ed4e40cc053bb2d7fc7976c0aeb2",
+  "coding/development.json": "b3d42303c0e4da5df0f4b9cbd032a2ced2e8fd68aa7df3512fa24001ec1750ac",
+  "coding/reverse-click.png": "101a486f71fbfef025e8f588f1dbc554c3035a5a7c681dfeb4743755283e3349",
+  "coding/forward.png": "7e018375f0c6a0dcfbd1b0e1d00693976d6c7327c6e5fe400e4adb5c558431c7",
+  "coding/observations.json": "99d1cb78599d360bc0b6f7d7c05f5d003c0b15368f2dfe9e020c9d7f57185f0f",
+  "coding/reverse.png": "d815a202f1d1d70af5351f7e9f3d1202496ff7f5c90bb75490109b83902136af",
+  "coding/trace.jsonl": "c835d8ecf3deb0105449e285b5b29ca91b50ce5f53b820ed4bd0f94cc104638a",
+  "coding/forward-click.png": "900f24ef34f0af479810e92878e286dc2d80ee36af6ee2dbdef65449203afa93"
+}

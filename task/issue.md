@@ -16,7 +16,7 @@ The check covers 16 targets across hover/click activation and both series orders
 
 Investigate the affected source; add a regression under `test/`; run focused tests and the development browser check after the change. Test dependencies are preinstalled at `/opt/deps/node_modules`, linked into the source checkout. The network permits local inference only. Do not fetch releases, upstream solutions or external sources.
 
-Available editing tools are ordinary shell utilities, Python and `patch`; there is no `apply_patch` shell executable. Prefer short commands and quoted Python/heredoc text when editing. A focused existing-test command is:
+This configuration uses Aider SEARCH/REPLACE edits. The deterministic runner executes the public browser check and changed regression files plus neighboring ScatterChart tests after each edit response, then feeds the actual results into this same session. Do not emit shell tool JSON. New files are supported by the Aider diff format. A focused existing-test command is:
 
 ```sh
 node node_modules/vitest/vitest.mjs run --config vitest.config.mts --maxWorkers 2 --no-file-parallelism test/chart/ScatterChart.spec.tsx
@@ -24,7 +24,7 @@ node node_modules/vitest/vitest.mjs run --config vitest.config.mts --maxWorkers 
 
 Use an appropriate existing test directory and its relative import conventions when adding regression tests. Run that file with the same runner. These commands are task setup, not a repair hint.
 
-Write `/sandbox/out/coding-summary.md` with changed files, evidence-backed checks and remaining limitations. Submit with the harness command `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT`. Submission is not acceptance. The runner captures the workspace even on failure or exhausted budget.
+In the final reporting phase, submit the current workspace explicitly with the requested JSON report, including summary, actual checks and limitations. The runner saves your exact report as `coding-summary.md`. Submission is not acceptance. The runner captures the workspace even on failure or exhausted budget.
 
 
 ## Trusted baseline observations (explicitly assisted preparation)
@@ -154,3 +154,13 @@ Source navigation only (affected baseline, not reference implementation):
 - `test/chart/ScatterChart.spec.tsx` and `test/component/Tooltip/`: existing render, activation and tooltip assertion conventions.
 
 These paths and milestones are disclosed preparation assistance. Choose and justify the repair yourself. No reference repair or independent acceptance answers are supplied.
+
+
+## Affected-source test conventions
+
+For a new file under `test/chart/`, import React from `react`, `describe/it/expect` from `vitest`, `render/fireEvent` from `@testing-library/react`, and chart components from `../../src`. Existing ScatterChart tests select `.recharts-scatter-symbol .recharts-symbols` then call `fireEvent.mouseEnter(symbol)`. Keep XAxis/YAxis/ZAxis data keys and click-trigger configuration faithful to the public page. These are existing test conventions, not a repair. You may request additional affected-source files by naming their paths in your response; Aider can add them to this session.
+
+
+## Bounded context and concise edits (preparation v4)
+
+Begin with the three provided tooltip state/context/selection files. Additional affected-source files may be added as needed. The 2,600-line existing ScatterChart suite remains available for runner-executed checks but is excluded from automatic chat additions. Its import/activation conventions are already provided above. Create a focused new regression file under `test/chart/`. Keep explanations below 150 words per edit response; use short SEARCH matches and focused replacements, rather than reproducing whole existing files. The controller rejects a request whose estimated input plus response reserve exceeds the declared context budget. These are execution constraints, not a repair hint.

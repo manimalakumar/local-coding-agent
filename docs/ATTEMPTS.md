@@ -1,6 +1,6 @@
 # Preserved local attempts
 
-Every row refers to an actual exported attempt. Development settings differ; these are not controlled repetitions or a statistical reliability estimate. Release controls and model smoke tests are excluded. Human approval and final NVIDIA validation remain pending.
+Every row refers to an actual exported attempt. Development settings differ; these are not controlled repetitions or a statistical reliability estimate. Release controls and model smoke tests are excluded. Human approval remains pending. Dell/NVIDIA validation was removed from scope.
 
 | Attempt | Local model | Context | Coding calls / exit | Acceptance | Review exit | Ready |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -18,5 +18,7 @@ Every row refers to an actual exported attempt. Development settings differ; the
 | [20261126T044515Z-07150d74](../evidence/attempts/20261126T044515Z-07150d74/human-review.md) | gpt-oss:20b | 65536 | 3 / RepeatedFormatError | False; not_run_unsubmitted_workspace | not launched | False |
 | [20261126T044712Z-fe5fce79](../evidence/attempts/20261126T044712Z-fe5fce79/human-review.md) | gpt-oss:20b | 65536 | 5 / RepeatedFormatError | False; not_run_unsubmitted_workspace | not launched | False |
 | [20261126T044906Z-76bff2d7](../evidence/attempts/20261126T044906Z-76bff2d7/human-review.md) | gpt-oss:20b | 65536 | 10 / RepeatedFormatError | False; not_run_unsubmitted_workspace | not launched | False |
+| [20261126T145848Z-51b7b194](../evidence/attempts/20261126T145848Z-51b7b194/human-review.md) | qwen3.5:27b / Aider | 32768 | 2 / local_provider_error | False; not_run_unsubmitted_workspace | not launched | False |
+| [20261126T162152Z-f7a15df1](../evidence/attempts/20261126T162152Z-f7a15df1/human-review.md) | qwen3-coder:30b / Aider | 32768 | 3 requests / controller stopped after context overflow | False; not_run_unsubmitted_workspace | not launched | False |
 
 Full model digests, quantization, runtime/image identity, hardware, budgets, observable traces, separate checks and measurements are in each linked attempt directory. Missing or failed review reports do not become recommendations. Failed attempts are immutable.

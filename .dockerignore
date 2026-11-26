@@ -2,10 +2,13 @@
 !sandbox/
 !sandbox/Dockerfile
 !sandbox/agent_entry.py
+!sandbox/aider_entry.py
+!sandbox/Dockerfile.aider
 !task/
 !task/tools/
 !task/tools/**
 !configs/
+!configs/aider-environment.txt
 !configs/task-deps/
 !configs/task-deps/package.json
 !configs/task-deps/package-lock.json

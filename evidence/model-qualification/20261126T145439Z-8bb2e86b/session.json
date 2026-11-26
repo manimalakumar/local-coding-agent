@@ -1,0 +1,11 @@
+{
+  "submitted": true,
+  "exit_status": "Submitted",
+  "role": "coding",
+  "session_id": "coding-558e3676d45445778c3a190612b09ecb",
+  "model_calls": 2,
+  "budget_output_tokens_charged": 567,
+  "elapsed_seconds": 77.84759220100386,
+  "harness": "aider",
+  "harness_version": "0.86.2"
+}

@@ -2,7 +2,7 @@
 
 A linear Jupyter tutorial for a freelance developer contributing a visual bug repair to open source: one local coding session, a deterministic independent verifier, and one fresh local review session. Human approval remains a separate decision. No push, pull request or deployment is performed.
 
-**Current status:** fourteen preserved task attempts have produced **no accepted local coding-agent repair**. A separate [engineer-authored control patch](evidence/engineer-controls/20261126T045255Z-3d0cfe6b/control-report.md) now passes all 16 public and 52 independent browser checks, 14 new regression cases, and 39 neighboring tests. Its fresh local reviewer exhausted its budget without a report. This proves the repair/verification path, **not the requested successful local two-agent demonstration**. No inference run is active. See [the failure analysis](docs/REPAIR_DIAGNOSIS.md).
+**Current status:** sixteen preserved task attempts have produced **no accepted local coding-agent repair**. A separate [engineer-authored control patch](evidence/engineer-controls/20261126T045255Z-3d0cfe6b/control-report.md) now passes all 16 public and 52 independent browser checks, 14 new regression cases, and 39 neighboring tests. Its fresh local reviewer exhausted its budget without a report. This proves the repair/verification path, **not the requested successful local two-agent demonstration**. Aider/Qwen3-Coder recovery is in progress after complete synthetic qualification. A real trial exposed uncontrolled context growth; the next configuration enforces a hard request budget and bounds file additions. The preceding dense Qwen3.5/Aider task attempt ended without edits and with a provider error. See [recovery configuration](docs/AIDER_RECOVERY.md). See [the failure analysis](docs/REPAIR_DIAGNOSIS.md).
 
 **Start here: [tutorial.ipynb](tutorial.ipynb).** This is the only tutorial notebook. It defaults to Live mode and requires an explicit attempt-ID launch gate immediately before fresh inference. Plan and Replay are explicit alternatives; a failed Live run never silently becomes Replay.
 
@@ -29,7 +29,7 @@ This is a custom **SWE-bench-style evaluation**, not an official SWE-bench resul
 
 ## Execution and evidence
 
-- **mini-SWE-agent 2.4.6:** one harness, with native local Ollama transport, budget accounting and observable action traces. Coding and review have distinct sessions and instructions.
+- **Aider 0.86.2:** active recovery harness using local Ollama chat and text SEARCH/REPLACE edits. A deterministic runner provides actual development-test feedback; coding and review have distinct sessions and instructions. Earlier mini-SWE-agent 2.4.6 runs remain preserved and are not chained with Aider.
 - **Ollama:** inference stays on the selected local machine; model digest, quantization, runtime, context, hardware and budgets are recorded. No cloud fallback.
 - **OpenShell 0.1.10:** both agents and execution tools run in separately scoped Linux workloads. Coding source is disposable and writable; review source is read-only. Actual filesystem, API-path, network and browser probes run before inference. Chromium's own OS sandbox is disabled inside this tested outer boundary.
 - **Independent verifier:** rebuilds submitted source in a separate network-disabled container, with read-only image, scratch writes, dropped capabilities and no host mounts. It checks 16 public hover/click browser targets, 52 held-out targets (task v2), agent-added regression green on candidate/red on baseline, and 39 neighboring tests on both.
@@ -44,7 +44,7 @@ An agent saying “done” is not acceptance. Failed submissions, missing report
 | Linear tutorial, Live controls and review dashboard | [tutorial.ipynb](tutorial.ipynb) |
 | Setup, exact stack and cleanup | [docs/SETUP.md](docs/SETUP.md) |
 | Tested capabilities and limitations | [docs/TESTED_PLATFORMS.md](docs/TESTED_PLATFORMS.md) |
-| Final NVIDIA handoff | [docs/NVIDIA_RUN.md](docs/NVIDIA_RUN.md) |
+| Historical NVIDIA plan (out of scope) | [docs/NVIDIA_RUN.md](docs/NVIDIA_RUN.md) |
 | Preserved development outcomes | [docs/ATTEMPTS.md](docs/ATTEMPTS.md) |
 | Learning and issue log | [docs/learning-log.md](docs/learning-log.md) |
 | Slide-ready evidence and improvement opportunities | [docs/FINDINGS.md](docs/FINDINGS.md) |
@@ -56,10 +56,10 @@ An agent saying “done” is not acceptance. Failed submissions, missing report
 | Independent acceptance tooling; never mounted into agents | `trusted/` |
 | Policies, locks, runtime and control tests | `policies/`, `configs/`, `local_coding_agent/`, `tests/` |
 
-Mac development uses the M4 Pro / 48 GB machine. The final demonstration must be run later by the user on the Dell Precision 7740 / Quadro RTX 5000 16 GiB / Ubuntu 26.04. **Dell validation is pending.** Its current driver, CPU, RAM and disk must be inventoried before selecting the final model configuration. See the NVIDIA handoff; no Mac result is represented as that final demonstration.
+The M4 Pro / 48 GB Mac is the demonstration target. The user removed Dell/NVIDIA validation from scope. Earlier platform tables, run records and the NVIDIA guide retain historical planning context; Dell execution is no longer a completion requirement.
 
 ## Reuse and future work
 
 Read-only inspection of `manimalakumar/coding-agent-inference` (commit `05a75120dcbd9c7da997783cbf4fdaec7d527748`) informed request budgets, failure-safe capture, frozen settings and observable traces. `manimalakumar/local-ai-inference` informed serving readiness, explicit Live/Replay provenance and honest missing telemetry. Neither repository was modified. No overlapping harness, routing layer or extra model agent is added.
 
-Future work: final NVIDIA validation; at least three repetitions of a single frozen configuration; optional skill improvements based on preserved failures, versioned separately from measured attempts. Local inference still consumes hardware and energy. No speed, cost or reliability advantage is claimed without an appropriate comparison.
+Future work: at least three repetitions of a single frozen configuration; optional skill improvements based on preserved failures, versioned separately from measured attempts. Local inference still consumes hardware and energy. No speed, cost or reliability advantage is claimed without an appropriate comparison.

@@ -1,0 +1,13 @@
+{
+  "context_marker_retained": true,
+  "classification": "trusted_preparation_not_task_attempt",
+  "modified_required_files": [
+    "formatter.py",
+    "totals.py"
+  ],
+  "public_tests_unchanged": true,
+  "baseline_red": true,
+  "candidate_green": true,
+  "submitted": true,
+  "passed": true
+}

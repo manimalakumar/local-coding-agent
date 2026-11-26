@@ -43,7 +43,7 @@ class Tutorial:
             meta=read_file(self.attempt,'attempt.json',{})
             table(['Mode','Attempt','UTC timestamp','Source commit','Task version'],[[self.mode,self.attempt.name,meta.get('timestamp',''),meta.get('source_commit',BASELINE),meta.get('config',{}).get('task_version','hover-v1')]])
             model=meta.get('model',{})
-            table(['Model / checkpoint digest','Quantization','Runtime','Hardware'],[[model.get('model','')+' / '+model.get('digest',''),model.get('details',{}).get('quantization_level',''),meta.get('config',{}).get('runtime','')+' '+model.get('runtime_version','')+' / '+model.get('details',{}).get('runner','')+' / '+meta.get('config',{}).get('tool_protocol','native')+' / T='+str(meta.get('config',{}).get('temperature',0))+' / thinking='+str(meta.get('config',{}).get('thinking','omitted')),meta.get('hardware','')]])
+            table(['Model / checkpoint digest','Quantization','Runtime','Hardware'],[[model.get('model','')+' / '+model.get('digest',''),model.get('details',{}).get('quantization_level',''),meta.get('config',{}).get('runtime','')+' '+model.get('runtime_version','')+' / '+model.get('details',{}).get('runner','')+' / '+('Aider diff' if meta.get('config',{}).get('harness')=='aider' else meta.get('config',{}).get('tool_protocol','native'))+' / T='+str(meta.get('config',{}).get('temperature',0))+' / thinking='+str(meta.get('config',{}).get('thinking','omitted')),meta.get('hardware','')]])
             variant=meta.get('config',{}).get('preparation_variant','unassisted')
             note('Agent-input preparation: '+variant+'. Supplemental baseline runtime observations are supplied only in explicitly assisted settings; development conditions differ.')
         else:note(f'Mode: {self.mode}. No measured attempt has been launched. Source: {BASELINE}.')
@@ -60,7 +60,7 @@ class Tutorial:
         <rect x="40" y="205" width="895" height="230" rx="12" fill="#e5edf8" stroke="#6f8cae" stroke-dasharray="7 4"/>
         <text x="60" y="236" font-weight="bold">Docker Desktop Linux VM · OpenShell 0.1.10 enforcement</text>
         <rect x="70" y="260" width="350" height="140" rx="8" fill="white" stroke="#2563eb"/>
-        <text x="90" y="289" font-weight="bold">Coding session</text><text x="90" y="317">mini-SWE-agent + tools + browser</text><text x="90" y="345">Disposable writable source</text><text x="90" y="374" font-size="13">Hard-requirement filesystem + egress policy</text>
+        <text x="90" y="289" font-weight="bold">Coding session</text><text x="90" y="317">Aider + checks + browser</text><text x="90" y="345">Disposable writable source</text><text x="90" y="374" font-size="13">Hard-requirement filesystem + egress policy</text>
         <rect x="550" y="260" width="350" height="140" rx="8" fill="white" stroke="#7c3aed"/>
         <text x="570" y="289" font-weight="bold">Fresh review session</text><text x="570" y="317">Same local model; separate context</text><text x="570" y="345">Submitted source is read-only</text><text x="570" y="374" font-size="13">Own output/scratch space and tested policy</text>
         <path d="M420 330H545" stroke="#355d8c" stroke-width="2" marker-end="url(#arrow)"/><text x="435" y="306" font-size="12">Host handoff</text>
@@ -71,6 +71,8 @@ class Tutorial:
         is_mac=os.uname().sysname=='Darwin'
         if self.mode=='replay' and self.attempt:
             is_mac='Apple' in read_file(self.attempt,'attempt.json',{}).get('hardware','')
+        active=read_file(self.attempt,'attempt.json',{}).get('config',{}) if self.attempt else json.loads((ROOT/self.config_path).read_text())
+        if active.get('harness')!='aider':diagram=diagram.replace('Aider + checks + browser','mini-SWE-agent + tools + browser')
         if not is_mac:diagram=diagram.replace('Mac host:','Linux host:').replace('Docker Desktop Linux VM','Docker Engine · isolated Linux workloads')
         display(HTML(diagram))
 
@@ -180,10 +182,12 @@ class Tutorial:
         events=all_events(self.attempt)
         rows=[]
         for e in events:
-            if e['event']=='model_request':detail=f"call {e['call']}; {e['message_count']} messages; {e['prior_tool_results']} prior tool results"
-            elif e['event']=='command':detail=e.get('command','')[:240]
-            elif e['event']=='command_exit':detail='exit '+str(e.get('exit_code',e.get('exception')))
+            if e['event']=='model_request':detail=f"call {e['call']}; {e['message_count']} messages; phase {e.get('phase','agent')}; prior tool results {e.get('prior_tool_results','runner feedback in context')}"
+            elif e['event'] in ['command','command_start']:detail=str(e.get('command',''))[:240]
+            elif e['event'] in ['command_exit','command_result']:detail='exit '+str(e.get('exit_code',e.get('exception')))
             elif e['event']=='model_response':detail=f"{e.get('usage')}; {e.get('latency_seconds',0):.2f}s"
+            elif e['event'] in ['file_read','file_write']:detail=e.get('path','')
+            elif e['event']=='edit_checkpoint':detail='changed files: '+', '.join(e.get('changed_files',[]))
             else:detail=e.get('session_id',e.get('message',''))
             rows.append([datetime.fromtimestamp(e['timestamp'],timezone.utc).strftime('%H:%M:%S'),e['role'],f"{e['elapsed_seconds']:.1f}s",e['event'],detail])
         table(['UTC','Session','Session elapsed','Event','Observable detail'],rows[-60:])

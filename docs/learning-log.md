@@ -541,3 +541,109 @@ Every phase records: phase and issue ID; environment and versions; expected and 
 - Result: control patch/report/56-file manifest and evidence archive hash/copy checks pass; all 14 measured-attempt manifests/archives pass; 20 orchestration controls pass; public audit checks 541 text files with no findings. Notebook schema validates, executable source remains Live by default with no recorded outputs, and status explicitly distinguishes the engineer control from a successful local attempt.
 - Resolution/limitations: README, notebook prose, attempt index, setup example, tested-platform table, recording guide and findings reconcile current status. Current component inventory captures image 0.12.0; historical 0.8.0 inventory retained separately. NVIDIA configuration emits the current image/active preparation variant, but Linux execution remains unvalidated. No successful Replay substituted, no model readiness/approval claim, no push or PR. Known omitted-fixture and missing-review limits remain visible.
 - Lesson/time: a small repair and deterministic proof were feasible; model execution and reporting were not qualified by tool smoke tests. Do not mark the original two-agent demonstration complete. Final document/audit work not separately timed.
+
+
+## PLAN-002 — Recovery recommendation and Mac-only scope
+
+- Phase: read-only failure/configuration review and official harness documentation, no model inference or installation. User removed Dell validation; Mac is now the demonstration target. Historical immutable records retain their original pending states.
+- Evidence: latest GPT-OSS coding attempt stopped on parsing errors at call 10 with more than 13 minutes remaining; more calls cannot resolve that observed stop condition. Fresh control reviewer reached 16 calls in 95.543 seconds, so its reporting capability is not established by that short run. Previous longer coding runs also stalled, so raising budgets alone is unsupported as a remedy.
+- Recommendation, not execution: preflight Aider's documented local Ollama integration and text search/replace edits inside the existing boundary; qualify multi-file edits with quotes/newlines, test execution, context retention and report creation. Then test a fresh coding/review configuration, potentially the cached Qwen3.5 27B reasoning-enabled mode, with larger bounded budgets, progress checkpoints and reserved final reporting. No claim that a larger model or alternate harness is stronger on this task yet.
+- Sources: https://aider.chat/docs/llms/ollama.html and https://aider.chat/docs/more/edit-formats.html . Official support establishes a candidate integration; actual OpenShell/policy compatibility remains to be tested.
+- Scope/limitations/lesson: retain one coding agent, fresh review, independent verifier, frozen acceptance and no cloud fallback. Keep the engineer control patch out of coding context. No new attempt launched or weights downloaded in this advisory phase. Full CI follows a successful local-agent patch as requested. Reading/recommendation time not separately measured.
+
+
+## RECOVERY-001 — User authorized Aider recovery experiment
+
+- Phase: trusted preparation on the Mac; user requested preserving this learning log separately and proceeding. No new measured attempt yet.
+- Plan: replace the agent harness for this experiment with pinned Aider and its supported local Ollama integration; qualify actual multi-file edits, quotes/newlines, test execution, context retention and report creation before the real task. Use cached Qwen3.5 27B with reasoning enabled if serving and memory fit qualify.
+- Budgets/controls: coding ceiling 96 model calls / 30 minutes; fresh review 48 calls / 15 minutes. Enforce observable phase/progress checks and reserve reporting capacity. Keep one coding session and a separate fresh review, existing OpenShell boundaries, immutable acceptance and complete failed-run capture. No automatic repair/review loop.
+- Information boundary: engineer-authored repair and hidden acceptance are excluded from coding inputs. Qualification is a separate synthetic integration exercise, not a substitute defect or measured task success. Reviewer qualification may inspect the engineer control explicitly as a preparatory review.
+- Scope: Mac demonstration only; no Dell requirement, cloud fallback, push or PR. Actual versions, preflight failures, timing, outcomes and remaining limitations will be appended by phase.
+
+
+## RECOVERY-002 — Aider API qualification, preparation failure
+
+- Phase/environment: trusted synthetic qualification on Mac, Aider 0.86.2, Ollama 0.40.5, cached Qwen3.5 27B; OpenShell allow/deny probes passed. Record `20261126T145320Z-564a4210` preserved privately.
+- Expected: create diff coder, edit two files, execute visible tests, retain session marker, submit report. Observed: installed API rejects constructor keyword `max_reflections` before any model call. This is implementation-environment friction, not model failure.
+- Cause/fix: option is an instance setting, not a constructor parameter in this pinned API. Set it after construction; rebuild and rerun with a fresh ID. No repair task launched. Initial boundary/setup and failure took roughly 5 seconds; qualification remains pending.
+- Impact/lesson: small integration qualification prevents wasting a real repair budget on harness setup errors. Official scripting examples still require validation against the pinned installed API. No hidden/reference material supplied.
+
+
+## RECOVERY-003 — Disable auxiliary inference without removing tokenizer model
+
+- Phase/environment: same synthetic preparation, image aider-0.1.1; record `20261126T145354Z-76c13aee`, zero model calls, about 4 seconds including boundary setup.
+- Expected: no weak/editor inference. Observed: setting weak_model=False leaves the tokenizer dependency absent (`NoneType.token_count`) during coder creation. Confirmed pinned Model behavior leaves weak_model unset.
+- Fix: bind weak/editor references to the same local model while disabling automatic summarization, commits, lint and editor mode. Every actual completion still passes the same budget/local transport hook. This preserves tokenizer access without adding sessions or remote inference. Fresh qualification required; no model outcome claimed.
+- Lesson: disabling an auxiliary feature can remove a dependency the harness still uses for non-inference work. Qualify installed APIs before task launches.
+
+
+## RECOVERY-004 — Actual Aider editing qualification passed
+
+- Phase/environment: trusted synthetic qualification `20261126T145439Z-8bb2e86b`, Aider 0.86.2, image aider-0.1.2, Ollama 0.40.5, cached Qwen3.5 27B NVFP4/MLX on the Mac. Reasoning enabled; no raw reasoning exported. This is not the real defect evaluation.
+- Expected/observed: two unchanged visible unittest contracts fail on baseline. Model applies actual edits to both Python source files, including Unicode/quotes/newline formatting; tests pass; visible tests remain byte-identical. Same-session report retains an unpredictable marker from the first message and explicitly submits. 2 model calls, 567 reported completion tokens, 77.848 seconds session time. Fresh source capture verifies edits and test preservation.
+- Evidence: `evidence/model-qualification/20261126T145439Z-8bb2e86b/` contains provenance, actual OpenShell allow/deny probes, command/edit/model-call trace, report and qualification result. The two preceding zero-inference setup failures are preserved alongside it.
+- Resolution/limits: basic edit/test/context/report capability established; real task correctness and fresh-review completion remain unproven. Non-streaming transport has no TTFT measurement. Recorded model allocation is not physical peak RSS.
+- Next frozen experiment: Aider replaces mini-SWE for this configuration; cached reasoning-enabled Qwen3.5 27B, coding ceilings 96 calls/30 min and review 48 calls/15 min. Deterministic development feedback, no-progress checkpoints and reporting reserve; no automatic review/repair loop. Skills remain v1.0.0. No fixed-release implementation, engineer repair or independent answers enter coding context.
+- Lesson: qualify actual execution and reporting, then measure task performance; parser smoke tests alone were insufficient. Larger budgets are ceilings, not a substitute for progress checks.
+
+## RECOVERY-005 — Frozen real-task Aider/Qwen attempt launched
+
+- Phase/environment: live Mac attempt `20261126T145848Z-51b7b194`, Aider 0.86.2 in image aider-0.1.3, Ollama 0.40.5, Qwen3.5 27B NVFP4/MLX, 32,768-token context and reasoning enabled. Per-call timeout is at most 300 seconds and remaining session time; declared request/output/wall ceilings are frozen in the attempt.
+- Preparation change: `aider-staged-baseline-observations-v3` explicitly replaces shell submission instructions with text edits and final structured reporting. Initial context includes five affected pipeline files, public reproduction code/data and existing test conventions. Skills remain unchanged. Image 0.1.3 adds real-task public context and reviewer browser feedback after the successful synthetic 0.1.2 qualification; it does not change the inference transport.
+- Expected: reproduce, implement actual source/regression edits, consume deterministic development feedback in the same session, submit, then independently verify. Actual OpenShell probes passed before inference; public baseline browser assertions failed as expected. Outcome pending at launch; no success claimed. Every termination captures the workspace.
+- Interpretation/limits: model, reasoning setting, harness and staged interaction differ from earlier task attempts. This is a recovery trial, not a controlled model comparison or evidence that budget alone fixes failure. No independent answers or reference repair enter the coding payload. No cloud inference, full CI or publication is launched.
+
+## DOC-011 — Recovery configuration and clean Plan notebook check
+
+- Phase/environment: trusted documentation/setup integration during the frozen recovery attempt. Setup now builds the tools base and then the selected Aider image, rather than tagging the old harness image as the new one. Notebook prose/diagram and Mac-only platform table identify the active configuration honestly; historical attempts remain immutable.
+- Verification: 20 project tests pass; public audit passes 560 text files. Clean Plan notebook execution passes without inference after allowing the local kernel ports required by Jupyter. The first host-restricted check could not bind a kernel socket (`PermissionError`); this is implementation-environment restriction, not an agent/model failure. Actual model workload boundaries were not changed.
+- Lesson/limitations: a harness migration must update fresh setup, notebook explanations and replay provenance together. Real patch/review outcomes remain pending; no success is inferred from the synthetic qualification or Plan execution. Documentation time not separately measured.
+
+
+## RECOVERY-006 — Dense Qwen real-task trial did not edit or submit
+
+- Phase/environment: completed live attempt `20261126T145848Z-51b7b194`, Aider 0.86.2/image aider-0.1.3, Qwen3.5 27B NVFP4/MLX with reasoning, on the Mac. Source/preparation/skills/policies frozen. Exported failure and empty patch preserved.
+- Expected/observed: public baseline fails all 16 unrelated-series assertions as intended. First completion: 18,663 prompt / 1,700 reported output tokens, 287.296 seconds, no edits. Second request ends with APIConnectionError after approximately 300 seconds, consistent with the configured client deadline; underlying cause not captured by the old telemetry. No submission or regression; independent acceptance not run; reviewer not launched. Session 600.037 seconds. The 96-call ceiling was not exhausted.
+- Confirmed versus hypothesis: transport error type, timing and no changes are confirmed. More thinking/model parameters did not establish real-task editing. Exact content/protocol of the first answer was not logged; do not invent a root cause. OpenShell probes passed and no policy denial explains this outcome. This does not prove Qwen cannot solve the task.
+- Integration finding: requested temperature 0.2 was not forwarded by this initial wrapper; Aider's passed/default temperature took precedence. Frozen code preserves the actual behavior; do not use requested sampler metadata as measured proof. Future wrapper forwards/logs the configured value.
+- Next trial: cached coding-specialized Qwen3-Coder 30B through Aider, no reasoning mode, response cap 4,096, explicit per-call ceiling 600 seconds, same task and session ceilings. First run the same synthetic qualification. Add answer-length/edit-block/tool-call counts and error-cause types without logging private reasoning. Pin realized Aider transitive dependencies. No new model download or task substitution.
+- Impact/lesson: a tiny edit qualification can pass while repository-scale execution remains slow/nonproductive. Increasing calls does not repair a provider error. Record per-request deadlines, actual sampler forwarding and protocol observability, not just session budgets.
+
+
+## RECOVERY-007 — Final trace bug exposed; strengthen qualification gate
+
+- Phase/environment: synthetic Qwen3-Coder/Aider qualification `20261126T161924Z-91cce911`, image aider-0.1.4; two model calls, 290 reported output tokens, 21.215 seconds. Actual two-file edits, unchanged tests green, marker retention and submitted report pass. This is not a task repair.
+- Integration problem: final event builder received role/elapsed_seconds twice and raised TypeError after session.json/report were saved. Execution record exits 1. Inspection confirms this also affected earlier Aider qualification and real attempt termination; it does not explain the real attempt's preceding no-edit/provider failure. The original qualification gate missed process exit/terminal trace checks. This was an engineer implementation bug, not a model failure.
+- Fix/verification: event construction merges final fields explicitly; add a meaningful regression reproducing the TypeError. Also reject unfinished think-tag blocks before report parsing (separate privacy/false-submission regression). Both tests failed before repair. Qualification now requires process exit 0 and terminal session_end, not just report contents. Repeat under a fresh image/ID before another task. Earlier raw evidence retained; supplemental termination assessments correct the earlier complete-qualification interpretation.
+- Impact/lesson: producing a valid report is separate from clean harness completion. Include exit/capture/terminal-event outcomes in integration readiness. No actual raw reasoning was exported by this observed failure. Debugging time not separately measured.
+
+
+## RECOVERY-008 — Complete Qwen3-Coder/Aider qualification passed
+
+- Phase/environment: synthetic integration qualification `20261126T162106Z-5e3a5eb9`, Aider 0.86.2/image aider-0.1.5, local Qwen3-Coder 30B Q4_K_M, no reasoning mode; Mac/Ollama/OpenShell. No real task, reference repair or hidden acceptance data supplied.
+- Actual result: two source files edited; visible tests unchanged, baseline assertion-red and candidate-green; original session marker retained; explicit valid report submitted; process exit 0 and terminal event present. Two model calls, 286 reported output tokens, 13.019 seconds. Actual probes pass. All 22 project tests pass, including the terminal-event/privacy regressions.
+- Resolution/next phase: complete synthetic integration gate passes under the exact next task image. Proceed with a fresh real task, same assisted preparation v3, frozen skills, 96-call/30-minute ceiling, 4,096 response cap and explicit 600-second per-request ceiling. This is not evidence of repair correctness or a controlled model-speed comparison; the earlier qualification included cold/warm differences and different settings.
+- Evidence/lesson: `evidence/model-qualification/20261126T162106Z-5e3a5eb9/`. Qualify execution termination as well as model output. Prior failed/partial qualifications remain preserved.
+
+## RECOVERY-009 — Frozen real-task coding-specialized trial
+
+- Phase/environment: live attempt `20261126T162152Z-f7a15df1`, Aider 0.86.2/image aider-0.1.5, cached local Qwen3-Coder 30B Q4_K_M, 32,768 context, reasoning disabled, configured temperature 0.2 explicitly forwarded. Same task/preparation v3 and skills v1.0.0; source clean and disposable.
+- Expected: real source/regression edits, development feedback, explicit report, independent acceptance, then fresh review. Budgets: 96 calls/30 minutes coding, 4,096 output tokens per response, 600-second per-request deadline; progress checkpoints/report reserve unchanged. Initial boundary probes passed before inference. Outcome pending at launch.
+- Lessons/limits: this follows complete synthetic qualification under the exact task image, including clean exit and terminal events. It is another development setting, not a repeated frozen trial or proof that a model/harness is superior. Failed dense-model run is preserved separately. No upstream source, engineer repair, independent answers, cloud fallback or public action supplied.
+
+
+## RECOVERY-010 — Stop on context overflow; control automatic additions
+
+- Phase/environment: live Qwen3-Coder/Aider attempt `20261126T162152Z-f7a15df1`, image aider-0.1.5. First response: 17,064 input/4,096 output tokens, 272.811 s, one edit block, zero native tool calls. Aider automatically adds scatterSelectors.ts before applying edits. Second: 22,600 input/4,096 output, 330.823 s, four edit blocks, zero native tool calls. It then automatically adds the 2,600-line ScatterChart.spec.tsx and warns estimated context 45,666 > 32,768, but still starts request 3. No edits applied.
+- Confirmed cause/limits: uncontrolled automatic context additions and a warning-only context limit are confirmed harness integration problems. They prevent attributing the outcome solely to model repair ability. The content of unfinished edit blocks is not published; no hypothetical correctness claim. Output caps were reached, but exact native termination reason is not available beyond LiteLLM's reported stop.
+- Action/evidence: intentionally interrupt then terminate only the sandboxed entry process once overflow is observed. pkill is absent; use scoped Python /proc inspection/signals. Host capture preserves unchanged workspace and all available events. No submission, hidden acceptance or fresh review. Export preserved; controller stop rationale stored privately and described here. Missing final session report reflects forced termination, not successful completion. Roughly 13 minutes including capture, not a time to patch.
+- Fix for next fresh configuration: hard pre-request estimated-input plus response-reserve check; begin with three smaller state/context files; exclude the huge existing suite from automatic chat additions while retaining runner execution and provided conventions; require a new regression file and concise focused edits. Preparation v4 records these conditions; no known fix or hidden answers added. Same model/harness/session ceilings; image aider-0.1.6.
+- User impact/lesson: more calls and larger models do not solve uncontrolled context growth. Qualification must include realistic context constraints, not just tiny edit capability. Keep source context purposeful and fail closed before an oversized provider request.
+
+
+## RECOVERY-011 — Bounded-context image qualification and delivery checks
+
+- Phase/environment: complete synthetic qualification `20261126T163721Z-a25a4e97`, Aider 0.86.2/image aider-0.1.6, local Qwen3-Coder 30B on Mac.
+- Actual result: both source edits, unchanged tests baseline-red/candidate-green, retained context marker, explicit report, exit 0 and terminal event all pass. Two model calls / 293 reported output tokens / 14.045 seconds. Every request records the context check. The observed 45,666-token overflow and missing-token-count cases are rejected by deterministic regression tests without inference; 25 project tests pass.
+- Limits: this qualifies the corrected integration, not real-task success. The next real attempt must prove context stays bounded while implementing and testing a repair. Model and source are unchanged; preparation v4 explicitly changes context management and edit instructions. Skills remain v1.0.0.
+- Additional delivery checks: clean Plan, failed Aider Replay and Live-gate-closed notebook runs pass without inference; privacy audit and all 16 exported-attempt integrity checks are required again before final handoff. No full CI, Dell validation, cloud fallback or publication.
