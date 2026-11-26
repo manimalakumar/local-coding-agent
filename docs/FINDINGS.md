@@ -16,13 +16,13 @@
 - Deterministic acceptance runs outside both agent environments, inside a separate network-disabled container with no host mounts.
 - Evidence: `policies/`, per-role probe and boundary records, `verifier-execution.json`, handoff manifests.
 
-## 3. Preserve failure as measured evidence
+## 3. Preserve failures and distinguish their causes
 
-- First Qwen setting exhausted its coding budget without submission. The extended setting submitted a test-only change; independent checks still failed.
-- Both Qwen reviewers exhausted budgets without required structured reports.
-- The alternative gpt-oss qualification demonstrated multiround tool continuity but failed its requested report-writing step; this is disclosed before task execution.
-- These development settings differ. They are not a controlled comparison, repeated frozen trials or proof of general model reliability.
-- Evidence: immutable per-attempt sessions, observable command/result traces, separate submission and verification states.
+- Eight completed development attempts have no accepted patch: unsubmitted workspaces, a test-only submission that failed independent checks, local transport errors, execution limits and a command-format failure are preserved.
+- Model, protocol, image, context or budgets differ across settings. These are not repeated frozen trials or a controlled comparison.
+- A mixed UTC/monotonic budget was a confirmed runner integration problem. Its cause was corrected before new attempts; original outcomes and both clocks remain visible. The cause of the underlying clock disagreement is unknown.
+- Actual tool-context qualification proves readback and literal transfer across model rounds; it does not establish repair capability.
+- Evidence: `docs/ATTEMPTS.md`, immutable per-attempt reports, `evidence/validation/clock-audit.json`, qualification traces.
 
 ## 4. Human review receives evidence, not a “done” claim
 
@@ -43,6 +43,8 @@
 | An agent submits without a source repair or meaningful regression | False readiness can reach a human reviewer | Independent identity/coordinate assertions plus candidate-green/baseline-red tests | RUN-002; second-attempt verification |
 | Shell quoting/redirection mistakes consume agent budget | Missing or corrupted reports obscure handoff | Keep exit/output evidence, validate report schema, reserve reporting budget; future skill changes require a new version | Qwen review traces; gpt-oss smoke |
 | Model output can lack a valid structured review | “Review completed” becomes an unsupported claim | Require explicit submission, complete schema and no conflicting blocking finding for readiness | `workflow.review_status`; control tests |
+| Wall-clock and monotonic budgets disagree | An attempt stops with inconsistent remaining time | Use a monotonic budget, preserve both clocks and flag disagreement | CLOCK-001; original traces and clock audit |
+| Multiple shell examples violate a one-action parser | Intended actions do not execute and reporting never occurs | Use the supported harness delimiter and explicit format-error feedback; qualify recovery before a fresh run | BUILD-013; attempt 8 and parser contract |
 | Unified memory and sampled server allocations are easy to overinterpret | Hardware-fit or performance slides may mislead | State method, preserve unavailable metrics, avoid cross-platform benchmark claims | Per-attempt measurements; platform table |
 | Different development settings are tempting to compare | Tiny changing samples appear statistically meaningful | Preserve every attempt; repeat a frozen configuration separately before reliability claims | Attempt configurations; future-work section |
 

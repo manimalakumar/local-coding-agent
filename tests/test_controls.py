@@ -85,6 +85,8 @@ def test_review_readiness_requires_complete_report():
     assert review_status(report,session)['valid']
     report['findings']=[{'severity':'high','file':'src/example.ts','line':1,'explanation':'Blocking regression'}]
     assert not review_status(report,session)['valid']
+    report['findings'][0]['severity']='P1'
+    assert not review_status(report,session)['valid']
 
 
 def test_replay_keeps_original_memory_measurements(tmp_path):
@@ -150,3 +152,24 @@ def test_clock_discontinuity_is_flagged_and_trace_order_preserved(tmp_path):
     assert audit[0]['clock_discontinuity']
     assert audit[0]['monotonic_interval_seconds']==10
     assert [e['order'] for e in all_events(tmp_path)]==[0,1]
+
+
+def test_measured_launch_without_snapshot_fails_before_model_or_build(tmp_path,monkeypatch):
+    monkeypatch.setattr(runtime,'ROOT',tmp_path)
+    attempt=tmp_path/'attempt';attempt.mkdir()
+    runtime.write(attempt/'attempt.json',{'config':{'model':'test'}})
+    with patch('local_coding_agent.runtime.model_metadata',side_effect=AssertionError('model contacted')), \
+         patch('local_coding_agent.runtime.build_payload',side_effect=AssertionError('build started')):
+        with pytest.raises(RuntimeError,match='Frozen snapshot required'):
+            runtime.run_session(attempt,'coding')
+    assert (attempt/'coding-failure.json').exists()
+    assert not (attempt/'coding-payload').exists()
+
+
+def test_prelaunch_snapshot_cannot_be_claimed_after_start(tmp_path):
+    attempt=tmp_path/'attempt';attempt.mkdir()
+    runtime.write(attempt/'attempt.json',{'config':{'model':'test'}})
+    (attempt/'coding-payload').mkdir()
+    with pytest.raises(RuntimeError,match='after a role has started'):
+        runtime.freeze_attempt(attempt)
+    assert 'frozen' not in json.loads((attempt/'attempt.json').read_text())

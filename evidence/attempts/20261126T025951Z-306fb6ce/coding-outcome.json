@@ -1,0 +1,54 @@
+{
+  "agent_submission": {
+    "exit_status": "BudgetStop",
+    "error": "monotonic_execution_budget_exhausted",
+    "role": "coding",
+    "session_id": "coding-33371ac74d6a40ac9cee607379bfff6e",
+    "model_calls": 49,
+    "budget_output_tokens_charged": 21383,
+    "elapsed_seconds": 2400.0286657140005,
+    "submitted": false,
+    "budget_clock": "monotonic; upstream UTC guard disabled",
+    "utc_interval_seconds": 2400.0272636413574,
+    "clock_difference_seconds": -0.0014038458048162283
+  },
+  "changed_files": [
+    "src/state/selectors/combineTooltipPayload.ts",
+    "src/state/selectors/selectors.ts",
+    "src/state/selectors/selectors.ts.backup",
+    "test/chart/ScatterChart.tooltip-regression.spec.tsx"
+  ],
+  "patch_sha256": "1fe2f88c11cfdb2ce06177ae6e284e27d3345f9be1b7dbb7d2bf8d17c5c42419",
+  "human_review": "pending",
+  "patch_scope_valid": true,
+  "independent_acceptance": {
+    "passed": false,
+    "status": "not_run_unsubmitted_workspace"
+  },
+  "development_checks": {
+    "agent_record": {
+      "checks": 16,
+      "passed": false,
+      "failures": [
+        "Unrelated series data on alpha-1 (forward)",
+        "Unrelated series data on alpha-2 (forward)",
+        "Unrelated series data on beta-1 (forward)",
+        "Unrelated series data on beta-2 (forward)",
+        "Unrelated series data on beta-1 (reverse)",
+        "Unrelated series data on beta-2 (reverse)",
+        "Unrelated series data on alpha-1 (reverse)",
+        "Unrelated series data on alpha-2 (reverse)",
+        "Unrelated series data on alpha-1 (forward)",
+        "Unrelated series data on alpha-2 (forward)",
+        "Unrelated series data on beta-1 (forward)",
+        "Unrelated series data on beta-2 (forward)",
+        "Unrelated series data on beta-1 (reverse)",
+        "Unrelated series data on beta-2 (reverse)",
+        "Unrelated series data on alpha-1 (reverse)",
+        "Unrelated series data on alpha-2 (reverse)"
+      ]
+    },
+    "trusted_browser_recheck": null,
+    "trusted_regression_run": null
+  }
+}

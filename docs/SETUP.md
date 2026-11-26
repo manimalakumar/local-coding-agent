@@ -63,7 +63,7 @@ uv run python scripts/validate_notebook.py --mode replay --replay-attempt ATTEMP
 uv run python scripts/validate_notebook.py --mode live-gate-closed --output .local/checks/live-closed.ipynb
 ```
 
-The source notebook retains `MODE="live"`. Validation outputs are separate local files. Validate Replay with a preserved failed run as well as a successful run so missing findings are not accidentally filled in.
+The source notebook retains `MODE="live"`. Validation outputs are separate local files. For delivery, `python scripts/record_notebook.py --attempt ATTEMPT_ID` can preserve explicitly labeled Replay outputs in the primary notebook while keeping the executable Live default and closed gate. Its first-cell banner and metadata name the preserved attempt; opening it never launches inference. Validate Replay with a preserved failed run as well as a successful run so missing findings are not accidentally filled in.
 
 ## Capture, export and cleanup
 

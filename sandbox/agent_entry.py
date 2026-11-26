@@ -70,6 +70,7 @@ class LocalNativeModel(OpenRouterModel):
             f"Execution budget: request {CALLS}/{CONFIG['budgets']['calls']}; {int(wall_left)} monotonic execution seconds remain; "
             f"{CONFIG['budgets']['output_tokens']-TOKENS} output tokens remain. "
             'Use focused actions. '+goal+'Reserve time for checks and the required report. '
+            + ('This is an interactive execution loop: execute exactly ONE mswea_bash_command block this turn, then wait for its output before selecting the next action. Do not list commands for future turns. ' if CONFIG.get('tool_protocol')=='text' else '')
             + ('This is the final request: write your required summary/report and submit the current workspace using the completion marker. State unfinished work honestly.'
                if CALLS==CONFIG['budgets']['calls'] else '')}]
         native=[]

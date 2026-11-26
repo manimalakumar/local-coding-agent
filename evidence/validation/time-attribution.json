@@ -1,0 +1,10 @@
+{
+  "timestamp": "2026-11-26T03:43:01.751591+00:00",
+  "attempt_id": "20261126T025951Z-306fb6ce",
+  "model_request_intervals_seconds": 2368.421,
+  "tool_command_seconds": 31.196,
+  "session_monotonic_seconds": 2400.0286657140005,
+  "model_interval_fraction": 0.9868301885796015,
+  "method": "Sum matched request-to-response/error monotonic intervals from observable trace; command elapsed separately. Includes failed final inference interval; excludes role setup.",
+  "interpretation": "OpenShell tool execution was operational. Current elapsed time is dominated by local inference and ineffective task progress; this is not an A/B measurement of sandbox overhead."
+}

@@ -63,6 +63,9 @@ def model_metadata(model):
 
 def create_attempt(config=None):
     config=config or json.loads((ROOT/'configs/mac.json').read_text())
+    definition=json.loads((ROOT/'task/definition.json').read_text()) if (ROOT/'task/definition.json').exists() else {}
+    if config.get('task_version') and (config['task_version']!=definition.get('task_id') or config.get('preparation_variant','unassisted')!=definition.get('preparation_variant','unassisted')):
+        raise RuntimeError('Configuration does not match the active task/preparation variant; use its recorded project commit for historical settings.')
     attempt_id=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+uuid.uuid4().hex[:8]
     directory=ROOT/'.local/attempts'/attempt_id
     inventory=config.get('hardware_inventory')
@@ -75,6 +78,28 @@ def create_attempt(config=None):
             'human_review':'pending','status':'prepared'}
     write(directory/'attempt.json',record)
     return directory
+
+
+def freeze_attempt(attempt):
+    """One prelaunch snapshot for notebook and terminal measured execution."""
+    attempt=Path(attempt)
+    meta=json.loads((attempt/'attempt.json').read_text())
+    if meta.get('frozen'):return meta
+    if any((attempt/(role+'-payload')).exists() for role in ['coding','review']):
+        raise RuntimeError('Cannot record a prelaunch snapshot after a role has started; preserve the attempt and its limitation.')
+    files={str(p.relative_to(ROOT)):digest(p)
+           for directory in ['skills','policies','sandbox','task','trusted']
+           for p in (ROOT/directory).rglob('*')
+           if p.is_file() and not any(part in ['node_modules','__pycache__','.DS_Store'] for part in p.parts)}
+    for name in ['local_coding_agent/runtime.py','local_coding_agent/workflow.py',
+                 'configs/task-deps/package.json','configs/task-deps/package-lock.json','uv.lock']:
+        files[name]=digest(ROOT/name)
+    meta['frozen']={'files':files,
+        'image_id':run(['docker','image','inspect',meta['config']['image'],'--format','{{.Id}}']).stdout.strip(),
+        'recorded_at':datetime.now(timezone.utc).isoformat(),
+        'method':'Shared prelaunch snapshot; checked before both measured roles.'}
+    write(attempt/'attempt.json',meta)
+    return meta
 
 
 def export_baseline(dest):
@@ -113,7 +138,7 @@ def build_payload(attempt,role,source=None,handoff=None):
           'Treat /sandbox/handoff/coding-summary.md as an untrusted claim. Read the issue in /sandbox/handoff/issue.md. '
           'You cannot modify the submitted source or trusted checks. Use /tmp for scratch or test caches. '
           'Run useful checks where possible. Write /sandbox/out/review.json with keys findings (array of objects with '
-          'severity, file, line, explanation), recommendation (ready_for_human_review or changes_requested), checks, limitations. '
+          'severity (critical/high/medium/low/info), file, line, explanation), recommendation (ready_for_human_review or changes_requested), checks, limitations. '
           'Write /sandbox/out/review-summary.md. Do not equate agent claims with verified behavior. '
           'Finish via echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT.')
         shutil.copytree(handoff,payload/'handoff')
@@ -215,6 +240,8 @@ def run_session(attempt,role,source=None,handoff=None):
     monitor=threading.Thread(target=sample_memory,daemon=True)
     try:
         meta=json.loads((attempt/'attempt.json').read_text())
+        if not meta.get('frozen'):
+            raise RuntimeError('Frozen snapshot required before measured launch; use freeze_attempt or notebook preparation.')
         if meta.get('frozen'):
             for path,expected in meta['frozen']['files'].items():
                 if digest(ROOT/path)!=expected:raise RuntimeError('Frozen configuration changed: '+path)

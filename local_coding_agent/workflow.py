@@ -111,7 +111,7 @@ def review_status(review, session):
         for finding in review['findings']:
             if not isinstance(finding,dict) or not all(k in finding for k in ['severity','file','line','explanation']):
                 errors.append('incomplete finding')
-            elif review.get('recommendation')=='ready_for_human_review' and str(finding['severity']).lower() in ['critical','high','blocker','blocking']:
+            elif review.get('recommendation')=='ready_for_human_review' and str(finding['severity']).lower() in ['critical','high','blocker','blocking','p0','p1']:
                 errors.append('blocking finding conflicts with ready recommendation')
     for key in ['checks','limitations']:
         if key not in review:errors.append('missing '+key)
@@ -143,6 +143,72 @@ def measurements(attempt):
     return records
 
 
+def readable_report(report, outcome, meta):
+    """Render separate evidence states for a human; never infer success from prose."""
+    ready=report['ready_for_human_review']
+    lines=['# Human review report','',
+           'Patch ready for human review.' if ready else 'Patch is not ready for human review; inspect the separate statuses below.','',
+           f"Attempt: `{report['attempt_id']}` · mode: live · task: `{report.get('task_version','hover-v1')}`.",'',
+           f"Affected source: Recharts 3.0.2, `{report['source_commit']}`.",'',
+           '**Human approval: pending. Final Dell/NVIDIA execution: pending.** No upstream submission or publication. This is a custom SWE-bench-style evaluation, not an official SWE-bench result.','',
+           '| Evidence state | Result |','| --- | --- |']
+    acceptance=report.get('independent_acceptance') or {}
+    development=report.get('development_checks') or {}
+    review=report.get('reviewer_findings') or {}
+    validation=report.get('review_report_validation') or review_status(review,report.get('review_session') or {})
+    for key,value in [
+        ('Coding agent submitted',(report.get('agent_submission') or {}).get('submitted',False)),
+        ('Development browser: agent claim',development.get('agent_record',{}).get('passed','not recorded')),
+        ('Independent acceptance',acceptance.get('passed',False)),
+        ('Meaningful regression',acceptance.get('meaningful_regression','not run')),
+        ('Fresh review report valid',validation['valid']),
+        ('Reviewer recommendation',review.get('recommendation','not available'))]:
+        lines.append(f'| {key} | {value} |')
+    model=report['model'];details=model.get('details') or {}
+    lines += ['', '## Local execution identity','',
+              'Preparation variant: `'+meta['config'].get('preparation_variant','unassisted')+'`. Assisted settings include affected-baseline runtime observations; earlier conditions differ.','',
+              f"Model: `{model['model']}` · {details.get('quantization_level','unavailable')} · digest `{model['digest']}`.",'',
+              f"Runtime: {meta['config']['runtime']} {model.get('runtime_version','unavailable')} / {details.get('runner','unavailable')} · {meta['config'].get('tool_protocol','native')} protocol · {meta['config']['context_tokens']} context tokens.",'',
+              f"Hardware: {report['hardware']}. Image: `{meta['config']['image']}`.",'',
+              '## Expected item mapping','',
+              'For either hover or click activation, all X/Y/Z entries must belong to the selected item; unrelated series entries must be absent.','',
+              '| Series | Point | X | Y | Z |','| --- | --- | ---: | ---: | ---: |']
+    data=json.loads((ROOT/'task/tools/data.json').read_text())
+    for series in data['series']:
+        for point in series['points']:
+            lines.append('| '+' | '.join(str(point[k]) for k in ['series','pointId','x','y','z'])+' |')
+    lines += ['', '## Submitted patch and trusted verification','',
+              'Changed files: '+(', '.join('`'+p+'`' for p in outcome.get('changed_files',[])) or 'none')+'.','',
+              'Patch SHA-256: `'+outcome.get('patch_sha256','unavailable')+'`.','',
+              '| Trusted check | Tests/targets | Result |','| --- | ---: | --- |']
+    public=acceptance.get('development_browser',{})
+    if public:lines.append(f"| Public browser recheck | {public.get('checks')} | {public.get('passed')} |")
+    for case in acceptance.get('browser_acceptance',{}).get('cases',[]):
+        lines.append(f"| Independent {case['case']} | {case['checks']} | {case['passed']} |")
+    for key,label in [('candidate_regression','Candidate regression'),('baseline_regression','Same regression on baseline'),('candidate_neighboring','Candidate neighboring tests'),('baseline_neighboring','Baseline neighboring tests')]:
+        check=acceptance.get(key)
+        if check:lines.append(f"| {label} | {check.get('tests')} | exit {check.get('exit_code')}; {check.get('failed_tests')} failed |")
+    lines += ['', 'A meaningful regression passes on submitted source and fails through a test assertion on baseline source. Test collection/runtime errors do not qualify. Browser observations and screenshots are preserved separately from model claims.','',
+              '## Fresh reviewer and handoff','',
+              'The reviewer receives the issue, patch, relevant read-only source, selected command evidence and an explicitly untrusted coding summary. It does not receive the coding conversation, hidden acceptance answers or fixed-release implementation.','']
+    findings=review.get('findings',[])
+    if isinstance(findings,list) and findings and all(isinstance(f,dict) for f in findings):
+        for finding in findings:
+            lines.append('- '+str(finding.get('severity','unspecified'))+' · `'+str(finding.get('file',''))+':'+str(finding.get('line',''))+'`: '+str(finding.get('explanation','')))
+    else:lines.append('No structured findings recorded.' if not validation['valid'] else 'The reviewer recorded no findings.')
+    if validation['errors']:
+        lines += ['', 'Report validation: '+'; '.join(validation['errors'])+'.']
+    lines += ['', '## Measurements and limits','',
+              '| Role | Completed/requested calls | Known output tokens | Monotonic session seconds |','| --- | ---: | ---: | ---: |']
+    for measurement in report.get('measurements',[]):
+        lines.append('| '+measurement['role']+' | '+str(measurement['completed_model_calls'])+'/'+str(measurement['model_requests'])+' | '+str(measurement['known_output_tokens'])+' | '+str(round(measurement.get('session',{}).get('elapsed_seconds',0),3))+' |')
+    lines += ['', 'Independent verification seconds: '+str(report.get('verification_seconds'))+'. Prepared-through-verified-patch seconds: '+str(report.get('prepared_to_verified_patch_seconds'))+'. The latter includes preparation/operator gaps and is unavailable on failure.','',
+              'Full timing, available usage, model-load fields, sampled allocation method, clock audit, actual policy results and reviewer checks/limitations are in `human-review.json` and the evidence archive. Server allocation is not physical peak RSS; this demonstration is not a comparative benchmark.','']
+    for limitation in report['limitations']:lines.append('- '+limitation)
+    lines += ['', 'Review `submission.patch`, the structured report and browser evidence before deciding. A model recommendation is not human approval. Local hardware and energy have costs.','']
+    return '\n'.join(lines)
+
+
 def export_attempt(attempt):
     attempt=Path(attempt)
     meta=json.loads((attempt/'attempt.json').read_text())
@@ -150,7 +216,7 @@ def export_attempt(attempt):
     if destination.exists():raise RuntimeError('Export already exists; preserved artifacts are immutable.')
     destination.mkdir(parents=True)
     names=['attempt.json','submission.patch','coding-outcome.json','handoff-manifest.json',
-           'coding-probes.json','review-probes.json','coding-boundary.json','review-boundary.json',
+           'coding-probes.json','review-probes.json','coding-boundary.json','review-boundary.json','freeze-audit.json',
            'coding-execution.json','review-execution.json','coding-capture.json','review-capture.json',
            'coding-failure.json','review-failure.json','verifier-execution.json','coding-awake.json','review-awake.json']
     for name in names:
@@ -180,27 +246,22 @@ def export_attempt(attempt):
                outcome.get('independent_acceptance',{}).get('passed') and
                review_session.get('submitted') and review.get('recommendation')=='ready_for_human_review')
     report={'attempt_id':attempt.name,'mode':'live','timestamp':datetime.now(timezone.utc).isoformat(),
-            'source_commit':meta['source_commit'],'task_version':meta['config'].get('task_version','hover-v1'),'license_provenance':meta['config'].get('license_provenance'),'model':meta['model'],'hardware':meta['hardware'],
+            'source_commit':meta['source_commit'],'task_version':meta['config'].get('task_version','hover-v1'),'preparation_variant':meta['config'].get('preparation_variant','unassisted'),'license_provenance':meta['config'].get('license_provenance'),'model':meta['model'],'hardware':meta['hardware'],
             'agent_submission':outcome.get('agent_submission'),
             'development_checks':outcome.get('development_checks'),
             'independent_acceptance':outcome.get('independent_acceptance'),
             'reviewer_findings':review,'review_session':review_session,'review_report_validation':validation,
             'human_review':'pending','ready_for_human_review':ready,
-            'measurements':measurements(attempt),'clock_audit':clock_audit(attempt),
+            'measurements':measurements(attempt),'clock_audit':clock_audit(attempt),'freeze_audit':read_file(attempt,'freeze-audit.json'),
             'verification_seconds':outcome.get('verification_seconds'),
             'prepared_to_verified_patch_seconds':outcome.get('prepared_to_verified_patch_seconds'),
             'time_to_verified_method':'Wall time from prepared attempt timestamp through independent acceptance; includes preparation and operator gaps; unavailable when acceptance fails.',
             'limitations':['This report describes one attempt in a preserved development sequence; no controlled comparison.','Dell/NVIDIA execution pending.','Human review pending.','Sampled server allocations can miss brief peaks.']}
+    report['limitations'].append('Focused regression and neighboring checks only; full upstream CI was not run.')
+    if report['freeze_audit']:
+        report['limitations'].append('Terminal coding launch omitted the hash guard; unchanged inputs were audited against the prelaunch commit and the review launch enforces the recorded snapshot. See freeze-audit.json.')
     write(destination/'human-review.json',report)
-    text='# Human review report\n\n'+('Patch ready for human review.' if ready else 'Patch is not ready for human review; inspect the separate statuses below.')+'\n\n'
-    text+=f'Attempt: `{attempt.name}`. Mode: live. Source: `{meta["source_commit"]}`.\n\n'
-    text+='Human review: **pending**. This is a custom SWE-bench-style evaluation, not an official SWE-bench result.\n\n'
-    text+='| State | Result |\n| --- | --- |\n'
-    for label,value in [('Agent submitted',outcome.get('agent_submission',{}).get('submitted')),
-                        ('Independent acceptance',outcome.get('independent_acceptance',{}).get('passed')),
-                        ('Review recommendation',review.get('recommendation','not available')),
-                        ('Final NVIDIA execution','not yet run')]:text+=f'| {label} | {value} |\n'
-    text+='\nReview the full structured report, patch, source-data mapping, browser evidence and observable traces. The reviewer is a model, not a human approver. Local hardware and energy costs remain even without per-token API charges.\n'
+    text=readable_report(report,outcome,meta)
     (destination/'human-review.md').write_text(text)
     # Fail publication if personal paths or a private trajectory slipped in.
     for p in destination.rglob('*'):

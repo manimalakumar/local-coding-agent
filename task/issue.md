@@ -25,3 +25,116 @@ node node_modules/vitest/vitest.mjs run --config vitest.config.mts --maxWorkers 
 Use an appropriate existing test directory and its relative import conventions when adding regression tests. Run that file with the same runner. These commands are task setup, not a repair hint.
 
 Write `/sandbox/out/coding-summary.md` with changed files, evidence-backed checks and remaining limitations. Submit with the harness command `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT`. Submission is not acceptance. The runner captures the workspace even on failure or exhausted budget.
+
+
+## Trusted baseline observations (explicitly assisted preparation)
+
+The following console-only observations were collected from the affected source with the public fixture. They are reproduction evidence, not a patch or reference implementation. The instrumented baseline still fails all 16 development assertions. Use them to investigate actual runtime behavior; do not substitute hypothetical data structures for runtime evidence.
+
+```json
+{
+  "kind": "trusted_baseline_runtime_observations_no_inference",
+  "source_commit": "21bfe32b18e2a9168bdc9912f8b2959a112e2d26",
+  "browser": "145.0.7632.6",
+  "method": "Added console.info statements only at two affected-source item activation reducers. Unmodified public fixture; actual pointer hover/click. No repair, fixed release or independent acceptance fixture used.",
+  "public_checks": 16,
+  "unrelated_series_failures": 16,
+  "observed_events": [
+    {
+      "trigger": "hover",
+      "action": {
+        "index": "0",
+        "dataKey": "<undefined>",
+        "coordinate": {
+          "x": 158.76,
+          "y": 306.465
+        }
+      },
+      "registeredSeries": [
+        {
+          "name": "Alpha",
+          "dataKey": "<undefined>",
+          "itemCount": 2
+        },
+        {
+          "name": "Beta",
+          "dataKey": "<undefined>",
+          "itemCount": 2
+        }
+      ]
+    },
+    {
+      "trigger": "hover",
+      "action": {
+        "index": "0",
+        "dataKey": "<undefined>",
+        "coordinate": {
+          "x": 516.76,
+          "y": 138.71499999999997
+        }
+      },
+      "registeredSeries": [
+        {
+          "name": "Alpha",
+          "dataKey": "<undefined>",
+          "itemCount": 2
+        },
+        {
+          "name": "Beta",
+          "dataKey": "<undefined>",
+          "itemCount": 2
+        }
+      ]
+    },
+    {
+      "trigger": "click",
+      "action": {
+        "index": "0",
+        "dataKey": "<undefined>",
+        "coordinate": {
+          "x": 158.76,
+          "y": 306.465
+        }
+      },
+      "registeredSeries": [
+        {
+          "name": "Alpha",
+          "dataKey": "<undefined>",
+          "itemCount": 2
+        },
+        {
+          "name": "Beta",
+          "dataKey": "<undefined>",
+          "itemCount": 2
+        }
+      ]
+    },
+    {
+      "trigger": "click",
+      "action": {
+        "index": "0",
+        "dataKey": "<undefined>",
+        "coordinate": {
+          "x": 516.76,
+          "y": 138.71499999999997
+        }
+      },
+      "registeredSeries": [
+        {
+          "name": "Alpha",
+          "dataKey": "<undefined>",
+          "itemCount": 2
+        },
+        {
+          "name": "Beta",
+          "dataKey": "<undefined>",
+          "itemCount": 2
+        }
+      ]
+    }
+  ],
+  "interpretation": "These are observed inputs, not a repair or an independent acceptance answer. Verify assumptions against source and runtime."
+}
+```
+
+The public page mounts a ZAxis with dataKey="z". Its click variant explicitly uses Tooltip trigger="click". A regression test must mirror the configuration whose behavior it asserts; inspect the public page and existing test helpers.

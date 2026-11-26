@@ -1,7 +1,7 @@
 {
-  "timestamp": "2026-11-25T23:57:32.025885+00:00",
+  "timestamp": "2026-11-26T03:06:23.457157+00:00",
   "kind": "offline_portability_check_without_models_or_private_source",
-  "source_archive_sha256": "1e7eabe4babc3c96822dec82e4d07822ef2c0373a3ca851dcb12d6755f5e1c69",
+  "source_archive_sha256": "9291d38e2d1f6cb472589493faad12044ce86b83fa92edb87f638bf1593ba28c",
   "checks": [
     {
       "phase": "fresh_uv_environment",

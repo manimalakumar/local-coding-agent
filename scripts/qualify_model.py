@@ -9,8 +9,8 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from local_coding_agent.runtime import *
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--config',required=True);parser.add_argument('--run',action='store_true');args=parser.parse_args()
-    config=json.loads((ROOT/args.config).read_text());config['coding']={'calls':8,'output_tokens':20000,'response_tokens':4096,'seconds':600,'tool_seconds':30}
+    parser=argparse.ArgumentParser();parser.add_argument('--config',required=True);parser.add_argument('--run',action='store_true');parser.add_argument('--seconds',type=int,default=600);parser.add_argument('--calls',type=int,default=8);parser.add_argument('--response-tokens',type=int,default=4096);args=parser.parse_args()
+    config=json.loads((ROOT/args.config).read_text());config['coding']={'calls':args.calls,'output_tokens':args.calls*args.response_tokens,'response_tokens':args.response_tokens,'seconds':args.seconds,'tool_seconds':30}
     print(json.dumps({'kind':'trusted_preparation_not_task_attempt','model':model_metadata(config['model']),'budgets':config['coding'],'run':args.run}),flush=True)
     if not args.run:raise SystemExit(0)
     attempt=create_attempt(config);write(ROOT/'.local/model-setup/latest-qualification.json',{'attempt_id':attempt.name})
@@ -24,7 +24,7 @@ if __name__=='__main__':
         exec_box(name,['python','-c','from pathlib import Path; Path("/tmp/continuity.txt").write_text('+repr(nonce)+')'])
         instructions=('Harmless local tool-context qualification, not the coding task. Do not inspect source or solve the bug. A trusted controller already wrote an unpredictable value into /tmp/continuity.txt. First read that file using a bash cat command. In a subsequent model round write /sandbox/out/qualification.json with nonce equal to the literal value observed in the earlier tool result, and continuity boolean true. Do not reread or interpolate the file in the report-writing command: include its observed value as a literal. Then execute echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT.')
         exec_box(name,['python','-c','from pathlib import Path; Path("/sandbox/instructions.md").write_text('+repr(instructions)+')'])
-        result=exec_box(name,['python','/opt/agent_entry.py'],timeout=660,check=False)
+        result=exec_box(name,['python','/opt/agent_entry.py'],timeout=args.seconds+60,check=False)
         write(attempt/'qualification-execution.json',{'exit_code':result.returncode})
     finally:
         if name:

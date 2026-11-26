@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-25T23:58:38.377631+00:00",
+  "timestamp": "2026-11-26T03:15:29.416666+00:00",
   "kind": "trusted_version_inventory_no_inference",
   "platform": {
     "system": "Darwin",
@@ -9,8 +9,8 @@
   },
   "disk_bytes": {
     "total": 994662584320,
-    "used": 496012857344,
-    "free": 498649726976
+    "used": 515071676416,
+    "free": 479590907904
   },
   "host_packages": {
     "jupyterlab": "4.5.0",
@@ -21,8 +21,8 @@
     "pytest": "9.0.1"
   },
   "source_commit": "21bfe32b18e2a9168bdc9912f8b2959a112e2d26",
-  "image": "local-coding-agent:0.4.0",
-  "image_id": "sha256:078b6f8923fff891fd2d9a8a26527e9a03346c9a05391081a0172115da8d23b3",
+  "image": "local-coding-agent:0.8.0",
+  "image_id": "sha256:da0cc7be6e9d706bdf806a41b200e3bf652e4a720f9835fda286d5abdfdbab1a",
   "image_versions": {
     "mini-swe-agent": "2.4.6",
     "playwright": "1.58.0",
@@ -38,25 +38,29 @@
     "chromium": "Chromium 145.0.7632.0"
   },
   "model": {
-    "model": "qwen3.5:27b",
-    "digest": "2d2e4b8fc7c0479b70f8cba9fc8bdb49a3c9a43a8a6da3873b724c9fca4672ef",
-    "size_bytes": 19763237532,
+    "model": "devstral-small-2:24b",
+    "digest": "24277f07f62db8f9cb68e9dfc679ea1818a7fbac47a50eff0a701d3f645b63c8",
+    "size_bytes": 15177374099,
     "details": {
       "parent_model": "",
-      "format": "safetensors",
-      "family": "",
-      "families": null,
-      "parameter_size": "",
-      "quantization_level": "nvfp4",
-      "runner": "mlx"
+      "format": "gguf",
+      "family": "mistral3",
+      "families": [
+        "mistral3"
+      ],
+      "parameter_size": "24.0B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 393216,
+      "embedding_length": 5120,
+      "runner": "ggml"
     },
     "capabilities": [
       "completion",
       "vision",
-      "thinking",
       "tools"
     ],
-    "license": "\n                                Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n  ",
+    "parameters": "temperature                    0.15",
+    "license": "",
     "runtime_version": "0.40.5"
   }
 }

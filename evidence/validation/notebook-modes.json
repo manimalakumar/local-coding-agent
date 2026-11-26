@@ -1,0 +1,36 @@
+{
+  "timestamp": "2026-11-26T03:04:57.409483+00:00",
+  "kind": "fresh_kernel_notebook_validation",
+  "checks": [
+    {
+      "mode": "plan",
+      "cells": 29,
+      "code_cells": 16,
+      "cell_errors": 0,
+      "gate_closed_observed": null,
+      "output_artifact_sha256": "145e61c6eb5c0b4b9dde9532752c802b08c5be9982a6ac14bd820f292fe7882d"
+    },
+    {
+      "mode": "failed_replay",
+      "cells": 29,
+      "code_cells": 16,
+      "cell_errors": 0,
+      "gate_closed_observed": null,
+      "output_artifact_sha256": "057ac67f1101ed73ec58df2ddaef9309e6aa692ec4cb79b8f59a42358a6a221f"
+    },
+    {
+      "mode": "live_gate_closed",
+      "cells": 29,
+      "code_cells": 16,
+      "cell_errors": 0,
+      "gate_closed_observed": true,
+      "output_artifact_sha256": "1dea0122e13710248397fd9da4ced2c2cf7fc6a274ceeb4f83dd3384ba148b37"
+    }
+  ],
+  "passed": true,
+  "limitations": [
+    "Model launch is deliberately gated in clean Run All.",
+    "Successful-attempt Replay and final packaging checks follow a qualified patch.",
+    "Final Dell execution is pending."
+  ]
+}

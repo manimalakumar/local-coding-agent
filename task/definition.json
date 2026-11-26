@@ -10,5 +10,6 @@
   "public_browser_targets": 16,
   "independent_browser_targets": 52,
   "regression_requirement": "candidate green, same test baseline red for an assertion; neighboring ScatterChart tests green on both",
-  "reference_control": "trusted preparation only; excluded from agent material"
+  "reference_control": "trusted preparation only; excluded from agent material",
+  "preparation_variant": "baseline-runtime-observations-v1"
 }

@@ -1,0 +1,103 @@
+{
+  "kind": "trusted_baseline_runtime_observations_no_inference",
+  "source_commit": "21bfe32b18e2a9168bdc9912f8b2959a112e2d26",
+  "browser": "145.0.7632.6",
+  "method": "Added console.info statements only at two affected-source item activation reducers. Unmodified public fixture; actual pointer hover/click. No repair, fixed release or independent acceptance fixture used.",
+  "public_checks": 16,
+  "unrelated_series_failures": 16,
+  "observed_events": [
+    {
+      "trigger": "hover",
+      "action": {
+        "index": "0",
+        "dataKey": "<undefined>",
+        "coordinate": {
+          "x": 158.76,
+          "y": 306.465
+        }
+      },
+      "registeredSeries": [
+        {
+          "name": "Alpha",
+          "dataKey": "<undefined>",
+          "itemCount": 2
+        },
+        {
+          "name": "Beta",
+          "dataKey": "<undefined>",
+          "itemCount": 2
+        }
+      ]
+    },
+    {
+      "trigger": "hover",
+      "action": {
+        "index": "0",
+        "dataKey": "<undefined>",
+        "coordinate": {
+          "x": 516.76,
+          "y": 138.71499999999997
+        }
+      },
+      "registeredSeries": [
+        {
+          "name": "Alpha",
+          "dataKey": "<undefined>",
+          "itemCount": 2
+        },
+        {
+          "name": "Beta",
+          "dataKey": "<undefined>",
+          "itemCount": 2
+        }
+      ]
+    },
+    {
+      "trigger": "click",
+      "action": {
+        "index": "0",
+        "dataKey": "<undefined>",
+        "coordinate": {
+          "x": 158.76,
+          "y": 306.465
+        }
+      },
+      "registeredSeries": [
+        {
+          "name": "Alpha",
+          "dataKey": "<undefined>",
+          "itemCount": 2
+        },
+        {
+          "name": "Beta",
+          "dataKey": "<undefined>",
+          "itemCount": 2
+        }
+      ]
+    },
+    {
+      "trigger": "click",
+      "action": {
+        "index": "0",
+        "dataKey": "<undefined>",
+        "coordinate": {
+          "x": 516.76,
+          "y": 138.71499999999997
+        }
+      },
+      "registeredSeries": [
+        {
+          "name": "Alpha",
+          "dataKey": "<undefined>",
+          "itemCount": 2
+        },
+        {
+          "name": "Beta",
+          "dataKey": "<undefined>",
+          "itemCount": 2
+        }
+      ]
+    }
+  ],
+  "interpretation": "These are observed inputs, not a repair or an independent acceptance answer. Verify assumptions against source and runtime."
+}

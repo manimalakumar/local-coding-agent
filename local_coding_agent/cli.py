@@ -1,7 +1,7 @@
 """Command-line live controls. Importing it performs no inference."""
 import argparse
 from pathlib import Path
-from .runtime import ROOT,run_session
+from .runtime import ROOT,run_session,freeze_attempt
 
 
 def main():
@@ -13,7 +13,9 @@ def main():
     if args.confirm!=args.attempt:raise SystemExit('Confirmation must exactly match the displayed attempt ID.')
     if Path(args.attempt).name!=args.attempt:raise SystemExit('Invalid attempt ID')
     attempt=ROOT/'.local/attempts'/args.attempt
-    if args.phase=='coding':run_session(attempt,'coding')
+    if args.phase=='coding':
+        freeze_attempt(attempt)
+        run_session(attempt,'coding')
     else:run_session(attempt,'review',attempt/'submitted-source',attempt/'handoff')
     print(args.phase+' session captured: '+args.attempt)
 

@@ -412,3 +412,38 @@ Every phase records: phase and issue ID; environment and versions; expected and 
 - Impact/cause: standard delimiters distinguish executable actions from ordinary shell examples; the new setting's task outcome is not assumed.
 - Resolution/sequence: freeze the same clean task and independent oracle with image 0.8.0. Coding 96 calls / 64K output / 2400 seconds; separate review 32 calls / 16K / 1200 seconds. No prior task workspace or conversation transfers.
 - Time/limitations/lesson: qualification duration is recorded in its session; task metrics will be captured separately. Human approval, full upstream CI and Dell execution pending.
+
+
+## VALID-005 — Portable notebook and delivery checks
+
+- Phase/type: implementation validation and presentation; distinct from local repair performance. Mac, locked Python 3.11 environment, image 0.8.0.
+- Expected/observed: Plan, explicit failed Replay and Live with a closed launch gate execute in fresh kernels with zero cell errors; actual Live reproduction ran without agent inference. The first Live validation launcher used a 10-second process timeout and was terminated; allowing 60 seconds completed in 8.08 seconds. No notebook defect or model failure is inferred from that launcher timeout.
+- Controls: invoking the pytest entry-point directly could not import the uninstalled project package; the documented project-interpreter form `python -m pytest -q` passes all 18 controls. The fresh extracted public archive/new locked environment also passes all 18 plus Plan/failed Replay without private source or models.
+- Evidence: `evidence/validation/notebook-modes.json`, `offline-cleanroom.json`; public export manifest/zip checks pass for eight completed attempts. Disposable browser render inspected the notebook opening and human dashboard; concise check totals replace long nested development output, and historical hover-only evidence is labeled accordingly.
+- Cleanup: the documented command deleted the first completed attempt's coding/review sandboxes with exit 0 while preserving records/weights and leaving the active attempt untouched; `evidence/validation/cleanup.json`.
+- Presentation work: a recording helper preserves explicitly labeled Replay outputs while retaining executable Live defaults. The readable export report now separates expected mapping, source patch, development claims, trusted assertions, reviewer findings and pending human/NVIDIA states. Older report-preview schemas lacked newer fields; derived fallbacks now render that preserved failed report without modifying it.
+- Resolution/time: checks succeeded; timestamps and archive hash preserved in the validation records. Final successful-attempt Replay/package validation remains dependent on an actual qualified submission.
+- Lesson/limitations: test the delivered archive, mode gates, historical failure views and cleanup as user flows. Do not equate a clean notebook or tool smoke test with a successful coding task.
+
+## BUILD-014 — Terminal launch omitted notebook hash recording
+
+- Phase/type: confirmed implementation launch-path gap; not a model failure. Attempt `20261126T025951Z-306fb6ce`, project prelaunch commit `fb6476d`, image 0.8.0.
+- Expected/observed: notebook preparation records hashes before model launch; direct terminal create/CLI launch did not perform that step. This was identified during the active coding phase. No measured input or skill was changed.
+- Reproduction/evidence: compared 33 measured-input files byte-for-byte with the prelaunch Git commit, including task, skills, policies, sandbox adapter, trusted checks, runtime and locks; zero differences. `evidence/validation/terminal-freeze-audit.json` records method, timestamp and the absent coding-launch guard explicitly. A corresponding private attempt audit and review-enforced snapshot were recorded. This does not retroactively establish an enforced coding-launch guard.
+- Impact/cause: a second launch entry point could bypass configuration-drift detection despite unchanged inputs in this run. The duplicate preparation responsibilities are the confirmed integration gap.
+- Resolution/verification: current review will enforce the audited snapshot. Consolidate hash recording in a shared helper and make measured entry points reject missing snapshots only after both frozen phases finish; test that omission fails before model/build side effects. Include the limitation in this attempt's exported report.
+- Time/limitations/lesson: discovered and checked within the active phase; no standalone timing measurement. Freeze behavior must be common to notebook and terminal launch paths; do not hide missing instrumentation behind an unchanged Git status.
+
+
+## RUN-009 resolution / PERF-001 — Core repair remained unsuccessful
+
+- Phase/type: measured failure; OpenShell was operational. Attempt `20261126T025951Z-306fb6ce` stopped at 2400.029 monotonic seconds, 49 requests, no submission. Source edits and a backup plus a two-test regression were captured. Latest development browser and regression checks still failed. No independent acceptance/reviewer launched for an unsubmitted workspace.
+- Evidence: immutable attempt export, readable/structured report, patch and archive. Clock intervals agree within 0.002 seconds; idle assertion ended after capture. The coding-launch hash-guard omission is explicitly preserved in its audit/report, not retroactively claimed as enforced.
+- Timing/recommendation: `evidence/validation/time-attribution.json` derives matched inference intervals and tool durations from actual trace. Inference dominates this run. Removing the now-working OpenShell layer is not an established remedy for task failure. Initial Mac sandbox/browser preparation did add engineering work; no more sandbox redesign is justified for this core check.
+- Correction after phase completion: shared freeze_attempt helper now serves notebook/terminal launches; measured runner rejects a missing snapshot before model/build work, and a snapshot cannot be claimed after a role started. All 20 controls pass. Current skill files remain v1.0.0.
+- Trusted diagnosis: a separate console-only copy of affected source captured 24 actual activation observations. Both series configurations and selected-item actions carry undefined data keys, with local index/coordinate also present. Same public fixture still fails all 16 assertions, zero page errors. `evidence/baseline-runtime-diagnostics/`; no fixed code or hidden fixture used. The measured ninth attempt did not receive this evidence. These inputs do not establish a unique repair.
+- Next setting/impact: explicitly assisted preparation supplies those factual observations and mirrors the public fixture's ZAxis/click configuration; it contains no implementation fix or acceptance answer. Use the cached Qwen3.5 27B NVFP4/MLX checkpoint with thinking disabled, declared temperature 1, text protocol and clearer interactive-one-action feedback. This changes several conditions; no causal performance comparison.
+- Budgets/resolution: first a two-minute tool-context qualification, then a ten-minute coding cap and one ten-minute fresh review if submitted. No new weights downloaded and no automatic repair/review loop. Core task outcome remains unproven.
+- Lesson/limitations: prove a bounded source repair before more tutorial hardening. OpenShell may be optional for future portability, with actual weaker boundaries labeled; current Mac enforcement remains active. Final Dell execution and human approval pending.
+
+- Assisted-setting tool qualification: `20261126T034223Z-49764219` passed actual local context readback/literal transfer/report/submission within the two-minute limit. No task source investigation was performed by that qualification.

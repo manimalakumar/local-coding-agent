@@ -1,0 +1,24 @@
+--- a/src/state/tooltipSlice.ts
++++ b/src/state/tooltipSlice.ts
+@@ -271,6 +271,10 @@
+       state.settings = action.payload;
+     },
+     setActiveMouseOverItemIndex(state, action: PayloadAction<TooltipActionPayload>) {
++      console.info('LCA_DIAGNOSTIC ' + JSON.stringify({trigger: "hover",
++        action: {index: action.payload.activeIndex, dataKey: action.payload.activeDataKey === undefined ? '<undefined>' : action.payload.activeDataKey, coordinate: action.payload.activeCoordinate},
++        registeredSeries: state.tooltipItemPayloads.map(entry => ({name: entry.settings.name, dataKey: entry.settings.dataKey === undefined ? '<undefined>' : entry.settings.dataKey, itemCount: Array.isArray(entry.dataDefinedOnItem) ? entry.dataDefinedOnItem.length : null}))}));
++
+       state.syncInteraction.active = false;
+       state.keyboardInteraction.active = false;
+       state.itemInteraction.hover.active = true;
+@@ -293,6 +297,10 @@
+       state.itemInteraction.hover.active = false;
+     },
+     setActiveClickItemIndex(state, action: PayloadAction<TooltipActionPayload>) {
++      console.info('LCA_DIAGNOSTIC ' + JSON.stringify({trigger: "click",
++        action: {index: action.payload.activeIndex, dataKey: action.payload.activeDataKey === undefined ? '<undefined>' : action.payload.activeDataKey, coordinate: action.payload.activeCoordinate},
++        registeredSeries: state.tooltipItemPayloads.map(entry => ({name: entry.settings.name, dataKey: entry.settings.dataKey === undefined ? '<undefined>' : entry.settings.dataKey, itemCount: Array.isArray(entry.dataDefinedOnItem) ? entry.dataDefinedOnItem.length : null}))}));
++
+       state.syncInteraction.active = false;
+       state.itemInteraction.click.active = true;
+       state.keyboardInteraction.active = false;

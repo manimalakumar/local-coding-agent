@@ -11,7 +11,7 @@ import time
 import uuid
 
 from IPython.display import HTML,Image,display
-from .runtime import ROOT,BASELINE,create_attempt,model_metadata,openshell,run_session,write,digest,run
+from .runtime import ROOT,BASELINE,create_attempt,freeze_attempt,model_metadata,openshell,run_session,write,digest,run
 from .workflow import finalize_coding,prepare_handoff,read_file,all_events,measurements,export_attempt,review_status,clock_audit
 
 
@@ -35,7 +35,7 @@ class Tutorial:
             self.attempt=ROOT/'evidence/attempts'/replay_attempt
             if not self.attempt.exists():raise ValueError('Requested replay does not exist.')
             self.outcome=read_file(self.attempt,'coding-outcome.json',{})
-        display(HTML('''<style>.lca-note{border-left:4px solid #3178c6;background:#edf5ff;padding:12px 16px;color:#20364e}.lca-table{border-collapse:collapse;width:100%;font:14px system-ui}.lca-table th,.lca-table td{padding:9px 12px;border-bottom:1px solid #dbe3ef;text-align:left;vertical-align:top;overflow-wrap:anywhere}.lca-table th{background:#f1f5fa;color:#263e5d}.lca-table pre{white-space:pre-wrap;max-height:600px;overflow:auto}.lca-card{padding:18px;border:1px solid #dbe3ef;border-radius:10px;background:#f8fafd}</style>'''))
+        display(HTML('''<style>.lca-note{border-left:4px solid #3178c6;background:#edf5ff;padding:12px 16px;color:#20364e}.lca-table{border-collapse:collapse;width:100%;font:14px system-ui}.lca-table th,.lca-table td{padding:9px 12px;border-bottom:1px solid #dbe3ef;text-align:left!important;vertical-align:top;overflow-wrap:anywhere}.lca-table th{background:#f1f5fa;color:#263e5d}.lca-table pre{white-space:pre-wrap;max-height:600px;overflow:auto}.lca-card{padding:18px;border:1px solid #dbe3ef;border-radius:10px;background:#f8fafd}</style>'''))
         self.label()
 
     def label(self):
@@ -134,13 +134,7 @@ class Tutorial:
     def prepare(self):
         if self.mode!='live':note('No new attempt prepared in '+self.mode+' mode.');return None
         self.attempt=create_attempt(json.loads((ROOT/self.config_path).read_text()))
-        meta=read_file(self.attempt,'attempt.json',{})
-        meta['frozen']={'files':{str(p.relative_to(ROOT)):digest(p) for directory in ['skills','policies','sandbox','task','trusted']
-                               for p in (ROOT/directory).rglob('*') if p.is_file() and 'node_modules' not in p.parts and '__pycache__' not in p.parts},
-                        'image_id':run(['docker','image','inspect',meta['config']['image'],'--format','{{.Id}}']).stdout.strip()}
-        for path in ['local_coding_agent/runtime.py','configs/task-deps/package-lock.json']:
-            meta['frozen']['files'][path]=digest(ROOT/path)
-        write(self.attempt/'attempt.json',meta)
+        meta=freeze_attempt(self.attempt)
         self.label()
         table(['Attempt ID','Hardware','Model','Context'],[[self.attempt.name,meta['hardware'],meta['config']['model'],meta['config']['context_tokens']]])
         table(['Role','Calls','Output-token cap','Execution seconds (monotonic)'],[[role,*[meta['config'][role][k] for k in ['calls','output_tokens','seconds']]] for role in ['coding','review']])
@@ -202,12 +196,12 @@ class Tutorial:
             ['Development browser (agent claim)',self.outcome.get('development_checks',{}).get('agent_record',{}).get('passed','not recorded')],
             ['Independent acceptance',self.outcome.get('independent_acceptance',{}).get('passed')],
             ['Reviewer recommendation',review.get('recommendation','not available')],
-            ['Review report validity',review_status(review,read_file(self.attempt/'review','session.json',{}))],
+            ['Review report validity',review_status(review,read_file(self.attempt/'review','session.json',{}))['valid']],
             ['Reviewer findings',review.get('findings',[])],['Human approval','pending'],['NVIDIA final run','pending']])
         acceptance=self.outcome.get('independent_acceptance',{})
         checks=[]
         public=acceptance.get('development_browser',{})
-        if public:checks.append(['Public browser recheck',public.get('checks'),public.get('passed'),'Real hover/click; identity and X/Y/Z values'])
+        if public:checks.append(['Public browser recheck',public.get('checks'),public.get('passed'),('Real hover/click' if read_file(self.attempt,'attempt.json',{}).get('config',{}).get('task_version','').endswith('v2') else 'Real hover')+'; identity and X/Y/Z values'])
         for case in acceptance.get('browser_acceptance',{}).get('cases',[]):
             checks.append(['Independent '+case['case'],case.get('checks'),case.get('passed'),str(len(case.get('failures',[])))+' failed assertions'])
         for key,label in [('candidate_regression','Candidate regression'),('baseline_regression','Same regression on baseline'),('candidate_neighboring','Candidate neighboring tests'),('baseline_neighboring','Baseline neighboring tests')]:
