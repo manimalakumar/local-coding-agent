@@ -202,7 +202,7 @@ def run_session(attempt,role,source=None,handoff=None):
     attempt=Path(attempt)
     if any((attempt/name).exists() for name in [role+'-payload',role+'-memory.json',role+'-boundary.json',role+'-failure.json']):
         raise RuntimeError('Role already attempted; prepare a new attempt ID to preserve prior records.')
-    name=None;started=time.monotonic()
+    name=None;started=time.monotonic();started_utc=time.time();awake=None
     samples=[];stop=threading.Event()
     def sample_memory():
         while not stop.is_set():
@@ -224,24 +224,38 @@ def run_session(attempt,role,source=None,handoff=None):
         probes=boundary_probes(name,role);write(attempt/(role+'-probes.json'),probes)
         if not probes['passed']:raise RuntimeError('OpenShell boundary checks failed. No inference was launched.')
         timeout=meta['config'][role]['seconds']+60
+        if os.uname().sysname=='Darwin' and Path('/usr/bin/caffeinate').exists():
+            try:
+                awake=subprocess.Popen(['/usr/bin/caffeinate','-i','-w',str(os.getpid())],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+                write(attempt/(role+'-awake.json'),{'method':'temporary caffeinate -i assertion scoped to this role','started':awake.poll() is None,'global_power_settings_changed':False})
+            except OSError as exc:write(attempt/(role+'-awake.json'),{'started':False,'error_type':type(exc).__name__})
         monitor.start()
         r=exec_box(name,['python','/opt/agent_entry.py'],timeout=timeout,check=False)
         write(attempt/(role+'-execution.json'),{'exit_code':r.returncode,'stdout':r.stdout[-2000:],
-              'stderr':r.stderr[-2000:],'including_setup_seconds':time.monotonic()-started})
+              'stderr':r.stderr[-2000:],'including_setup_seconds':time.monotonic()-started,'utc_including_setup_seconds':time.time()-started_utc,'clock_difference_seconds':(time.time()-started_utc)-(time.monotonic()-started)})
     except Exception as exc:
         write(attempt/(role+'-failure.json'),{'type':type(exc).__name__,'error':str(exc).replace(str(ROOT),'[PROJECT]')})
         raise
     finally:
         stop.set()
-        if monitor.is_alive():monitor.join(timeout=3)
-        write(attempt/(role+'-memory.json'),{'method':'Ollama /api/ps sampled every ~1 s; server-reported model allocation, not physical peak RSS; unified memory on Mac',
-              'samples':samples})
-        if not name and (attempt/(role+'-boundary.json')).exists():
-            name=json.loads((attempt/(role+'-boundary.json')).read_text())['name']
-        if name:
-            try:capture(attempt,role,name)
-            except Exception as exc:write(attempt/(role+'-capture-failure.json'),{'error':str(exc).replace(str(ROOT),'[PROJECT]')})
-            finally:openshell('sandbox','stop',name,check=False)
+        try:
+            if monitor.is_alive():monitor.join(timeout=3)
+            write(attempt/(role+'-memory.json'),{'method':'Ollama /api/ps sampled every ~1 s; server-reported model allocation, not physical peak RSS; unified memory on Mac',
+                  'samples':samples})
+            if not name and (attempt/(role+'-boundary.json')).exists():
+                name=json.loads((attempt/(role+'-boundary.json')).read_text())['name']
+            if name:
+                try:capture(attempt,role,name)
+                except Exception as exc:write(attempt/(role+'-capture-failure.json'),{'error':str(exc).replace(str(ROOT),'[PROJECT]')})
+                finally:openshell('sandbox','stop',name,check=False)
+        finally:
+            if awake is not None:
+                if awake.poll() is None:awake.terminate()
+                try:awake.wait(timeout=3)
+                except subprocess.TimeoutExpired:awake.kill();awake.wait()
+                record=attempt/(role+'-awake.json')
+                if record.exists():
+                    state=json.loads(record.read_text());state.update(ended=True,exit_code=awake.returncode);write(record,state)
     return attempt/role
 
 

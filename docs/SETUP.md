@@ -4,7 +4,7 @@ Use one notebook: `tutorial.ipynb`, from the project root. Its default is live w
 
 ## Tested Mac stack
 
-The local machine is macOS 26.7.1 arm64, M4 Pro, 14 CPU cores, 20 GPU cores and 48 GB unified memory. Allow at least 35–45 GB free space for model, browser, images, dependencies and preserved workspaces; actual use varies. Retaining all three development candidates uses about 52.11 GB in weight files alone: Qwen3-Coder 18.56 GB, gpt-oss 13.79 GB and Qwen3.5 19.76 GB. Preparation pulls only the configured model. Dedicated VRAM is not applicable on this Mac.
+The local machine is macOS 26.7.1 arm64, M4 Pro, 14 CPU cores, 20 GPU cores and 48 GB unified memory. Allow at least 35–45 GB free space for model, browser, images, dependencies and preserved workspaces; actual use varies. The sum of reported catalog sizes for all four retained development candidates is about 67.29 GB: Qwen3-Coder 18.56 GB, gpt-oss 13.79 GB, Qwen3.5 19.76 GB and Devstral Small 2 15.18 GB. Shared blobs and physical disk allocation can differ. Preparation pulls only the configured model. Dedicated VRAM is not applicable on this Mac.
 
 | Component | Purpose | Tested version |
 | --- | --- | --- |
@@ -14,6 +14,7 @@ The local machine is macOS 26.7.1 arm64, M4 Pro, 14 CPU cores, 20 GPU cores and 
 | Qwen3-Coder | Earlier failed development settings, native tools, Apache-2.0 | 30.5B, Q4_K_M; immutable digest in attempt metadata |
 | gpt-oss | Alternative local reasoning/tool candidate, Apache-2.0 | 20.9B, MXFP4; digest and actual outcome per attempt |
 | Qwen3.5 | Current dense Mac candidate, native tools/thinking, Apache-2.0 | 27B upstream model label; local NVFP4 safetensors, MLX runner; exact digest in attempt metadata |
+| Devstral Small 2 | Current software-engineering candidate, native tools | 24.0B, Q4_K_M GGUF, GGML runner; official card declares Apache-2.0; native license metadata is empty |
 | OpenShell | Process, filesystem and network mediation around agents and tools | 0.1.10 |
 | Docker | Linux workload/companion supervisor and independent verifier | Desktop/Engine 29.9.1 |
 | Node | Source build and development tests | Host 22.23.1; image 22.23.5 |
@@ -45,7 +46,7 @@ On a managed Mac, Docker startup, virtualization or registry access can be block
 
 Run the notebook linearly. The preparation cell creates a unique attempt and displays its ID, model/checkpoint, quantization, hardware, context and budgets. Copy the exact ID into `CONFIRM_ATTEMPT_ID` immediately before the coding cell. The default empty value makes no model request.
 
-The following cells capture and verify the patch, then run a fresh reviewer with its explicit handoff. They do not launch if the required prior state is missing. Each new attempt uses a clean affected checkout. Never resume a failed coding conversation as if it were a fresh measurement. The notebook's default configuration is the current Qwen3.5 dense development setting; earlier failures remain preserved under their original identities.
+The following cells capture and verify the patch, then run a fresh reviewer with its explicit handoff. They do not launch if the required prior state is missing. Each new attempt uses a clean affected checkout. Never resume a failed coding conversation as if it were a fresh measurement. The notebook's default configuration is the current Devstral Small 2 development setting; earlier failures remain preserved under their original identities.
 
 Measured sessions cannot download packages or inspect upstream fixes. Coding/review environments have no host bind mounts. Their image payloads contain only allowlisted baseline source, instructions, skills and explicitly transferred evidence. The project root, trusted controls and independent test fixtures are excluded.
 
@@ -88,7 +89,7 @@ Read-only reuse of patterns from `manimalakumar/coding-agent-inference` and `man
 ## Transport contracts and realized versions
 
 ```sh
-uv run python scripts/check_adapter.py local-coding-agent:0.4.0
+uv run python scripts/check_adapter.py local-coding-agent:0.6.0
 uv run python scripts/versions.py --output evidence/component-versions.json
 uv run python scripts/audit_public.py
 uv run python scripts/package_project.py
@@ -99,3 +100,13 @@ The adapter contract check uses synthetic responses inside a network-disabled co
 The public package excludes local environments, model weights, credentials, dependency caches and private attempts. It includes sanitized replay evidence and manifests. Generated archives are saved in ignored local delivery storage, keeping repository source separate from private runtime material.
 
 On this Mac, Ollama selected an MLX/NVFP4 artifact for `qwen3.5:27b`. That runner and artifact are platform-specific; do not assume that transferring the model alias to Linux selects identical weights, quantization or serving behavior. The Dell needs fresh local qualification.
+
+Task v2 adds click activation to hover verification. Its 16 public and 52 independent targets passed the affected/fixed-control gate before new measured work. Earlier v1 attempts retain their original eight/26 hover-only coverage and instrumentation. They are preserved as distinct development settings.
+
+The runner rejects reuse of an already attempted role before overwriting any record. Reset means a new attempt ID. Tool output has a visible truncation marker with original length and preserved beginning/end; use focused searches for omitted sections. Native completion-limit reasons and remaining wall budget are observable where supported. Gateway calls always use the project context and discard inherited endpoint/insecure/workspace selectors. No global gateway profile is used as an implicit fallback.
+
+## Clock and Mac idle behavior
+
+Execution budgets use one monotonic clock; the overlapping harness UTC guard is disabled. UTC remains provenance, and both intervals are displayed. A discrepancy greater than two seconds is flagged. Earlier runs with clock disagreement remain preserved and must not be used as clean latency measurements. The cause of their disagreement is unknown.
+
+On the Mac, an active role temporarily requests idle-sleep prevention with `caffeinate -i`; the controller ends that process after capture/cleanup. Global power settings stay unchanged. Actual assertion startup/cleanup status is recorded. This does not prevent explicit user sleep or prove why an earlier clock differed. Linux skips this Mac-specific utility.

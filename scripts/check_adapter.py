@@ -41,9 +41,14 @@ try:model.query([{'role':'user','content':'Synthetic length limit'}]);raise Asse
 except FormatError as error:
  assert error.messages[0]['extra']['response']['choices'][0]['finish_reason']=='length'
 
-print(json.dumps({'passed':True,'requests':entry.CALLS,'reserved_plus_measured_tokens':entry.TOKENS,'checks':['malformed tool becomes explicit format error','next response uses standard harness parser','private state retained in memory','private state excluded from serialization'],'inference':False}))
+saved_time=entry.time.time
+try:
+ entry.time.time=lambda:saved_time()+100000
+ assert entry.remaining()>0
+finally:entry.time.time=saved_time
+print(json.dumps({'passed':True,'requests':entry.CALLS,'reserved_plus_measured_tokens':entry.TOKENS,'checks':['malformed tool becomes explicit format error','next response uses standard harness parser','private state retained in memory','private state excluded from serialization','marked bounded output retains beginning/end','native length-limit reason preserved'],'inference':False}))
 """
 if __name__=='__main__':
-    image=sys.argv[1] if len(sys.argv)>1 else 'local-coding-agent:0.5.0'
+    image=sys.argv[1] if len(sys.argv)>1 else 'local-coding-agent:0.6.0'
     result=subprocess.run(['docker','run','--rm','-i','--network','none','--read-only','--cap-drop','ALL','--tmpfs','/sandbox:rw,mode=1777','--tmpfs','/tmp:rw,mode=1777',image,'python','-'],input=PROGRAM,text=True,capture_output=True,check=True)
     print(result.stdout.strip())

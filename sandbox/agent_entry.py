@@ -29,6 +29,7 @@ OUT=Path('/sandbox/out')
 OUT.mkdir(exist_ok=True)
 CONFIG=json.loads(Path('/sandbox/config.json').read_text())
 START=time.monotonic()
+START_UTC=time.time()
 CALLS=0
 TOKENS=0
 
@@ -44,7 +45,7 @@ class BudgetStop(Exception):pass
 
 def remaining():
     value=CONFIG['budgets']['seconds']-(time.monotonic()-START)
-    if value<=0:raise BudgetStop('wall_clock_budget_exhausted')
+    if value<=0:raise BudgetStop('monotonic_execution_budget_exhausted')
     return value
 
 
@@ -63,10 +64,11 @@ class LocalNativeModel(OpenRouterModel):
         cap=min(CONFIG['budgets']['response_tokens'],CONFIG['budgets']['output_tokens']-TOKENS)
         if cap<=0:raise BudgetStop('generated_token_budget_exhausted')
         CALLS+=1
+        goal=('Complete the assigned implementation task: make and test the required edits, then write the required report and submit. ' if CONFIG['role']=='coding' else 'Complete the independent review: inspect the patch/source, run permitted checks, write structured findings and submit. ')
         messages=[*messages,{'role':'user','content':
-            f"Execution budget: request {CALLS}/{CONFIG['budgets']['calls']}; {int(wall_left)} wall seconds remain; "
+            f"Execution budget: request {CALLS}/{CONFIG['budgets']['calls']}; {int(wall_left)} monotonic execution seconds remain; "
             f"{CONFIG['budgets']['output_tokens']-TOKENS} output tokens remain. "
-            'Use focused reads. Preserve time for checks and your required output report. '
+            'Use focused actions. '+goal+'Reserve time for checks and the required report. '
             + ('This is the final request: write your required summary/report and submit the current workspace using the completion marker. State unfinished work honestly.'
                if CALLS==CONFIG['budgets']['calls'] else '')}]
         native=[]
@@ -171,7 +173,7 @@ class ObservableAgent(DefaultAgent):
         return remove_private_fields(super().serialize(*args,**kwargs))
 
 
-def timeout(signum,frame):raise BudgetStop('wall_clock_budget_exhausted')
+def timeout(signum,frame):raise BudgetStop('monotonic_execution_budget_exhausted')
 
 
 def main():
@@ -189,7 +191,7 @@ def main():
         'Your budgets are {{ budgets }}. Submit after required checks. '
         'To finish, execute echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT.'),
         instance_template='{{ task }}',cost_limit=0,step_limit=CONFIG['budgets']['calls'],
-        wall_time_limit_seconds=CONFIG['budgets']['seconds'],max_consecutive_format_errors=3,
+        wall_time_limit_seconds=0,max_consecutive_format_errors=3,
         output_path=OUT/'private-trajectory.json')
     result={}
     try:
@@ -202,7 +204,9 @@ def main():
         result={k:v for k,v in result.items() if k in ['exit_status','error']}
         result.update(role=CONFIG['role'],session_id=CONFIG['session_id'],model_calls=CALLS,
                       budget_output_tokens_charged=TOKENS,elapsed_seconds=time.monotonic()-START,
-                      submitted=result.get('exit_status')=='Submitted')
+                      submitted=result.get('exit_status')=='Submitted',
+                      budget_clock='monotonic; upstream UTC guard disabled',utc_interval_seconds=time.time()-START_UTC,
+                      clock_difference_seconds=(time.time()-START_UTC)-(time.monotonic()-START))
         (OUT/'session.json').write_text(json.dumps(result,indent=2)+'\n')
         emit('session_end',**result)
     print(json.dumps(result))

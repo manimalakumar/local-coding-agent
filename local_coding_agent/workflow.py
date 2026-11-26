@@ -37,7 +37,7 @@ def finalize_coding(attempt):
         result['verified_at']=datetime.now(timezone.utc).isoformat()
         if result['independent_acceptance'].get('passed'):
             prepared=datetime.fromisoformat(json.loads((attempt/'attempt.json').read_text())['timestamp'])
-            result['prepared_to_verified_patch_seconds']=(datetime.now(timezone.utc)-prepared).total_seconds()
+            result['prepared_to_verified_patch_seconds']=None if any(c['clock_discontinuity'] for c in clock_audit(attempt)) else (datetime.now(timezone.utc)-prepared).total_seconds()
     else:
         result['independent_acceptance']={'passed':False,'status':'not_run_unsubmitted_workspace' if not session.get('submitted') else 'not_run_empty_or_outside_scope_patch'}
     development=find_file(attempt/'coding','development.json')
@@ -74,15 +74,30 @@ def prepare_handoff(attempt):
 def all_events(attempt):
     events=[]
     for role in ['coding','review']:
-        p=find_file(attempt/role,'trace.jsonl')
-        if p:
-            for line in p.read_text().splitlines():events.append(json.loads(line))
-    handoff=attempt/'handoff-manifest.json'
-    if handoff.exists():
-        manifest=json.loads(handoff.read_text())
-        if manifest.get('timestamp'):
-            events.append({'event':'agent_handoff','role':'controller','timestamp':datetime.fromisoformat(manifest['timestamp']).timestamp(),'elapsed_seconds':0,'message':'Issue, patch, untrusted summary and selected execution evidence transferred to a fresh review session.'})
-    return sorted(events,key=lambda x:x['timestamp'])
+        if role=='review':
+            manifest=attempt/'handoff-manifest.json'
+            if manifest.exists():
+                handoff=json.loads(manifest.read_text())
+                if handoff.get('timestamp'):
+                    events.append({'event':'agent_handoff','role':'controller','timestamp':datetime.fromisoformat(handoff['timestamp']).timestamp(),'elapsed_seconds':0,'message':'Issue, patch, untrusted summary and selected evidence transferred to a fresh review session.'})
+        trace=find_file(attempt/role,'trace.jsonl')
+        if trace:events.extend(json.loads(line) for line in trace.read_text().splitlines())
+    # File/phase order remains authoritative even if UTC moves.
+    return events
+
+
+def clock_audit(attempt):
+    records=[]
+    for role in ['coding','review']:
+        trace=find_file(Path(attempt)/role,'trace.jsonl')
+        if not trace:continue
+        events=[json.loads(line) for line in trace.read_text().splitlines()]
+        if len(events)<2:continue
+        utc=events[-1]['timestamp']-events[0]['timestamp']
+        monotonic=events[-1]['elapsed_seconds']-events[0]['elapsed_seconds']
+        records.append({'role':role,'utc_interval_seconds':utc,'monotonic_interval_seconds':monotonic,
+                        'difference_seconds':utc-monotonic,'clock_discontinuity':abs(utc-monotonic)>2})
+    return records
 
 
 def review_status(review, session):
@@ -137,7 +152,7 @@ def export_attempt(attempt):
     names=['attempt.json','submission.patch','coding-outcome.json','handoff-manifest.json',
            'coding-probes.json','review-probes.json','coding-boundary.json','review-boundary.json',
            'coding-execution.json','review-execution.json','coding-capture.json','review-capture.json',
-           'coding-failure.json','review-failure.json','verifier-execution.json']
+           'coding-failure.json','review-failure.json','verifier-execution.json','coding-awake.json','review-awake.json']
     for name in names:
         if (attempt/name).exists():shutil.copyfile(attempt/name,destination/name)
     for role in ['coding','review']:
@@ -171,7 +186,7 @@ def export_attempt(attempt):
             'independent_acceptance':outcome.get('independent_acceptance'),
             'reviewer_findings':review,'review_session':review_session,'review_report_validation':validation,
             'human_review':'pending','ready_for_human_review':ready,
-            'measurements':measurements(attempt),
+            'measurements':measurements(attempt),'clock_audit':clock_audit(attempt),
             'verification_seconds':outcome.get('verification_seconds'),
             'prepared_to_verified_patch_seconds':outcome.get('prepared_to_verified_patch_seconds'),
             'time_to_verified_method':'Wall time from prepared attempt timestamp through independent acceptance; includes preparation and operator gaps; unavailable when acceptance fails.',

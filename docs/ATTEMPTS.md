@@ -9,5 +9,6 @@ Every row refers to an actual exported attempt. Development settings differ; the
 | [20261125T232942Z-dfa1a3e3](../evidence/attempts/20261125T232942Z-dfa1a3e3/human-review.md) | gpt-oss:20b | 65536 | 36 / RuntimeError | False; not_run_unsubmitted_workspace | not launched | False |
 | [20261125T233708Z-d2b8bca8](../evidence/attempts/20261125T233708Z-d2b8bca8/human-review.md) | gpt-oss:20b | 65536 | 68 / HTTPError | False; not_run_unsubmitted_workspace | not launched | False |
 | [20261125T235548Z-30a6bc41](../evidence/attempts/20261125T235548Z-30a6bc41/human-review.md) | qwen3.5:27b | 65536 | 67 / TimeExceeded | False; not_run_unsubmitted_workspace | not launched | False |
+| [20261126T011003Z-ec0cdbc4](../evidence/attempts/20261126T011003Z-ec0cdbc4/human-review.md) | devstral-small-2:24b | 65536 | 67 / TimeExceeded | False; not_run_unsubmitted_workspace | not launched | False |
 
 Full model digests, quantization, runtime/image identity, hardware, budgets, observable traces, separate checks and measurements are in each linked attempt directory. Missing or failed review reports do not become recommendations. Failed attempts are immutable.

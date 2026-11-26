@@ -1,0 +1,70 @@
+{
+  "kind": "derived_clock_audit_original_records_unchanged",
+  "records": [
+    {
+      "attempt": "20261125T230145Z-a18d99be",
+      "role": "coding",
+      "utc_interval_seconds": 226.72850704193115,
+      "monotonic_interval_seconds": 226.72696360299983,
+      "difference_seconds": 0.0015434389313213615,
+      "clock_discontinuity": false
+    },
+    {
+      "attempt": "20261125T230145Z-a18d99be",
+      "role": "review",
+      "utc_interval_seconds": 31.48900055885315,
+      "monotonic_interval_seconds": 31.48793422199992,
+      "difference_seconds": 0.0010663368532277673,
+      "clock_discontinuity": false
+    },
+    {
+      "attempt": "20261125T231017Z-eacad688",
+      "role": "coding",
+      "utc_interval_seconds": 639.724739074707,
+      "monotonic_interval_seconds": 637.3871129579998,
+      "difference_seconds": 2.33762611670727,
+      "clock_discontinuity": true
+    },
+    {
+      "attempt": "20261125T231017Z-eacad688",
+      "role": "review",
+      "utc_interval_seconds": 112.39869236946106,
+      "monotonic_interval_seconds": 112.3983278439996,
+      "difference_seconds": 0.00036452546146392706,
+      "clock_discontinuity": false
+    },
+    {
+      "attempt": "20261125T232942Z-dfa1a3e3",
+      "role": "coding",
+      "utc_interval_seconds": 252.12001776695251,
+      "monotonic_interval_seconds": 252.11770557299997,
+      "difference_seconds": 0.002312193952548114,
+      "clock_discontinuity": false
+    },
+    {
+      "attempt": "20261125T233708Z-d2b8bca8",
+      "role": "coding",
+      "utc_interval_seconds": 518.6471555233002,
+      "monotonic_interval_seconds": 518.6459772370004,
+      "difference_seconds": 0.0011782862998188648,
+      "clock_discontinuity": false
+    },
+    {
+      "attempt": "20261125T235548Z-30a6bc41",
+      "role": "coding",
+      "utc_interval_seconds": 3627.9183328151703,
+      "monotonic_interval_seconds": 3491.406022008,
+      "difference_seconds": 136.51231080717025,
+      "clock_discontinuity": true
+    },
+    {
+      "attempt": "20261126T011003Z-ec0cdbc4",
+      "role": "coding",
+      "utc_interval_seconds": 2557.6535165309906,
+      "monotonic_interval_seconds": 761.923828721001,
+      "difference_seconds": 1795.7296878099896,
+      "clock_discontinuity": true
+    }
+  ],
+  "interpretation": "Clock disagreement is observed; cause unknown. Do not treat affected UTC/monotonic durations as interchangeable or use them for a controlled performance comparison."
+}

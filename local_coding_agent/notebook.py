@@ -12,7 +12,7 @@ import uuid
 
 from IPython.display import HTML,Image,display
 from .runtime import ROOT,BASELINE,create_attempt,model_metadata,openshell,run_session,write,digest,run
-from .workflow import finalize_coding,prepare_handoff,read_file,all_events,measurements,export_attempt,review_status
+from .workflow import finalize_coding,prepare_handoff,read_file,all_events,measurements,export_attempt,review_status,clock_audit
 
 
 def table(headers,rows):
@@ -112,7 +112,7 @@ class Tutorial:
         summary=json.loads((ROOT/'evidence/recharts6075-screening/summary.json').read_text())
         table(['Historical gate','Recorded result'],[['Affected release','3.0.2: unrelated-series assertion fails'],['Trusted release control','3.6.0: identical assertion passes'],['Preserved screening runs',len(summary['run_ids'])]])
         extended=json.loads((ROOT/'evidence/recharts6075-hover-click-v2/gate.json').read_text())
-        table(['Extended source gate','Checks','Observed'],[[r['release'],r['checks'],r['failures']] for r in extended['results']])
+        table(['Extended source gate','Checks','Failures (expected on baseline)'],[[r['release'],r['checks'],r['failures']] for r in extended['results']])
         note('Extended gate uses hover and click activation; baseline failures must be unrelated-series data. Fixed control also passes all 52 extended independent targets. These are recorded controls, not an agent patch.')
         note('Recorded trusted screening evidence; the fixed release is a positive control, not a locally generated repair.')
 
@@ -143,7 +143,7 @@ class Tutorial:
         write(self.attempt/'attempt.json',meta)
         self.label()
         table(['Attempt ID','Hardware','Model','Context'],[[self.attempt.name,meta['hardware'],meta['config']['model'],meta['config']['context_tokens']]])
-        table(['Role','Calls','Output-token cap','Wall seconds'],[[role,*[meta['config'][role][k] for k in ['calls','output_tokens','seconds']]] for role in ['coding','review']])
+        table(['Role','Calls','Output-token cap','Execution seconds (monotonic)'],[[role,*[meta['config'][role][k] for k in ['calls','output_tokens','seconds']]] for role in ['coding','review']])
         note('Inference is still stopped. Copy the displayed attempt ID into CONFIRM_ATTEMPT_ID in the next cell to launch. Do not rerun preparation unless you want a new clean attempt.')
         return self.attempt.name
 
@@ -214,10 +214,12 @@ class Tutorial:
                 identities=sorted(set((str(p.get('series')),str(p.get('pointId'))) for p in actual))
                 rows.append([record.get('trigger','hover'),record['order'],target['series']+'/'+target['pointId'],[(k,target[k]) for k in ['x','y','z']],identities,[(p.get('dataKey'),p.get('value')) for p in actual]])
             table(['Activation','Order','Selected item','Expected coordinates','Observed identities','Observed scalar values'],rows)
-        note('The replacement checks Recharts item tooltips under hover and click activation. The earlier Chart.js contract investigation remains separately preserved; no Chart.js repair is claimed.')
+        version=read_file(self.attempt,'attempt.json',{}).get('config',{}).get('task_version','hover-v1')
+        note(('This v2 attempt checks Recharts item tooltips under hover and click activation. ' if version.endswith('v2') else 'This preserved v1 attempt checked hover activation; the current v2 task additionally covers click. ')+ 'The earlier Chart.js contract investigation remains separately preserved; no Chart.js repair is claimed.')
         patch=self.attempt/'submission.patch'
         if patch.exists():display(HTML('<details><summary>Submitted patch diff</summary><pre>'+html.escape(patch.read_text())+'</pre></details>'))
         for label,path in [('Buggy baseline (recorded screening)',ROOT/'evidence/recharts6075-screening/20261125T202024Z-3031f52f/3.0.2-forward-shared-default-multi-alpha-1.png'),
+                           ('Buggy baseline: click activation (recorded v2 control gate)',ROOT/'evidence/recharts6075-hover-click-v2/3.0.2/forward-click.png'),
                            ('Submitted patch: hover (independent browser run, same public fixture)',self.attempt/'independent-verification/development-browser/forward.png'),
                            ('Submitted patch: click activation (independent browser run)',self.attempt/'independent-verification/development-browser/forward-click.png')]:
             if path.exists():note(label);display(Image(filename=str(path),width=850))
@@ -240,8 +242,11 @@ class Tutorial:
             first=[v for v in m.get('first_content_or_tool_chunk_seconds',[]) if isinstance(v,(int,float))]
             load=m.get('native_model_load_seconds')
             timing.append([m['role'],round(m['model_latency_seconds'],2),round(load,3) if load is not None else 'unavailable',round(statistics.median(first),3) if first else 'unavailable',round(m['peak_reported_gpu_allocation_bytes']/2**30,2) if m['peak_reported_gpu_allocation_bytes'] else 'unavailable'])
-        table(['Role','Completed/requested calls','Known input tokens','Known output tokens','Usage complete','Session seconds'],usage)
+        table(['Role','Completed/requested calls','Known input tokens','Known output tokens','Usage complete','Monotonic session seconds'],usage)
         table(['Role','Known model-call seconds','Reported model-load seconds','Median first content/tool chunk s','Peak sampled allocation GiB'],timing)
+        clocks=clock_audit(self.attempt)
+        table(['Role','UTC interval s','Monotonic interval s','Clock disagreement'],[[c['role'],round(c['utc_interval_seconds'],2),round(c['monotonic_interval_seconds'],2),c['clock_discontinuity']] for c in clocks])
+        if any(c['clock_discontinuity'] for c in clocks):note('Clock disagreement is observed. Cause is unknown; UTC and monotonic intervals are not interchangeable. These results are not suitable for a controlled latency comparison.')
         result=self.outcome or {}
         table(['Independent verification seconds','Prepared through verified patch seconds'],[[result.get('verification_seconds','unavailable'),result.get('prepared_to_verified_patch_seconds','unavailable')]])
         note('Prepared-through-verification wall time includes setup and operator gaps. Failed acceptance has no time to verified patch. Session duration includes tools; model-call totals include only completed calls with available telemetry.')

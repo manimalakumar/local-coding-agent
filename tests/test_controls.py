@@ -138,3 +138,15 @@ def test_gateway_context_never_uses_inherited_global_selector(tmp_path,monkeypat
     assert 'OPENSHELL_GATEWAY_ENDPOINT' not in env
     assert 'OPENSHELL_GATEWAY_INSECURE' not in env
     assert env['XDG_CONFIG_HOME']==str(tmp_path/'.local/openshell/config')
+
+
+def test_clock_discontinuity_is_flagged_and_trace_order_preserved(tmp_path):
+    from local_coding_agent.workflow import clock_audit,all_events
+    (tmp_path/'coding').mkdir()
+    events=[{'role':'coding','event':'command','timestamp':2000,'elapsed_seconds':0,'order':0},
+            {'role':'coding','event':'command_exit','timestamp':1000,'elapsed_seconds':10,'order':1}]
+    (tmp_path/'coding/trace.jsonl').write_text('\n'.join(json.dumps(e) for e in events)+'\n')
+    audit=clock_audit(tmp_path)
+    assert audit[0]['clock_discontinuity']
+    assert audit[0]['monotonic_interval_seconds']==10
+    assert [e['order'] for e in all_events(tmp_path)]==[0,1]
