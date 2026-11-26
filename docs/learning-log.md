@@ -2,7 +2,7 @@
 
 Started 2026-11-25, before dependency installation or service setup.
 
-Current status: the historical task and Mac enforcement are qualified. Eight measured development attempts have ended without an accepted patch; all are preserved. The next text-command setting is being qualified after a preserved format failure. No repaired-defect claim is made before independent acceptance and a valid fresh review. Final Dell validation remains pending.
+Current status: historical task and Mac enforcement qualified; ten completed development attempts have no accepted repair and remain preserved. All model sessions are stopped. The current recommendation is in `docs/OPENSHELL_DECISION.md`: retain the working Mac boundary and address core agent repair performance before further tutorial hardening. Full patch/review demonstration and final Dell validation remain incomplete.
 
 Every phase records: phase and issue ID; environment and versions; expected and observed behavior; reproduction and evidence; workshop impact; confirmed cause versus hypothesis; attempted fixes and outcomes; resolution and verification; elapsed time and limitations; product, documentation, or enablement lesson. Do not put private host details or credentials here.
 
@@ -447,3 +447,12 @@ Every phase records: phase and issue ID; environment and versions; expected and 
 - Lesson/limitations: prove a bounded source repair before more tutorial hardening. OpenShell may be optional for future portability, with actual weaker boundaries labeled; current Mac enforcement remains active. Final Dell execution and human approval pending.
 
 - Assisted-setting tool qualification: `20261126T034223Z-49764219` passed actual local context readback/literal transfer/report/submission within the two-minute limit. No task source investigation was performed by that qualification.
+
+
+## RUN-010 resolution / ARCH-001 — Keep working boundary; core check failed
+
+- Phase/type: assisted measured failure and architecture recommendation, Mac image 0.9.0, cached Qwen3.5 27B-labeled NVFP4/MLX, thinking false, temperature 1, text protocol. Attempt `20261126T034351Z-bea7910f` stopped at 600.043 monotonic seconds / 33 requests, no edits or submission. Original source browser assertions still failed. No verifier/reviewer launched on an empty unsubmitted workspace.
+- Evidence: immutable export; all 35 inputs snapshotted before launch with the shared helper. Clock disagreement 0.004 seconds. The two-minute tool-context qualification passed; task repair did not. Frozen skill versions remain 1.0.0.
+- User impact/recommendation: user questioned OpenShell given elapsed time and allowed considering its removal. Native-server/client cross-check on the completed prior run differs by only 0.446 seconds across 48 completed calls. Keep the now-working Mac boundary and stop sandbox engineering; a simpler Docker-only fallback is proposed, not implemented or live-validated. `docs/OPENSHELL_DECISION.md`.
+- Confirmed/hypothesis: source-reading without repair progress is observed. Root explanation for the agent behavior is not established; absent observations and blocked commands are not supported explanations for these qualified runs. No comparative capability conclusion is drawn across changed settings.
+- Resolution/time/lesson: ten-minute limit respected, complete capture/export preserved. Core repair remains unproven. Qualify real deliverables before extensive tutorial hardening, retain actual failed outcomes and separate serving/context latency from tool execution. Final Dell execution and human approval pending.

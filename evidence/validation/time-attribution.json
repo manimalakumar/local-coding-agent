@@ -6,5 +6,12 @@
   "session_monotonic_seconds": 2400.0286657140005,
   "model_interval_fraction": 0.9868301885796015,
   "method": "Sum matched request-to-response/error monotonic intervals from observable trace; command elapsed separately. Includes failed final inference interval; excludes role setup.",
-  "interpretation": "OpenShell tool execution was operational. Current elapsed time is dominated by local inference and ineffective task progress; this is not an A/B measurement of sandbox overhead."
+  "interpretation": "OpenShell tool execution was operational. Current elapsed time is dominated by local inference and ineffective task progress; this is not an A/B measurement of sandbox overhead.",
+  "completed_call_transport_crosscheck": {
+    "calls": 48,
+    "client_latency_seconds": 2324.2491194330087,
+    "native_server_total_seconds": 2323.8031174990006,
+    "difference_seconds": 0.44600193400810895,
+    "method": "Compare client measured latency with Ollama native total_duration on matching completed calls; difference is not an isolated OpenShell overhead measurement."
+  }
 }

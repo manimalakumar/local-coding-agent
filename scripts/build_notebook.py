@@ -45,7 +45,9 @@ Chromium uses a fresh process and profile with a tested single-process configura
 code('lab.architecture()')
 md('''## 3. Environment readiness and setup
 
-Tested Mac: M4 Pro, 14 CPU cores, 20 GPU cores, 48 GB unified memory. The current development configuration uses Devstral Small 2 24B Q4_K_M through Ollama 0.40.5 with its GGML runner, with context limited to 64K. The current setting selects the supported text-command parser and the checkpoint’s published temperature 0.15; historical native-protocol settings remain separate. Earlier Qwen3-Coder, gpt-oss and Qwen3.5 failures remain preserved; each attempt has its own exact configuration and outcome. OpenShell 0.1.10 and mini-SWE-agent 2.4.6 are pinned. Exact image, model and dependency identities accompany each attempt.
+Tested Mac: M4 Pro, 14 CPU cores, 20 GPU cores, 48 GB unified memory. The active model, checkpoint digest, quantization, serving runner, thinking/sampler settings, context and budgets are displayed by the readiness/preparation cells and frozen for each attempt. The current bounded core setting uses the cached Qwen3.5 27B-labeled NVFP4/MLX artifact with thinking disabled. Earlier native/text settings and their failures remain preserved, with no comparative reliability claim.
+
+OpenShell 0.1.10 and mini-SWE-agent 2.4.6 are pinned. Current Mac tools, browser execution and policy probes work. A completed-run timing cross-check attributed 98.7% of session time to inference request intervals; matched client/native-server durations differed by less than a second across 48 calls. This is evidence about that run, not a controlled sandbox-overhead benchmark.
 
 From a terminal in this project, create the project environment and run trusted setup:
 
@@ -72,6 +74,8 @@ Trusted screening separately ran the identical behavioral assertion on 3.0.2 and
 code('lab.reproduce()')
 code('lab.screening()')
 md('''## 6. Task preparation, policy checks and explicit launch
+
+The active task explicitly supplies console-only runtime observations collected from the affected baseline. Both registered series and the selected-item action carry undefined data keys, alongside a local index and point coordinate. This preparation assistance is named in the attempt configuration; the instrumented baseline still fails the public assertions. It supplies no implementation fix, fixed-release source or independent answers. Earlier attempts did not receive it; conditions differ.
 
 Four small inspectable skills cover reproduction/evidence, focused changes/regression testing, visual checking and review/handoff. Their hashes, task inputs, policies and image identify a frozen attempt. Skills contain no known repair or hidden answers.
 

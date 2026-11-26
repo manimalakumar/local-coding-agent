@@ -1,0 +1,13 @@
+{
+  "exit_status": "BudgetStop",
+  "error": "monotonic_execution_budget_exhausted",
+  "role": "coding",
+  "session_id": "coding-437806962a274d36801f875f00782807",
+  "model_calls": 33,
+  "budget_output_tokens_charged": 3837,
+  "elapsed_seconds": 600.0431396469994,
+  "submitted": false,
+  "budget_clock": "monotonic; upstream UTC guard disabled",
+  "utc_interval_seconds": 600.0473804473877,
+  "clock_difference_seconds": 0.004238883388097747
+}

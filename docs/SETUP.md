@@ -89,7 +89,7 @@ Read-only reuse of patterns from `manimalakumar/coding-agent-inference` and `man
 ## Transport contracts and realized versions
 
 ```sh
-uv run python scripts/check_adapter.py local-coding-agent:0.8.0
+uv run python scripts/check_adapter.py local-coding-agent:0.9.0
 uv run python scripts/versions.py --output evidence/component-versions.json
 uv run python scripts/audit_public.py
 uv run python scripts/package_project.py
@@ -111,4 +111,6 @@ Execution budgets use one monotonic clock; the overlapping harness UTC guard is 
 
 On the Mac, an active role temporarily requests idle-sleep prevention with `caffeinate -i`; the controller ends that process after capture/cleanup. Global power settings stay unchanged. Actual assertion startup/cleanup status is recorded. This does not prevent explicit user sleep or prove why an earlier clock differed. Linux skips this Mac-specific utility.
 
-The current setting uses mini-SWE-agent’s supported text-action parser with exactly one `mswea_bash_command` code block per response and explicit multi-block error feedback, direct local Ollama transport, and the selected model’s published temperature 0.15. Native-protocol records remain labeled separately. No parser/model switch occurs after a live failure. Public traces retain executed commands/results rather than raw assistant text.
+The current setting uses mini-SWE-agent’s supported text-action parser with exactly one `mswea_bash_command` code block per response and explicit multi-block error feedback, direct local Ollama transport, and explicitly recorded sampler/thinking settings. The bounded Qwen3.5 setting uses thinking disabled and temperature 1. Native-protocol records remain labeled separately. No parser/model switch occurs after a live failure. Public traces retain executed commands/results rather than raw assistant text.
+
+Historical configurations belong to their recorded project commits. The runner rejects a configuration whose preparation variant differs from the current task. The active assisted setting has not produced an accepted patch; qualification establishes tools/context only.

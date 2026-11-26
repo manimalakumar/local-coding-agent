@@ -43,7 +43,9 @@ class Tutorial:
             meta=read_file(self.attempt,'attempt.json',{})
             table(['Mode','Attempt','UTC timestamp','Source commit','Task version'],[[self.mode,self.attempt.name,meta.get('timestamp',''),meta.get('source_commit',BASELINE),meta.get('config',{}).get('task_version','hover-v1')]])
             model=meta.get('model',{})
-            table(['Model / checkpoint digest','Quantization','Runtime','Hardware'],[[model.get('model','')+' / '+model.get('digest',''),model.get('details',{}).get('quantization_level',''),meta.get('config',{}).get('runtime','')+' '+model.get('runtime_version','')+' / '+model.get('details',{}).get('runner','')+' / '+meta.get('config',{}).get('tool_protocol','native')+' / T='+str(meta.get('config',{}).get('temperature',0)),meta.get('hardware','')]])
+            table(['Model / checkpoint digest','Quantization','Runtime','Hardware'],[[model.get('model','')+' / '+model.get('digest',''),model.get('details',{}).get('quantization_level',''),meta.get('config',{}).get('runtime','')+' '+model.get('runtime_version','')+' / '+model.get('details',{}).get('runner','')+' / '+meta.get('config',{}).get('tool_protocol','native')+' / T='+str(meta.get('config',{}).get('temperature',0))+' / thinking='+str(meta.get('config',{}).get('thinking','omitted')),meta.get('hardware','')]])
+            variant=meta.get('config',{}).get('preparation_variant','unassisted')
+            note('Agent-input preparation: '+variant+'. Supplemental baseline runtime observations are supplied only in explicitly assisted settings; development conditions differ.')
         else:note(f'Mode: {self.mode}. No measured attempt has been launched. Source: {BASELINE}.')
 
     def architecture(self):
