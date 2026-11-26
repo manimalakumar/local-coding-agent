@@ -1,0 +1,25 @@
+{
+  "timestamp": "2026-11-25T23:57:32.025885+00:00",
+  "kind": "offline_portability_check_without_models_or_private_source",
+  "source_archive_sha256": "1e7eabe4babc3c96822dec82e4d07822ef2c0373a3ca851dcb12d6755f5e1c69",
+  "checks": [
+    {
+      "phase": "fresh_uv_environment",
+      "exit_code": 0
+    },
+    {
+      "phase": "control_tests",
+      "exit_code": 0
+    },
+    {
+      "phase": "plan_notebook",
+      "exit_code": 0
+    },
+    {
+      "phase": "failed_replay_notebook",
+      "exit_code": 0
+    }
+  ],
+  "passed": true,
+  "limitations": "Plan and Replay only; actual Live uses the separately prepared and qualified Mac services. Final artifact additions require final replay validation."
+}

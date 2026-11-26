@@ -116,3 +116,25 @@ def test_remote_or_empty_model_alias_is_rejected(monkeypatch,remote):
     monkeypatch.setattr(runtime,'local_json',reply)
     with pytest.raises(RuntimeError,match='downloaded local checkpoint'):
         runtime.model_metadata('test')
+
+
+def test_repeat_role_launch_preserves_existing_measurements(tmp_path):
+    memory=tmp_path/'coding-memory.json';memory.write_text('PRESERVE ORIGINAL')
+    with patch('local_coding_agent.runtime.model_metadata',side_effect=AssertionError('unexpected service access')):
+        with pytest.raises(RuntimeError,match='Role already attempted'):
+            runtime.run_session(tmp_path,'coding')
+    assert memory.read_text()=='PRESERVE ORIGINAL'
+    assert not (tmp_path/'coding-failure.json').exists()
+
+
+def test_gateway_context_never_uses_inherited_global_selector(tmp_path,monkeypatch):
+    from types import SimpleNamespace
+    monkeypatch.setattr(runtime,'ROOT',tmp_path)
+    monkeypatch.setenv('OPENSHELL_GATEWAY_ENDPOINT','https://example.invalid')
+    monkeypatch.setenv('OPENSHELL_GATEWAY_INSECURE','true')
+    with patch('subprocess.run',return_value=SimpleNamespace(returncode=0,stdout='',stderr='')) as invoke:
+        runtime.openshell('status')
+    env=invoke.call_args.kwargs['env']
+    assert 'OPENSHELL_GATEWAY_ENDPOINT' not in env
+    assert 'OPENSHELL_GATEWAY_INSECURE' not in env
+    assert env['XDG_CONFIG_HOME']==str(tmp_path/'.local/openshell/config')

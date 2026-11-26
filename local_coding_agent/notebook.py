@@ -5,6 +5,7 @@ import importlib.util
 import json
 import os
 import sys
+import statistics
 from pathlib import Path
 import time
 import uuid
@@ -34,24 +35,24 @@ class Tutorial:
             self.attempt=ROOT/'evidence/attempts'/replay_attempt
             if not self.attempt.exists():raise ValueError('Requested replay does not exist.')
             self.outcome=read_file(self.attempt,'coding-outcome.json',{})
-        display(HTML('''<style>.lca-note{border-left:4px solid #3178c6;background:#edf5ff;padding:12px 16px;color:#20364e}.lca-table{border-collapse:collapse;width:100%;font:14px system-ui}.lca-table th,.lca-table td{padding:9px 12px;border-bottom:1px solid #dbe3ef;text-align:left;vertical-align:top}.lca-table th{background:#f1f5fa;color:#263e5d}.lca-card{padding:18px;border:1px solid #dbe3ef;border-radius:10px;background:#f8fafd}</style>'''))
+        display(HTML('''<style>.lca-note{border-left:4px solid #3178c6;background:#edf5ff;padding:12px 16px;color:#20364e}.lca-table{border-collapse:collapse;width:100%;font:14px system-ui}.lca-table th,.lca-table td{padding:9px 12px;border-bottom:1px solid #dbe3ef;text-align:left;vertical-align:top;overflow-wrap:anywhere}.lca-table th{background:#f1f5fa;color:#263e5d}.lca-table pre{white-space:pre-wrap;max-height:600px;overflow:auto}.lca-card{padding:18px;border:1px solid #dbe3ef;border-radius:10px;background:#f8fafd}</style>'''))
         self.label()
 
     def label(self):
         if self.attempt:
             meta=read_file(self.attempt,'attempt.json',{})
-            table(['Mode','Attempt','UTC timestamp','Source commit'],[[self.mode,self.attempt.name,meta.get('timestamp',''),meta.get('source_commit',BASELINE)]])
+            table(['Mode','Attempt','UTC timestamp','Source commit','Task version'],[[self.mode,self.attempt.name,meta.get('timestamp',''),meta.get('source_commit',BASELINE),meta.get('config',{}).get('task_version','hover-v1')]])
             model=meta.get('model',{})
             table(['Model / checkpoint digest','Quantization','Runtime','Hardware'],[[model.get('model','')+' / '+model.get('digest',''),model.get('details',{}).get('quantization_level',''),meta.get('config',{}).get('runtime','')+' '+model.get('runtime_version','')+' / '+model.get('details',{}).get('runner',''),meta.get('hardware','')]])
         else:note(f'Mode: {self.mode}. No measured attempt has been launched. Source: {BASELINE}.')
 
     def architecture(self):
-        display(HTML('''<svg viewBox="0 0 1000 520" role="img" aria-label="Actual execution and data boundaries" style="width:100%;font:16px system-ui">
+        diagram='''<svg viewBox="0 0 1000 520" role="img" aria-label="Actual execution and data boundaries" style="width:100%;font:16px system-ui">
         <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3z" fill="#355d8c"/></marker></defs>
         <rect x="10" y="10" width="980" height="500" rx="16" fill="#f3f7fc" stroke="#b6c9de"/>
         <text x="30" y="42" font-weight="bold">Mac host: trusted preparation, notebook and deterministic controller</text>
         <rect x="40" y="70" width="280" height="100" rx="8" fill="white" stroke="#3178c6"/>
-        <text x="60" y="100">Ollama · pinned local model</text><text x="60" y="128">Model weights remain on this Mac</text><text x="60" y="153" font-size="13">Only approved native inference paths</text>
+        <text x="60" y="100">Ollama · pinned local model</text><text x="60" y="128">Weights stay on the selected host</text><text x="60" y="153" font-size="13">Only approved native inference paths</text>
         <rect x="365" y="70" width="570" height="100" rx="8" fill="white" stroke="#6f8cae"/>
         <text x="385" y="100">Isolated Docker verifier · network none</text><text x="385" y="128">Frozen oracle · rebuild source · disposable browser</text><text x="385" y="153" font-size="13">Reference controls and hidden cases never enter agent images</text>
         <rect x="40" y="205" width="895" height="230" rx="12" fill="#e5edf8" stroke="#6f8cae" stroke-dasharray="7 4"/>
@@ -64,7 +65,12 @@ class Tutorial:
         <path d="M180 260V176" stroke="#355d8c" stroke-width="2" marker-end="url(#arrow)"/>
         <path d="M725 260V190H260V176" stroke="#355d8c" stroke-width="2" marker-end="url(#arrow)"/>
         <text x="55" y="467" font-size="14">Denied: upstream destinations, unrelated networks, dummy secret, host files and reference implementations.</text>
-        <text x="55" y="491" font-size="13">Browser uses a fresh process/profile; Chromium OS sandbox disabled inside the enforcing OpenShell boundary.</text></svg>'''))
+        <text x="55" y="491" font-size="13">Browser uses a fresh process/profile; Chromium OS sandbox disabled inside the enforcing OpenShell boundary.</text></svg>'''
+        is_mac=os.uname().sysname=='Darwin'
+        if self.mode=='replay' and self.attempt:
+            is_mac='Apple' in read_file(self.attempt,'attempt.json',{}).get('hardware','')
+        if not is_mac:diagram=diagram.replace('Mac host:','Linux host:').replace('Docker Desktop Linux VM','Docker Engine · isolated Linux workloads')
+        display(HTML(diagram))
 
     def readiness(self):
         rows=[]
@@ -84,7 +90,7 @@ class Tutorial:
     def source_data(self):
         data=json.loads((ROOT/'task/tools/data.json').read_text())
         table(['Series','Point','X','Y','Z'],[[p['series'],p['pointId'],p['x'],p['y'],p['z']] for s in data['series'] for p in s['points']])
-        note('Item semantics: the three coordinate entries must all belong to the hovered point. Multiple coordinate rows for that item are valid; another series is not.')
+        note('Item semantics: the three coordinate entries must all belong to the selected point. Multiple coordinate rows for that item are valid; another series is not.')
 
     def reproduce(self):
         if self.mode=='plan':note('Plan: rebuild affected source and run real browser hovers. No browser or inference launched.');return
@@ -105,6 +111,9 @@ class Tutorial:
     def screening(self):
         summary=json.loads((ROOT/'evidence/recharts6075-screening/summary.json').read_text())
         table(['Historical gate','Recorded result'],[['Affected release','3.0.2: unrelated-series assertion fails'],['Trusted release control','3.6.0: identical assertion passes'],['Preserved screening runs',len(summary['run_ids'])]])
+        extended=json.loads((ROOT/'evidence/recharts6075-hover-click-v2/gate.json').read_text())
+        table(['Extended source gate','Checks','Observed'],[[r['release'],r['checks'],r['failures']] for r in extended['results']])
+        note('Extended gate uses hover and click activation; baseline failures must be unrelated-series data. Fixed control also passes all 52 extended independent targets. These are recorded controls, not an agent patch.')
         note('Recorded trusted screening evidence; the fixed release is a positive control, not a locally generated repair.')
 
     def policy_results(self):
@@ -116,6 +125,10 @@ class Tutorial:
                 data=json.loads(file.read_text())
                 rows.extend([[role,k,v] for k,v in data['observed'].items()])
         table(['Role','Probe','Observed'],rows)
+        decisions=ROOT/'evidence/mac-readiness/policy-events.json'
+        if decisions.exists():
+            events=json.loads(decisions.read_text())['events']
+            display(HTML('<details><summary>Actual OpenShell policy decisions — recorded controlled probes</summary><pre>'+html.escape('\n'.join(events))+'</pre></details>'))
         note('These are actual recorded results. Fresh live attempts rerun probes before inference. An absent unmounted path is distinguished from PermissionError on an existing dummy file.')
 
     def prepare(self):
@@ -199,13 +212,14 @@ class Tutorial:
             for record in observations.get('records',[]):
                 target=record['target'];actual=record['observed'].get('rows',[])
                 identities=sorted(set((str(p.get('series')),str(p.get('pointId'))) for p in actual))
-                rows.append([record['order'],target['series']+'/'+target['pointId'],[(k,target[k]) for k in ['x','y','z']],identities,[(p.get('dataKey'),p.get('value')) for p in actual]])
-            table(['Order','Hovered item','Expected coordinates','Observed identities','Observed scalar values'],rows)
-        note('This replacement task checks scatter item-tooltip behavior. The earlier Chart.js click/index investigation remains separately preserved; no click-result repair is claimed here.')
+                rows.append([record.get('trigger','hover'),record['order'],target['series']+'/'+target['pointId'],[(k,target[k]) for k in ['x','y','z']],identities,[(p.get('dataKey'),p.get('value')) for p in actual]])
+            table(['Activation','Order','Selected item','Expected coordinates','Observed identities','Observed scalar values'],rows)
+        note('The replacement checks Recharts item tooltips under hover and click activation. The earlier Chart.js contract investigation remains separately preserved; no Chart.js repair is claimed.')
         patch=self.attempt/'submission.patch'
         if patch.exists():display(HTML('<details><summary>Submitted patch diff</summary><pre>'+html.escape(patch.read_text())+'</pre></details>'))
         for label,path in [('Buggy baseline (recorded screening)',ROOT/'evidence/recharts6075-screening/20261125T202024Z-3031f52f/3.0.2-forward-shared-default-multi-alpha-1.png'),
-                           ('Submitted patch (independent browser run, same public fixture)',self.attempt/'independent-verification/development-browser/forward.png')]:
+                           ('Submitted patch: hover (independent browser run, same public fixture)',self.attempt/'independent-verification/development-browser/forward.png'),
+                           ('Submitted patch: click activation (independent browser run)',self.attempt/'independent-verification/development-browser/forward-click.png')]:
             if path.exists():note(label);display(Image(filename=str(path),width=850))
         note('The displayed baseline and submitted-source images use the same public fixture. Additional held-out fixtures and results are preserved in the verification report; compare structured assertions rather than pixels across browser platforms.')
 
@@ -213,17 +227,24 @@ class Tutorial:
         rows=[]
         for report in sorted((ROOT/'evidence/attempts').glob('*/human-review.json')):
             data=json.loads(report.read_text());session=data.get('agent_submission') or {}
-            rows.append([data['attempt_id'],data.get('model',{}).get('model'),session.get('exit_status'),data.get('independent_acceptance',{}).get('passed'),data.get('review_session',{}).get('exit_status'),data.get('ready_for_human_review')])
-        table(['Preserved attempt','Local model','Coding exit','Acceptance','Review exit','Ready'],rows)
+            meta=read_file(report.parent,'attempt.json',{})
+            rows.append([data['attempt_id'],meta.get('config',{}).get('task_version','hover-v1'),data.get('model',{}).get('model'),session.get('exit_status'),data.get('independent_acceptance',{}).get('passed'),data.get('review_session',{}).get('exit_status'),data.get('ready_for_human_review')])
+        table(['Preserved attempt','Task version','Local model','Coding exit','Acceptance','Review exit','Ready'],rows)
         note('Development settings differ. This history is not a controlled comparison or repeated frozen evaluation. An unsubmitted workspace may have no review session.')
 
     def metrics(self):
         if not self.attempt:note('No measured inference results.');return
-        rows=[]
+        usage=[];timing=[]
         for m in measurements(self.attempt):
-            rows.append([m['role'],m['model_requests'],m['known_input_tokens'],m['known_output_tokens'],round(m['model_latency_seconds'],2),
-                         round(m['peak_reported_gpu_allocation_bytes']/2**30,2) if m['peak_reported_gpu_allocation_bytes'] else 'unavailable'])
-        table(['Role','Calls','Known input tokens','Known output tokens','Model latency s','Peak sampled allocation GiB'],rows)
+            usage.append([m['role'],str(m['completed_model_calls'])+'/'+str(m['model_requests']),m['known_input_tokens'],m['known_output_tokens'],m['usage_complete'],round(m.get('session',{}).get('elapsed_seconds',0),2)])
+            first=[v for v in m.get('first_content_or_tool_chunk_seconds',[]) if isinstance(v,(int,float))]
+            load=m.get('native_model_load_seconds')
+            timing.append([m['role'],round(m['model_latency_seconds'],2),round(load,3) if load is not None else 'unavailable',round(statistics.median(first),3) if first else 'unavailable',round(m['peak_reported_gpu_allocation_bytes']/2**30,2) if m['peak_reported_gpu_allocation_bytes'] else 'unavailable'])
+        table(['Role','Completed/requested calls','Known input tokens','Known output tokens','Usage complete','Session seconds'],usage)
+        table(['Role','Known model-call seconds','Reported model-load seconds','Median first content/tool chunk s','Peak sampled allocation GiB'],timing)
+        result=self.outcome or {}
+        table(['Independent verification seconds','Prepared through verified patch seconds'],[[result.get('verification_seconds','unavailable'),result.get('prepared_to_verified_patch_seconds','unavailable')]])
+        note('Prepared-through-verification wall time includes setup and operator gaps. Failed acceptance has no time to verified patch. Session duration includes tools; model-call totals include only completed calls with available telemetry.')
         note('First-content/tool-chunk timing is client-observed, not a guaranteed decoder first-token measurement. Allocation is sampled Ollama server data, not physical peak RSS; Mac CPU/GPU share memory. Missing usage stays unavailable. Qualification may prewarm the model; reported load durations are not a controlled cold-start measurement. One attempt is a demonstration, not a reliability estimate or hardware benchmark. Local hardware and energy have costs.')
 
     def export(self):

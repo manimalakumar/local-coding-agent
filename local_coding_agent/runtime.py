@@ -24,8 +24,8 @@ def write(path,data):
 def digest(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def run(args,*,cwd=ROOT,timeout=120,check=True):
-    r=subprocess.run(list(map(str,args)),cwd=cwd,capture_output=True,text=True,timeout=timeout)
+def run(args,*,cwd=ROOT,timeout=120,check=True,env=None):
+    r=subprocess.run(list(map(str,args)),cwd=cwd,capture_output=True,text=True,timeout=timeout,env=env)
     if check and r.returncode:raise RuntimeError((r.stdout+'\n'+r.stderr)[-12000:].replace(str(ROOT),'[PROJECT]'))
     return r
 
@@ -34,8 +34,9 @@ def openshell(*args,timeout=120,check=True):
     binary=ROOT/'.local/openshell/bin/openshell'
     if not binary.exists():binary=Path(shutil.which('openshell') or '/not-installed/openshell')
     env=dict(os.environ,OPENSHELL_COLOR='never')
-    if (ROOT/'.local/openshell/config').exists():
-        env.update(XDG_CONFIG_HOME=str(ROOT/'.local/openshell/config'),XDG_STATE_HOME=str(ROOT/'.local/openshell/state'))
+    for key in ['OPENSHELL_GATEWAY','OPENSHELL_GATEWAY_ENDPOINT','OPENSHELL_GATEWAY_INSECURE','OPENSHELL_WORKSPACE']:
+        env.pop(key,None)
+    env.update(XDG_CONFIG_HOME=str(ROOT/'.local/openshell/config'),XDG_STATE_HOME=str(ROOT/'.local/openshell/state'))
     r=subprocess.run([str(binary),*map(str,args)],cwd=ROOT,env=env,capture_output=True,text=True,timeout=timeout)
     if check and r.returncode:raise RuntimeError((r.stdout+'\n'+r.stderr)[-10000:].replace(str(ROOT),'[PROJECT]'))
     return r
@@ -198,6 +199,9 @@ def capture(attempt,role,name):
 
 
 def run_session(attempt,role,source=None,handoff=None):
+    attempt=Path(attempt)
+    if any((attempt/name).exists() for name in [role+'-payload',role+'-memory.json',role+'-boundary.json',role+'-failure.json']):
+        raise RuntimeError('Role already attempted; prepare a new attempt ID to preserve prior records.')
     name=None;started=time.monotonic()
     samples=[];stop=threading.Event()
     def sample_memory():

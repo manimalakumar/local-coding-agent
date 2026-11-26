@@ -2,7 +2,7 @@
 
 Started 2026-11-25, before dependency installation or service setup.
 
-Current status: historical task and Mac enforcement qualified. Two Qwen settings and two gpt-oss settings failed and are preserved; a dense local candidate is being prepared. See the final phase entries and immutable attempt reports for actual outcomes. Final Dell validation remains pending.
+Current status: historical task and Mac enforcement qualified. Two Qwen settings and two gpt-oss settings failed and are preserved; a qualified dense local candidate is running a clean measured task attempt. See the final phase entries and immutable attempt reports for actual outcomes. Final Dell validation remains pending.
 
 Every phase records: phase and issue ID; environment and versions; expected and observed behavior; reproduction and evidence; workshop impact; confirmed cause versus hypothesis; attempted fixes and outcomes; resolution and verification; elapsed time and limitations; product, documentation, or enablement lesson. Do not put private host details or credentials here.
 
@@ -265,3 +265,82 @@ Every phase records: phase and issue ID; environment and versions; expected and 
 - Resolution/verification: native multiround tool and report smoke passed. Public model record and observable trace preserved. Default Mac configuration now selects this explicitly qualified candidate.
 - Time/limitations: qualification session records actual timing. Download/setup time was not uniformly instrumented. Mac MLX artifact does not establish Linux/NVIDIA compatibility or 16 GiB fit.
 - Lesson: inspect the actual artifact/runner returned on each platform; a common model alias is not proof of an identical hardware configuration.
+
+## RUN-005 — Frozen dense-model task attempt started
+
+- Phase/type: measured coding attempt; outcome pending, not a repaired-defect claim.
+- Environment/versions: attempt `20261125T235548Z-30a6bc41`; project source commit `dc20f5b55099f565abdfc90a313a65d383afc139`; qualified Qwen3.5 27B NVFP4/MLX, Ollama 0.40.5, image 0.4.0, 64K context and thinking enabled.
+- Expected/observed: clean affected source, public reproduction and regression task; no previous attempt content. Coding 96 calls / 96K output cap / 60 min, review 32 calls / 32K output cap / 30 min. Original oracle, task, skills, policies, runtime and image hashes frozen before launch. Actual OpenShell probes rerun before inference.
+- Reproduction/evidence: per-attempt identity and source/skill/policy/image hashes, local model qualification, live observable trace.
+- Impact: establishes whether the qualified dense candidate can complete this task; tool smoke alone does not establish repair capability.
+- Cause/hypothesis: no outcome inferred while the attempt is running.
+- Attempts/outcomes: one coding session dispatched; on submission, independent verification then one fresh reviewer with controlled handoff. No automatic repair/review loop.
+- Resolution/verification: pending capture, independent checks and review.
+- Time/limitations: measured clocks and allocation sampling active. This is another development setting, not a controlled repetition or Mac/NVIDIA comparison.
+- Lesson: publish exact configuration and budgets immediately before execution, and preserve the result regardless of outcome.
+
+## BUILD-007 — Public package portability and closed-gate tutorial checks
+
+- Phase/type: successful implementation validation; no repair inference or upstream action.
+- Environment/versions: locked Python 3.11.15 environment and notebook stack, on the prepared Mac. Public package excludes credentials, models, private attempts, source clones, installed dependencies and git metadata.
+- Expected/observed: a fresh extracted archive with no private source or model services creates a new environment from `uv.lock`, passes all 15 controls, and executes Plan and explicit failed Replay in clean kernels. Prepared-Mac Live with the gate closed also completes, including actual browser baseline reproduction, without an agent model request.
+- Reproduction/evidence: `evidence/validation/offline-cleanroom.json`, source archive hash in that record, private clean-kernel validation outputs. Public artifact audit passes. Exact image tools, host notebook packages, local model/runner and disk snapshot are in `evidence/component-versions.json`; realized sandbox Python dependencies in `configs/agent-environment.txt`.
+- Impact: a reader can inspect preserved results without installing a model server or obtaining private source workspaces. Live remains explicit and requires trusted setup plus its separate launch gate.
+- Confirmed cause/fixes: Replay readiness now labels missing live-only assets as optional. Configuration path is explicit for a separately qualified Dell run. A transient view-module string typo was caught by compilation and corrected before clean execution. No measured agent input changed.
+- Attempts/outcomes: clean offline environment, tests, Plan and failed Replay passed; prepared Live gate-closed passed. Final successful Replay, if any, still needs validation after new result assets are exported.
+- Resolution/verification: offline portability established for the recorded archive; final packaging additions must retain audit and Replay checks.
+- Time/limitations: notebook checks are validation, not model latency or hardware benchmarks. Fresh OS/Dell Live execution remains untested.
+- Lesson: test the exported repository without private machine state; preserve explicit mode labels and make absent live services optional for Replay.
+
+## BUILD-008 — Direct policy-decision evidence captured
+
+- Phase/type: successful sandbox observability check, not an agent repair or a hypothetical threat claim.
+- Environment/versions: OpenShell 0.1.10 on the existing Mac gateway, same enforced coding policy during dense-model qualification.
+- Expected/observed: generic network exceptions alone may not identify their cause. Actual OCSF policy logs show the disallowed GET `/api/version` rejected by the L7 rule and GitHub/example.com denied as unapproved endpoints, including transparent TCP policy denial.
+- Reproduction/evidence: `openshell logs` captured while the qualification sandbox was active; selected HTTP GET/network decisions in `evidence/mac-readiness/policy-events.json`. Raw private logs were captured before inference. Existing stopped-sandbox log query returned no lines, so logs must be captured while available. Harmless dummy-file and reviewer-source PermissionError probes remain separate filesystem evidence.
+- Impact: readers can distinguish an observed policy decision from a generic DNS or connection error. Fresh role probes still execute before each measured session.
+- Confirmed cause/fixes: the recorded external failures include explicit OpenShell policy denials. No model response bodies, private reasoning, credentials or unrelated log data were exported.
+- Attempts/outcomes: eight selected actual policy decision events preserved and shown in a collapsed notebook view. This adds observability evidence; no policy or measured agent input changed.
+- Resolution/verification: direct network/L7 denial evidence captured; public audit required again for new assets.
+- Time/limitations: policy event timestamps are retained in the log lines. Stopped workloads may no longer expose these logs; per-role structured probe results are preserved independently.
+- Lesson: capture enforcement decisions during controlled probes, while the workload is active, rather than relying only on exception names.
+
+## BUILD-009 — Exact development command passes inside OpenShell
+
+- Phase/type: successful tool-environment qualification, separate from model performance and independent acceptance.
+- Environment/versions: same image 0.4.0 and coding policy; separate disposable baseline workspace, no inference. Trusted readiness ID `20261126T001120Z-38d99c09`.
+- Expected/observed: exact permitted Vitest command executes under the enforcing policy, with read-only installed dependencies. All 39 existing ScatterChart tests pass, exit 0, no stderr. This baseline success does not cover the reported defect.
+- Reproduction/evidence: `evidence/mac-readiness/development-tests.json`; private full Vitest report and captured readiness workspace. Command matches task documentation.
+- Impact: distinguishes a usable development-test environment from merely installed packages or verifier-only success. The measured agent still must create a meaningful regression and repair.
+- Confirmed cause/hypothesis: no development-test environment failure observed. No claim that the test runtime caused prior model outcomes.
+- Attempts/outcomes: actual command qualified in its own boundary without touching the active coding source or changing frozen inputs. Final workspace captured and sandbox stopped.
+- Resolution/verification: 39/39 existing tests pass inside OpenShell. Candidate-green/baseline-red requirement remains unchanged.
+- Time/limitations: this is setup validation, not coding-agent inference latency. Full library test suite and Dell execution are outside this check.
+- Lesson: prove the exact workshop test command under the real policy, while keeping development checks separate from independent acceptance.
+
+## BUILD-010 — Record-preservation and tool-output observability corrections prepared
+
+- Phase/type: implementation-engineering findings and synthetic regression checks; not measured model failures or skill learning.
+- Environment/versions: active measured attempt remains on image 0.4.0 with frozen files unchanged. Corrections are prepared privately as image 0.5.0 for activation after the measured coding/review phases end.
+- Expected/observed: repeated launch of an existing role must preserve prior memory evidence. A synthetic duplicate-payload failure reproduced the current controller finally block overwriting an existing memory record. The prepared early guard rejects reuse before side effects and preserves the marker. No actual preserved attempt was rerun or modified in this test.
+- Reproduction/evidence: temporary-directory test with mocked model metadata/build operations; no inference/network. Prepared-controller test passes while the measured controller reproduces the overwrite. Four exported failed attempts independently pass all manifest/archive/patch-copy checks.
+- Additional confirmed issue: command output is capped at 18,000 characters without a visible truncation notice. The affected Scatter source has 20,377 characters; an unrestricted full-file read can omit its end. This may make investigation harder; it is not established as the cause of any model failure. A prepared bounded-output helper shows beginning/end plus an explicit marker and records original length/truncation. Synthetic image checks verify size, marker, head/tail preservation, tool parsing and private-state removal.
+- Impact: sequential retries should not destroy evidence, and readers/agents should know when output is incomplete. Fresh attempts still require new IDs. Native completion-limit reason should also remain observable where reported.
+- Attempts/outcomes: prepared changes remain outside the active frozen source. They do not contain a Recharts repair or hidden answers. Skills remain unchanged. Actual activation, OpenShell readiness and final regression checks are pending the current measured phases.
+- Resolution/verification: synthetic corrections pass; no claim of new measured repair success. Devstral Small 2 24B local weights are being downloaded as a future candidate after the existing preserved failures and a long pending dense-model call; no concurrent model inference or cloud variant.
+- Time/limitations: active call duration and allocation remain in measured records. A read-only host memory query reports 17% system-wide free memory; it is a snapshot, not model peak RSS or proof of the long call's cause. A grouped OS query was initially blocked by the implementation tool; a single explicitly read-only query succeeded without host configuration changes.
+- Lesson: guard record identity before entering failure cleanup, annotate clipped observations, and keep implementation limitations separate from agent capability claims.
+
+## RUN-005 resolution / BUILD-011 — Dense outcome preserved; expanded gate and corrected runner qualified
+
+- Phase/type: measured failure, followed by explicit trusted preparation for a new development setting.
+- Environment/versions: dense attempt `20261125T235548Z-30a6bc41` used frozen image 0.4.0 and hover-v1. It ended TimeExceeded after 67 calls and 3491.406 s, with no source changes or submission. One call took 685.401 s and used its full 8192-token response allowance. No private reasoning is exported; no cause of that long generation is inferred.
+- Evidence/outcome: immutable failure export, empty patch, captured workspace and sampled allocation. Independent acceptance and reviewer were not launched for the unsubmitted workspace. The project model was unloaded before another checkpoint was used.
+- Expected/observed extended contract: the same explicit item mapping was exercised with real pointer hover and click activation. Affected source fails all 16 public targets for unrelated-series data, fixed 3.6.0 passes all 16, zero page errors. The extended independent oracle has 52 targets: baseline multi-series and unequal-length cases fail, single-series controls pass; fixed control passes all 52.
+- Reproduction/evidence: `evidence/recharts6075-hover-click-v2/` records browser observations, screenshots, dependency/driver hashes and source pins. No fixed implementation is copied into agent inputs. Task v2 is explicitly versioned; prior v1 results remain unchanged and are not compared as controlled trials.
+- Preparation friction: the first private supplemental browser launcher resolved the virtual-environment symlink to base Python and could not import Playwright. Retaining the project interpreter path corrected it. This was test-launcher setup, not Recharts behavior. A separate prepared-image import-by-directory check was blocked by the narrow filesystem policy; direct-file loading succeeded without widening policy. The corrected prepared image passed actual allow/deny probes, output-marker execution and all 39 neighboring tests.
+- Runner resolution: only after the measured phases ended, activate image 0.5.0 and the prepared record-reuse guard, visible head/tail truncation markers, native completion-limit telemetry and explicit remaining wall budget. Project gateway context is now forced even before configuration exists; inherited gateway endpoint/insecure/workspace selectors are removed. A synthetic test reproduced the old inherited-selector behavior and verifies the corrected environment. Model pulls are explicitly directed to the local endpoint. Seventeen control tests pass. Docker contexts exclude Python caches; no skills changed.
+- New model qualification: local `devstral-small-2:24b`, GGUF Q4_K_M, 24.0B metadata, 15,177,374,099 bytes, digest `24277f07f62db8f9cb68e9dfc679ea1818a7fbac47a50eff0a701d3f645b63c8`, GGML runner, Ollama 0.40.5. Local metadata omits the license; the official model card explicitly declares Apache-2.0 for Small 2 24B. Source: https://ollama.com/library/devstral-small-2 . This is the local artifact, not its cloud variant.
+- Qualification evidence: `20261126T010524Z-13d55117` passes actual multiround write/readback/JSON-report/submission inside OpenShell, five calls and 26.088 s. Tools/report capability is established; repair performance remains unproven until the fresh task.
+- Impact/lesson: strengthen observable boundaries and preserve failures before trying a distinct software-engineering checkpoint. Correct environment issues without retroactively changing measured outcomes. Model, task coverage and instrumentation changes prevent a controlled comparison.
+- Limitations/time: actual measured durations above; setup/download timings remain incomplete. Human approval, full upstream CI and final Dell/NVIDIA validation remain pending. Skill learning remains future work.

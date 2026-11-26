@@ -9,3 +9,6 @@
 !configs/task-deps/
 !configs/task-deps/package.json
 !configs/task-deps/package-lock.json
+
+**/__pycache__/
+**/*.pyc

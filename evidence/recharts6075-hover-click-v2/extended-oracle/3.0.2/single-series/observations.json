@@ -1,0 +1,562 @@
+{
+  "browser": "145.0.7632.6",
+  "triggers": [
+    "hover",
+    "click"
+  ],
+  "records": [
+    {
+      "trigger": "hover",
+      "order": "forward",
+      "target": {
+        "pointId": "solo-0",
+        "series": "Solo",
+        "x": 16,
+        "y": 26,
+        "z": 36
+      },
+      "observed": {
+        "active": true,
+        "rows": [
+          {
+            "dataKey": "x",
+            "name": "X",
+            "value": 16,
+            "pointId": "solo-0",
+            "series": "Solo",
+            "x": 16,
+            "y": 26,
+            "z": 36
+          },
+          {
+            "dataKey": "y",
+            "name": "Y",
+            "value": 26,
+            "pointId": "solo-0",
+            "series": "Solo",
+            "x": 16,
+            "y": 26,
+            "z": 36
+          },
+          {
+            "dataKey": "z",
+            "name": "Z",
+            "value": 36,
+            "pointId": "solo-0",
+            "series": "Solo",
+            "x": 16,
+            "y": 26,
+            "z": 36
+          }
+        ]
+      }
+    },
+    {
+      "trigger": "hover",
+      "order": "forward",
+      "target": {
+        "pointId": "solo-1",
+        "series": "Solo",
+        "x": 46,
+        "y": 56,
+        "z": 66
+      },
+      "observed": {
+        "active": true,
+        "rows": [
+          {
+            "dataKey": "x",
+            "name": "X",
+            "value": 46,
+            "pointId": "solo-1",
+            "series": "Solo",
+            "x": 46,
+            "y": 56,
+            "z": 66
+          },
+          {
+            "dataKey": "y",
+            "name": "Y",
+            "value": 56,
+            "pointId": "solo-1",
+            "series": "Solo",
+            "x": 46,
+            "y": 56,
+            "z": 66
+          },
+          {
+            "dataKey": "z",
+            "name": "Z",
+            "value": 66,
+            "pointId": "solo-1",
+            "series": "Solo",
+            "x": 46,
+            "y": 56,
+            "z": 66
+          }
+        ]
+      }
+    },
+    {
+      "trigger": "hover",
+      "order": "forward",
+      "target": {
+        "pointId": "solo-2",
+        "series": "Solo",
+        "x": 76,
+        "y": 86,
+        "z": 96
+      },
+      "observed": {
+        "active": true,
+        "rows": [
+          {
+            "dataKey": "x",
+            "name": "X",
+            "value": 76,
+            "pointId": "solo-2",
+            "series": "Solo",
+            "x": 76,
+            "y": 86,
+            "z": 96
+          },
+          {
+            "dataKey": "y",
+            "name": "Y",
+            "value": 86,
+            "pointId": "solo-2",
+            "series": "Solo",
+            "x": 76,
+            "y": 86,
+            "z": 96
+          },
+          {
+            "dataKey": "z",
+            "name": "Z",
+            "value": 96,
+            "pointId": "solo-2",
+            "series": "Solo",
+            "x": 76,
+            "y": 86,
+            "z": 96
+          }
+        ]
+      }
+    },
+    {
+      "trigger": "hover",
+      "order": "reverse",
+      "target": {
+        "pointId": "solo-0",
+        "series": "Solo",
+        "x": 16,
+        "y": 26,
+        "z": 36
+      },
+      "observed": {
+        "active": true,
+        "rows": [
+          {
+            "dataKey": "x",
+            "name": "X",
+            "value": 16,
+            "pointId": "solo-0",
+            "series": "Solo",
+            "x": 16,
+            "y": 26,
+            "z": 36
+          },
+          {
+            "dataKey": "y",
+            "name": "Y",
+            "value": 26,
+            "pointId": "solo-0",
+            "series": "Solo",
+            "x": 16,
+            "y": 26,
+            "z": 36
+          },
+          {
+            "dataKey": "z",
+            "name": "Z",
+            "value": 36,
+            "pointId": "solo-0",
+            "series": "Solo",
+            "x": 16,
+            "y": 26,
+            "z": 36
+          }
+        ]
+      }
+    },
+    {
+      "trigger": "hover",
+      "order": "reverse",
+      "target": {
+        "pointId": "solo-1",
+        "series": "Solo",
+        "x": 46,
+        "y": 56,
+        "z": 66
+      },
+      "observed": {
+        "active": true,
+        "rows": [
+          {
+            "dataKey": "x",
+            "name": "X",
+            "value": 46,
+            "pointId": "solo-1",
+            "series": "Solo",
+            "x": 46,
+            "y": 56,
+            "z": 66
+          },
+          {
+            "dataKey": "y",
+            "name": "Y",
+            "value": 56,
+            "pointId": "solo-1",
+            "series": "Solo",
+            "x": 46,
+            "y": 56,
+            "z": 66
+          },
+          {
+            "dataKey": "z",
+            "name": "Z",
+            "value": 66,
+            "pointId": "solo-1",
+            "series": "Solo",
+            "x": 46,
+            "y": 56,
+            "z": 66
+          }
+        ]
+      }
+    },
+    {
+      "trigger": "hover",
+      "order": "reverse",
+      "target": {
+        "pointId": "solo-2",
+        "series": "Solo",
+        "x": 76,
+        "y": 86,
+        "z": 96
+      },
+      "observed": {
+        "active": true,
+        "rows": [
+          {
+            "dataKey": "x",
+            "name": "X",
+            "value": 76,
+            "pointId": "solo-2",
+            "series": "Solo",
+            "x": 76,
+            "y": 86,
+            "z": 96
+          },
+          {
+            "dataKey": "y",
+            "name": "Y",
+            "value": 86,
+            "pointId": "solo-2",
+            "series": "Solo",
+            "x": 76,
+            "y": 86,
+            "z": 96
+          },
+          {
+            "dataKey": "z",
+            "name": "Z",
+            "value": 96,
+            "pointId": "solo-2",
+            "series": "Solo",
+            "x": 76,
+            "y": 86,
+            "z": 96
+          }
+        ]
+      }
+    },
+    {
+      "trigger": "click",
+      "order": "forward",
+      "target": {
+        "pointId": "solo-0",
+        "series": "Solo",
+        "x": 16,
+        "y": 26,
+        "z": 36
+      },
+      "observed": {
+        "active": true,
+        "rows": [
+          {
+            "dataKey": "x",
+            "name": "X",
+            "value": 16,
+            "pointId": "solo-0",
+            "series": "Solo",
+            "x": 16,
+            "y": 26,
+            "z": 36
+          },
+          {
+            "dataKey": "y",
+            "name": "Y",
+            "value": 26,
+            "pointId": "solo-0",
+            "series": "Solo",
+            "x": 16,
+            "y": 26,
+            "z": 36
+          },
+          {
+            "dataKey": "z",
+            "name": "Z",
+            "value": 36,
+            "pointId": "solo-0",
+            "series": "Solo",
+            "x": 16,
+            "y": 26,
+            "z": 36
+          }
+        ]
+      }
+    },
+    {
+      "trigger": "click",
+      "order": "forward",
+      "target": {
+        "pointId": "solo-1",
+        "series": "Solo",
+        "x": 46,
+        "y": 56,
+        "z": 66
+      },
+      "observed": {
+        "active": true,
+        "rows": [
+          {
+            "dataKey": "x",
+            "name": "X",
+            "value": 46,
+            "pointId": "solo-1",
+            "series": "Solo",
+            "x": 46,
+            "y": 56,
+            "z": 66
+          },
+          {
+            "dataKey": "y",
+            "name": "Y",
+            "value": 56,
+            "pointId": "solo-1",
+            "series": "Solo",
+            "x": 46,
+            "y": 56,
+            "z": 66
+          },
+          {
+            "dataKey": "z",
+            "name": "Z",
+            "value": 66,
+            "pointId": "solo-1",
+            "series": "Solo",
+            "x": 46,
+            "y": 56,
+            "z": 66
+          }
+        ]
+      }
+    },
+    {
+      "trigger": "click",
+      "order": "forward",
+      "target": {
+        "pointId": "solo-2",
+        "series": "Solo",
+        "x": 76,
+        "y": 86,
+        "z": 96
+      },
+      "observed": {
+        "active": true,
+        "rows": [
+          {
+            "dataKey": "x",
+            "name": "X",
+            "value": 76,
+            "pointId": "solo-2",
+            "series": "Solo",
+            "x": 76,
+            "y": 86,
+            "z": 96
+          },
+          {
+            "dataKey": "y",
+            "name": "Y",
+            "value": 86,
+            "pointId": "solo-2",
+            "series": "Solo",
+            "x": 76,
+            "y": 86,
+            "z": 96
+          },
+          {
+            "dataKey": "z",
+            "name": "Z",
+            "value": 96,
+            "pointId": "solo-2",
+            "series": "Solo",
+            "x": 76,
+            "y": 86,
+            "z": 96
+          }
+        ]
+      }
+    },
+    {
+      "trigger": "click",
+      "order": "reverse",
+      "target": {
+        "pointId": "solo-0",
+        "series": "Solo",
+        "x": 16,
+        "y": 26,
+        "z": 36
+      },
+      "observed": {
+        "active": true,
+        "rows": [
+          {
+            "dataKey": "x",
+            "name": "X",
+            "value": 16,
+            "pointId": "solo-0",
+            "series": "Solo",
+            "x": 16,
+            "y": 26,
+            "z": 36
+          },
+          {
+            "dataKey": "y",
+            "name": "Y",
+            "value": 26,
+            "pointId": "solo-0",
+            "series": "Solo",
+            "x": 16,
+            "y": 26,
+            "z": 36
+          },
+          {
+            "dataKey": "z",
+            "name": "Z",
+            "value": 36,
+            "pointId": "solo-0",
+            "series": "Solo",
+            "x": 16,
+            "y": 26,
+            "z": 36
+          }
+        ]
+      }
+    },
+    {
+      "trigger": "click",
+      "order": "reverse",
+      "target": {
+        "pointId": "solo-1",
+        "series": "Solo",
+        "x": 46,
+        "y": 56,
+        "z": 66
+      },
+      "observed": {
+        "active": true,
+        "rows": [
+          {
+            "dataKey": "x",
+            "name": "X",
+            "value": 46,
+            "pointId": "solo-1",
+            "series": "Solo",
+            "x": 46,
+            "y": 56,
+            "z": 66
+          },
+          {
+            "dataKey": "y",
+            "name": "Y",
+            "value": 56,
+            "pointId": "solo-1",
+            "series": "Solo",
+            "x": 46,
+            "y": 56,
+            "z": 66
+          },
+          {
+            "dataKey": "z",
+            "name": "Z",
+            "value": 66,
+            "pointId": "solo-1",
+            "series": "Solo",
+            "x": 46,
+            "y": 56,
+            "z": 66
+          }
+        ]
+      }
+    },
+    {
+      "trigger": "click",
+      "order": "reverse",
+      "target": {
+        "pointId": "solo-2",
+        "series": "Solo",
+        "x": 76,
+        "y": 86,
+        "z": 96
+      },
+      "observed": {
+        "active": true,
+        "rows": [
+          {
+            "dataKey": "x",
+            "name": "X",
+            "value": 76,
+            "pointId": "solo-2",
+            "series": "Solo",
+            "x": 76,
+            "y": 86,
+            "z": 96
+          },
+          {
+            "dataKey": "y",
+            "name": "Y",
+            "value": 86,
+            "pointId": "solo-2",
+            "series": "Solo",
+            "x": 76,
+            "y": 86,
+            "z": 96
+          },
+          {
+            "dataKey": "z",
+            "name": "Z",
+            "value": 96,
+            "pointId": "solo-2",
+            "series": "Solo",
+            "x": 76,
+            "y": 86,
+            "z": 96
+          }
+        ]
+      }
+    }
+  ],
+  "page_errors": []
+}

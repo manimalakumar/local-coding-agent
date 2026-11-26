@@ -1,0 +1,13 @@
+{
+  "kind": "trusted_tool_readiness_no_agent_inference",
+  "timestamp_source": "actual Vitest report",
+  "source_commit": "21bfe32b18e2a9168bdc9912f8b2959a112e2d26",
+  "environment": "OpenShell coding policy, image local-coding-agent:0.4.0",
+  "command": "node node_modules/vitest/vitest.mjs run --config vitest.config.mts --maxWorkers 2 --no-file-parallelism test/chart/ScatterChart.spec.tsx",
+  "exit_code": 0,
+  "tests": 39,
+  "passed_tests": 39,
+  "failed_tests": 0,
+  "passed": true,
+  "note": "Existing neighboring tests are green on the affected baseline; a new meaningful defect regression must additionally fail there."
+}

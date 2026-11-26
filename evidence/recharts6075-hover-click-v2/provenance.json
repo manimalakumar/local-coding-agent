@@ -1,0 +1,10 @@
+{
+  "affected_commit": "21bfe32b18e2a9168bdc9912f8b2959a112e2d26",
+  "control_version": "3.6.0",
+  "control_registry_git_head": "3bc45e34fe982fe5501f6c1d47bc9b599db777ba",
+  "task_version": "recharts6075-hover-click-v2",
+  "dependency_lock_sha256": "fdbb17140699cd32c1ead36787adf8740d59eabf505fdb443beaa3d8e167173f",
+  "driver_sha256": "43c50e82b58fd4016babde4e76ee59663f25dbcc0ea49516935d7d82136cd35e",
+  "observer_sha256": "ad3b4d2aa0f6b97aebf622ba6c06f55b3b79b533908f8bd65405e15ea2e19b03",
+  "note": "Same item identity/coordinate assertion across releases and activation modes. Fixed implementation remains outside agent images."
+}

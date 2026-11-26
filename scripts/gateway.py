@@ -13,6 +13,7 @@ if not (tls/'signing.pem').exists() or not (tls/'signing.pem').stat().st_size:
  run('node','-e',"const c=require('crypto'),f=require('fs'),p=process.argv[1],k=c.generateKeyPairSync('ed25519');f.writeFileSync(p+'/signing.pem',k.privateKey.export({type:'pkcs8',format:'pem'}));f.writeFileSync(p+'/public.pem',k.publicKey.export({type:'spki',format:'pem'}));f.writeFileSync(p+'/kid',c.randomUUID());",str(tls))
 for p in tls.iterdir():p.chmod(0o600)
 env=dict(os.environ,XDG_CONFIG_HOME=str(base/'config'),XDG_STATE_HOME=str(base/'state'))
+for key in ['OPENSHELL_GATEWAY','OPENSHELL_GATEWAY_ENDPOINT','OPENSHELL_GATEWAY_INSECURE','OPENSHELL_WORKSPACE']:env.pop(key,None)
 cli=base/'bin/openshell'
 mtls=base/'config/openshell/gateways/local-coding-agent/mtls';mtls.mkdir(parents=True,exist_ok=True)
 import shutil

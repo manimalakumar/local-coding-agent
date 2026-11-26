@@ -2,9 +2,9 @@
 
 Affected source: Recharts 3.0.2 at commit `21bfe32b18e2a9168bdc9912f8b2959a112e2d26`.
 
-When a ScatterChart contains multiple Scatter children, hovering one point supplies tooltip payload entries from an unrelated series. ScatterChart uses item tooltips: all coordinate entries must belong to the one hovered item. Multiple X/Y/Z entries for that same item are valid; entries for other points or series are not.
+When a ScatterChart contains multiple Scatter children, hovering one point, or selecting it with a click-triggered tooltip, supplies tooltip payload entries from an unrelated series. ScatterChart uses item tooltips: all coordinate entries must belong to the one selected item. Multiple X/Y/Z entries for that same item are valid; entries for other points or series are not.
 
-The permitted reproduction uses unique Alpha/Beta identities and distinct numeric coordinates. Inspect `/opt/task-tools/data.json`. Source data provides explicit expected contents. Do not repair the demo or filter its tooltip props. Repair library behavior with a focused source change and an appropriate regression test. Preserve ordinary ScatterChart behavior, multiple series, reversed declaration order and single-series charts.
+The permitted reproduction uses unique Alpha/Beta identities and distinct numeric coordinates. Inspect `/opt/task-tools/data.json`. Source data provides explicit expected contents. Do not repair the demo or filter its tooltip props. Repair library behavior with a focused source change and an appropriate regression test. Preserve ordinary ScatterChart behavior, multiple series, reversed declaration order, single-series charts and both hover/click tooltip activation.
 
 First reproduce with:
 
@@ -12,7 +12,7 @@ First reproduce with:
 python /opt/task-tools/browser_check.py --source /sandbox/source --output /sandbox/out/reproduction
 ```
 
-The untouched baseline exits 1 with `Unrelated series data`. This is a permitted development check, not the independent acceptance suite.
+The check covers 16 targets across hover/click activation and both series orders. The untouched baseline exits 1 with `Unrelated series data`. This is a permitted development check, not the independent acceptance suite.
 
 Investigate the affected source; add a regression under `test/`; run focused tests and the development browser check after the change. Test dependencies are preinstalled at `/opt/deps/node_modules`, linked into the source checkout. The network permits local inference only. Do not fetch releases, upstream solutions or external sources.
 

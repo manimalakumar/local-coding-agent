@@ -48,7 +48,7 @@ def prepare(config_path="configs/mac.json"):
     env=dict(os.environ,PLAYWRIGHT_BROWSERS_PATH=str(ROOT/'.local/browsers'))
     subprocess.run([sys.executable,'-m','playwright','install','chromium'],env=env,check=True)
     config=json.loads((ROOT/config_path).read_text())
-    run(['ollama','pull',config['model']],timeout=1800)
+    run(['ollama','pull',config['model']],timeout=1800,env=dict(os.environ,OLLAMA_HOST='http://127.0.0.1:11434'))
     run(['docker','build','-f','sandbox/Dockerfile','-t',config['image'],'.'],timeout=900)
     print('Trusted preparation complete. No measured agent was launched.')
 

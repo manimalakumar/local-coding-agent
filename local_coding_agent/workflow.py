@@ -119,7 +119,7 @@ def measurements(attempt):
             'known_output_tokens':sum(e.get('usage',{}).get('completion_tokens') or 0 for e in calls),
             'usage_complete':len(requests)==len(calls),
             'model_latency_seconds':sum(e.get('latency_seconds',0) for e in calls),
-            'native_model_load_seconds':sum((e.get('native_timings_ns',{}).get('load_duration') or 0)/1e9 for e in calls),
+            'native_model_load_seconds':sum(e['native_timings_ns']['load_duration']/1e9 for e in calls if isinstance(e.get('native_timings_ns',{}).get('load_duration'),(int,float))) if any(isinstance(e.get('native_timings_ns',{}).get('load_duration'),(int,float)) for e in calls) else None,
             'first_model_chunk_seconds':[e.get('time_to_first_model_chunk_seconds') for e in calls],
             'first_content_or_tool_chunk_seconds':[e.get('time_to_first_content_or_tool_chunk_seconds') for e in calls],
             'peak_reported_gpu_allocation_bytes':max(allocations) if allocations else None,
@@ -146,7 +146,7 @@ def export_attempt(attempt):
             p=find_file(attempt/role,name)
             if p:shutil.copyfile(p,dest/name)
         # Keep actual development browser screenshots and structured results.
-        for name in ['forward.png','reverse.png','observations.json','development.json']:
+        for name in ['forward.png','reverse.png','forward-click.png','reverse-click.png','observations.json','development.json']:
             matches=[p for p in (attempt/role).rglob(name) if 'reproduction' not in str(p.parent)]
             if matches:shutil.copyfile(matches[-1],dest/name)
     acceptance=attempt/'independent-verification'
@@ -165,7 +165,7 @@ def export_attempt(attempt):
                outcome.get('independent_acceptance',{}).get('passed') and
                review_session.get('submitted') and review.get('recommendation')=='ready_for_human_review')
     report={'attempt_id':attempt.name,'mode':'live','timestamp':datetime.now(timezone.utc).isoformat(),
-            'source_commit':meta['source_commit'],'model':meta['model'],'hardware':meta['hardware'],
+            'source_commit':meta['source_commit'],'task_version':meta['config'].get('task_version','hover-v1'),'license_provenance':meta['config'].get('license_provenance'),'model':meta['model'],'hardware':meta['hardware'],
             'agent_submission':outcome.get('agent_submission'),
             'development_checks':outcome.get('development_checks'),
             'independent_acceptance':outcome.get('independent_acceptance'),

@@ -23,14 +23,14 @@ Preparation may download dependencies, source, model weights and sandbox compone
 
 The earlier Chart.js investigation matched the existing numeric-index contract; it is preserved as a rejected task candidate and **is not described as a repaired defect**. See [task investigation](docs/task-investigation.md) and [replacement screening](docs/recharts6075-screening.md).
 
-This is a custom **SWE-bench-style evaluation**, not an official SWE-bench result. Development attempts use differing settings; they do not establish comparative model reliability or a hardware benchmark. Every failed attempt is retained under its own ID.
+This is a custom **SWE-bench-style evaluation**, not an official SWE-bench result. Development attempts use differing settings; they do not establish comparative model reliability or a hardware benchmark. Every failed attempt is retained under its own ID. Earlier task v1 attempts used eight public hover targets and 26 held-out targets; the expanded v2 gate qualified both activation modes before new measured work.
 
 ## Execution and evidence
 
 - **mini-SWE-agent 2.4.6:** one harness, with native local Ollama transport, budget accounting and observable action traces. Coding and review have distinct sessions and instructions.
 - **Ollama:** inference stays on the selected local machine; model digest, quantization, runtime, context, hardware and budgets are recorded. No cloud fallback.
 - **OpenShell 0.1.10:** both agents and execution tools run in separately scoped Linux workloads. Coding source is disposable and writable; review source is read-only. Actual filesystem, API-path, network and browser probes run before inference. Chromium's own OS sandbox is disabled inside this tested outer boundary.
-- **Independent verifier:** rebuilds submitted source in a separate network-disabled container, with read-only image, scratch writes, dropped capabilities and no host mounts. It checks eight public browser targets, 26 held-out targets, agent-added regression green on candidate/red on baseline, and 39 neighboring tests on both.
+- **Independent verifier:** rebuilds submitted source in a separate network-disabled container, with read-only image, scratch writes, dropped capabilities and no host mounts. It checks 16 public hover/click browser targets, 52 held-out targets (task v2), agent-added regression green on candidate/red on baseline, and 39 neighboring tests on both.
 - **Human dashboard:** source data, tooltip assertions, recorded browser images, patch, development/acceptance outcomes, reviewer findings, limitations and pending human decision.
 
 An agent saying “done” is not acceptance. Failed submissions, missing reports, runtime errors and unsupported claims remain visible. Private reasoning, credentials, host files and reference implementations are excluded from public attempt exports.

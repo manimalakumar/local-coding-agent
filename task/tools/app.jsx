@@ -35,14 +35,15 @@ function EvidenceTooltip(props) {
 const query = new URLSearchParams(location.search);
 const order = query.get('order') === 'reverse' ? [...fixture.series].reverse() : fixture.series;
 const series = query.get('single') === 'true' ? order.slice(0, 1) : order;
+const trigger = query.get('trigger') === 'click' ? 'click' : 'hover';
 const shared = query.get('shared') === 'false' ? {shared: false} : {};
 
 function App() {
   return <main>
     <header><p className="eyebrow">LOCAL CODING WORKFLOW · BROWSER EVIDENCE</p>
       <h1>One scatter point, one tooltip item</h1>
-      <p>Recharts <strong>{__RECHARTS_VERSION__}</strong> · {series.length} series · {query.get('order') || 'forward'} order · {Object.hasOwn(shared, 'shared') ? 'shared=false' : 'default item mode'}</p>
-      <p>The tooltip should contain the hovered point’s X, Y and Z values, with no values from another series.</p>
+      <p>Recharts <strong>{__RECHARTS_VERSION__}</strong> · {series.length} series · {query.get('order') || 'forward'} order · {trigger} activation · {Object.hasOwn(shared, 'shared') ? 'shared=false' : 'default item mode'}</p>
+      <p>The tooltip should contain the selected point’s X, Y and Z values, with no values from another series.</p>
     </header>
     <section className="chart-card">
       <ScatterChart width={860} height={440} margin={{top: 28, right: 64, bottom: 24, left: 20}}>
@@ -50,7 +51,7 @@ function App() {
         <XAxis type="number" dataKey="x" name="X" domain={[0, 100]} ticks={[0, 20, 40, 60, 80, 100]}/>
         <YAxis type="number" dataKey="y" name="Y" domain={[0, 100]} ticks={[0, 20, 40, 60, 80, 100]}/>
         <ZAxis type="number" dataKey="z" name="Z" range={[180, 180]}/>
-        <Tooltip {...shared} isAnimationActive={false} content={<EvidenceTooltip/>}/>
+        <Tooltip trigger={trigger} {...shared} isAnimationActive={false} content={<EvidenceTooltip/>}/>
         <Legend/>
         {series.map(s => <Scatter key={s.name} name={s.name} data={s.points} fill={s.color} isAnimationActive={false}/>)}
       </ScatterChart>

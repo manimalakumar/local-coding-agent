@@ -58,13 +58,13 @@ class LocalNativeModel(OpenRouterModel):
 
     def _query(self,messages,**kwargs):
         global CALLS,TOKENS
-        remaining()
+        wall_left=remaining()
         if CALLS>=CONFIG['budgets']['calls']:raise BudgetStop('model_call_budget_exhausted')
         cap=min(CONFIG['budgets']['response_tokens'],CONFIG['budgets']['output_tokens']-TOKENS)
         if cap<=0:raise BudgetStop('generated_token_budget_exhausted')
         CALLS+=1
         messages=[*messages,{'role':'user','content':
-            f"Execution budget: request {CALLS}/{CONFIG['budgets']['calls']}; "
+            f"Execution budget: request {CALLS}/{CONFIG['budgets']['calls']}; {int(wall_left)} wall seconds remain; "
             f"{CONFIG['budgets']['output_tokens']-TOKENS} output tokens remain. "
             'Use focused reads. Preserve time for checks and your required output report. '
             + ('This is the final request: write your required summary/report and submit the current workspace using the completion marker. State unfinished work honestly.'
@@ -78,7 +78,7 @@ class LocalNativeModel(OpenRouterModel):
                     for t in m['tool_calls']]
             if m['role']=='tool':m['tool_name']='bash'
             native.append(m)
-        emit('model_request',call=CALLS,model=CONFIG['model'],message_count=len(native),
+        emit('model_request',call=CALLS,model=CONFIG['model'],wall_seconds_remaining=round(wall_left,3),message_count=len(native),
              prior_tool_results=sum(m['role']=='tool' for m in native),
              context_sha256=hashlib.sha256(json.dumps(native,sort_keys=True).encode()).hexdigest(),
              output_cap=cap)
@@ -121,13 +121,22 @@ class LocalNativeModel(OpenRouterModel):
         emit('model_response',call=CALLS,usage=usage,latency_seconds=time.monotonic()-before,
             time_to_first_model_chunk_seconds=first_model_chunk,
             time_to_first_content_or_tool_chunk_seconds=first,
+            native_done_reason=final.get('done_reason'),
             native_timings_ns={k:final.get(k) for k in ['total_duration','load_duration','prompt_eval_duration','eval_duration']},
             tool_calls=[{'name':c['function']['name'],'arguments':c['function']['arguments']} for c in calls])
         return {'choices':[{'message':{'role':'assistant','content':content,'tool_calls':calls,
                                        **({'thinking':private_thinking} if private_thinking else {})},
-                              'finish_reason':'tool_calls' if calls else 'stop'}],'usage':usage}
+                              'finish_reason':'length' if final.get('done_reason')=='length' else ('tool_calls' if calls else 'stop')}],'usage':usage}
 
     def _calculate_cost(self,response):return {'cost':0.0}  # Harness bookkeeping; not a hardware cost claim.
+
+
+def bounded_output(value, limit=18000):
+    if len(value)<=limit:return value
+    marker=f"\n\n[OUTPUT TRUNCATED: {len(value)} characters; showing beginning and end. Use focused rg/sed reads for omitted sections.]\n\n"
+    head=(limit-len(marker))//2
+    tail=limit-len(marker)-head
+    return value[:head]+marker+value[-tail:]
 
 
 class RecordedEnvironment(LocalEnvironment):
@@ -144,8 +153,9 @@ class RecordedEnvironment(LocalEnvironment):
         except Exception as exc:
             emit('command_exit',exception=type(exc).__name__,elapsed=time.monotonic()-before)
             raise
-        output['output']=output.get('output','')[:18000]
-        emit('command_exit',exit_code=output['returncode'],output=output['output'],elapsed=time.monotonic()-before)
+        original=output.get('output','')
+        output['output']=bounded_output(original)
+        emit('command_exit',exit_code=output['returncode'],output=output['output'],original_output_chars=len(original),output_truncated=len(original)>18000,elapsed=time.monotonic()-before)
         return output
 
 

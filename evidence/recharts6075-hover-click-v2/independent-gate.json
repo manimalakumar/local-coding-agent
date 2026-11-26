@@ -1,0 +1,56 @@
+{
+  "kind": "trusted_extended_oracle_control",
+  "results": [
+    {
+      "release": "3.0.2",
+      "passed": false,
+      "checks": 52,
+      "cases": [
+        {
+          "case": "three-series",
+          "checks": 24,
+          "passed": false,
+          "page_errors": []
+        },
+        {
+          "case": "unequal-length",
+          "checks": 16,
+          "passed": false,
+          "page_errors": []
+        },
+        {
+          "case": "single-series",
+          "checks": 12,
+          "passed": true,
+          "page_errors": []
+        }
+      ]
+    },
+    {
+      "release": "3.6.0",
+      "passed": true,
+      "checks": 52,
+      "cases": [
+        {
+          "case": "three-series",
+          "checks": 24,
+          "passed": true,
+          "page_errors": []
+        },
+        {
+          "case": "unequal-length",
+          "checks": 16,
+          "passed": true,
+          "page_errors": []
+        },
+        {
+          "case": "single-series",
+          "checks": 12,
+          "passed": true,
+          "page_errors": []
+        }
+      ]
+    }
+  ],
+  "gate_passed": true
+}

@@ -31,9 +31,19 @@ assert message['extra']['actions'][0]['command']=='echo harmless'
 agent=entry.ObservableAgent(model,entry.RecordedEnvironment(cwd='/sandbox'),system_template='Synthetic system',instance_template='{{ task }}')
 agent.messages=[message]
 assert 'PRIVATE_SENTINEL' not in json.dumps(agent.serialize())
+
+assert entry.bounded_output('short')=='short'
+large='START'+('x'*20000)+'END'
+bounded=entry.bounded_output(large)
+assert len(bounded)==18000 and 'OUTPUT TRUNCATED' in bounded and bounded.startswith('START') and bounded.endswith('END')
+responses.append({'message':{'content':''},'done':True,'done_reason':'length','prompt_eval_count':7,'eval_count':100})
+try:model.query([{'role':'user','content':'Synthetic length limit'}]);raise AssertionError('missing format error')
+except FormatError as error:
+ assert error.messages[0]['extra']['response']['choices'][0]['finish_reason']=='length'
+
 print(json.dumps({'passed':True,'requests':entry.CALLS,'reserved_plus_measured_tokens':entry.TOKENS,'checks':['malformed tool becomes explicit format error','next response uses standard harness parser','private state retained in memory','private state excluded from serialization'],'inference':False}))
 """
 if __name__=='__main__':
-    image=sys.argv[1] if len(sys.argv)>1 else 'local-coding-agent:0.4.0'
+    image=sys.argv[1] if len(sys.argv)>1 else 'local-coding-agent:0.5.0'
     result=subprocess.run(['docker','run','--rm','-i','--network','none','--read-only','--cap-drop','ALL','--tmpfs','/sandbox:rw,mode=1777','--tmpfs','/tmp:rw,mode=1777',image,'python','-'],input=PROGRAM,text=True,capture_output=True,check=True)
     print(result.stdout.strip())

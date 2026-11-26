@@ -14,7 +14,7 @@ class Quiet(SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
 
 
-def observe(source,output,fixture=None):
+def observe(source,output,fixture=None,triggers=('hover','click')):
     tools=Path(__file__).resolve().parent
     output=Path(output).resolve();output.mkdir(parents=True,exist_ok=True)
     fixture=Path(fixture).resolve() if fixture else tools/'data.json'
@@ -29,28 +29,31 @@ def observe(source,output,fixture=None):
             if os.getenv('LCA_INSIDE_SANDBOX')=='1':
                 args+=['--no-zygote','--single-process','--disable-gpu','--disable-gpu-sandbox']
             origin=f'http://127.0.0.1:{server.server_port}'
-            for order in ['forward','reverse']:
-                # Single-process Chromium needs a fresh process after context close.
-                browser=p.chromium.launch(args=args)
-                context=browser.new_context(viewport={'width':1040,'height':1040},device_scale_factor=1)
-                context.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
-                page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
-                page.goto(origin+'/?order='+order,wait_until='networkidle')
-                series=data['series'] if order=='forward' else list(reversed(data['series']))
-                points=[point for s in series for point in s['points']]
-                dots=page.locator('.recharts-scatter-symbol')
-                assert dots.count()==len(points),'Unexpected rendered point count'
-                for i,point in enumerate(points):
-                    page.mouse.move(4,4);page.wait_for_timeout(40);dots.nth(i).hover()
-                    page.wait_for_function('window.tooltipObservation?.active===true')
-                    page.wait_for_timeout(60)
-                    observation=page.evaluate('window.tooltipObservation')
-                    records.append({'order':order,'target':point,'observed':observation})
-                    if i==0:page.screenshot(path=str(output/f'{order}.png'),full_page=True)
-                context.close()
-                version=browser.version;browser.close()
+            for trigger in triggers:
+                for order in ['forward','reverse']:
+                    # Single-process Chromium needs a fresh process after context close.
+                    browser=p.chromium.launch(args=args)
+                    context=browser.new_context(viewport={'width':1040,'height':1040},device_scale_factor=1)
+                    context.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
+                    page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
+                    page.goto(origin+'/?order='+order+'&trigger='+trigger,wait_until='networkidle')
+                    series=data['series'] if order=='forward' else list(reversed(data['series']))
+                    points=[point for s in series for point in s['points']]
+                    dots=page.locator('.recharts-scatter-symbol')
+                    assert dots.count()==len(points),'Unexpected rendered point count'
+                    for i,point in enumerate(points):
+                        page.mouse.move(4,4);page.wait_for_timeout(40)
+                        if trigger=='click':dots.nth(i).click()
+                        else:dots.nth(i).hover()
+                        page.wait_for_function('(id) => window.tooltipObservation?.active===true && window.tooltipObservation.rows.some(row => row.pointId===id)',arg=point['pointId'])
+                        page.wait_for_timeout(60)
+                        observation=page.evaluate('window.tooltipObservation')
+                        records.append({'trigger':trigger,'order':order,'target':point,'observed':observation})
+                        if i==0:page.screenshot(path=str(output/(f'{order}.png' if trigger=='hover' else f'{order}-click.png')),full_page=True)
+                    context.close()
+                    version=browser.version;browser.close()
     finally:server.shutdown();server.server_close()
-    result={'browser':version,'records':records,'page_errors':errors}
+    result={'browser':version,'triggers':list(triggers),'records':records,'page_errors':errors}
     (output/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
     return result
 

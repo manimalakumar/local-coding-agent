@@ -45,7 +45,7 @@ Chromium uses a fresh process and profile with a tested single-process configura
 code('lab.architecture()')
 md('''## 3. Environment readiness and setup
 
-Tested Mac: M4 Pro, 14 CPU cores, 20 GPU cores, 48 GB unified memory. The current development configuration uses Qwen3.5 27B NVFP4 through Ollama 0.40.5 with its Mac MLX runner and thinking enabled, with context limited to 64K. Earlier Qwen3-Coder and gpt-oss failures remain preserved; each attempt has its own exact configuration and outcome. OpenShell 0.1.10 and mini-SWE-agent 2.4.6 are pinned. Exact image, model and dependency identities accompany each attempt.
+Tested Mac: M4 Pro, 14 CPU cores, 20 GPU cores, 48 GB unified memory. The current development configuration uses Devstral Small 2 24B Q4_K_M through Ollama 0.40.5 with its GGML runner, with context limited to 64K. Earlier Qwen3-Coder, gpt-oss and Qwen3.5 failures remain preserved; each attempt has its own exact configuration and outcome. OpenShell 0.1.10 and mini-SWE-agent 2.4.6 are pinned. Exact image, model and dependency identities accompany each attempt.
 
 From a terminal in this project, create the project environment and run trusted setup:
 
@@ -62,13 +62,13 @@ md('''## 4. Issue, source data and expected behavior
 
 [Recharts #6075](https://github.com/recharts/recharts/issues/6075) reports that several Scatter children cause unrelated data to enter a hovered item’s tooltip. The [official mode documentation](https://github.com/recharts/recharts/wiki/Tooltip-event-type-and-shared-prop) specifies item tooltips for ScatterChart. Maintainers acknowledged the regression and reported a later release containing the correction.
 
-The affected task is pinned to Recharts **3.0.2**, source commit `21bfe32b18e2a9168bdc9912f8b2959a112e2d26`. Every point below has unique series identity and coordinates. Hovering Alpha/alpha-1 should produce X=11, Y=17, Z=31, all attributed to that item. Beta’s values must not appear. Multiple coordinate rows for the hovered item are correct; a payload-length-only test would be inadequate.''')
+The affected task is pinned to Recharts **3.0.2**, source commit `21bfe32b18e2a9168bdc9912f8b2959a112e2d26`. Every point below has unique series identity and coordinates. Hovering Alpha/alpha-1, or clicking it with click activation, should produce X=11, Y=17, Z=31, all attributed to that item. Beta’s values must not appear. Multiple coordinate rows for the hovered item are correct; a payload-length-only test would be inadequate.''')
 code('lab.source_data()')
 md('''## 5. Live buggy reproduction and task validity
 
-The next cell rebuilds the unmodified affected source and performs real pointer hovers in a dedicated browser in live mode. The expected outcome is eight **behavioral failures**, not a build error or missing tooltip. The displayed screenshot is labeled with its source build.
+The next cell rebuilds the unmodified affected source and performs real pointer hovers and clicks in a dedicated browser in live mode. The expected outcome is 16 **behavioral failures** across hover/click activation, not a build error or missing tooltip. The displayed screenshot is labeled with its source build.
 
-Trusted screening separately ran the identical behavioral assertion on 3.0.2 and the reported fixed release, 3.6.0: the affected release failed for unrelated series while the control passed. The source build also failed independent three-series/unequal-length cases, and its single-series control passed. Fixed-release source and implementation details are excluded from measured agent material.''')
+Trusted screening separately ran the identical behavioral assertion on 3.0.2 and the reported fixed release, 3.6.0: the affected release failed for unrelated series while the control passed. The extended source gate covers both hover and click activation: 16 public targets and 52 independent targets. Multi-series/unequal-length baseline cases fail, its single-series controls pass, and the fixed control passes all targets. Fixed-release source and implementation details are excluded from measured agent material.''')
 code('lab.reproduce()')
 code('lab.screening()')
 md('''## 6. Task preparation, policy checks and explicit launch
@@ -100,7 +100,7 @@ The reviewer gets the issue, patch, relevant source, selected command evidence a
 
 The reviewer inspects correctness and regressions, may run permitted checks, and writes structured findings plus a recommendation. This is one review, with no automatic repair loop. A model recommendation is not human approval.''')
 code('lab.review()')
-code('lab.handoff()')
+code('lab.handoff()\nlab.timeline()')
 md('''## 10. Human review dashboard
 
 Review original source data, expected mapping, browser behavior, patch diff and all five independent states: submission, development checks, acceptance, reviewer findings and human approval. Recorded baseline/control images are labeled; an upstream control must never be described as a locally generated repair. Screenshots support the structured browser assertions and do not replace them.''')

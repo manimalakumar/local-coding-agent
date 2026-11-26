@@ -1,0 +1,27 @@
+{
+  "model": "devstral-small-2:24b",
+  "runtime": "Ollama",
+  "endpoint": "http://127.0.0.1:11434",
+  "task_version": "recharts6075-hover-click-v2",
+  "context_tokens": 65536,
+  "image": "local-coding-agent:0.5.0",
+  "license_provenance": {
+    "declared_license": "Apache-2.0",
+    "source": "https://ollama.com/library/devstral-small-2",
+    "note": "Official model card declares Apache 2.0 for Small 2 24B; native model metadata license field is empty."
+  },
+  "coding": {
+    "calls": 96,
+    "output_tokens": 64000,
+    "response_tokens": 4096,
+    "seconds": 2400,
+    "tool_seconds": 180
+  },
+  "review": {
+    "calls": 32,
+    "output_tokens": 16000,
+    "response_tokens": 4096,
+    "seconds": 1200,
+    "tool_seconds": 180
+  }
+}

@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import shutil
 import sys
 import zipfile
 
@@ -16,12 +17,16 @@ if __name__=='__main__':
         rel=p.relative_to(ROOT)
         if any(part in EXCLUDE for part in rel.parts) or not p.is_file():continue
         if p.is_symlink():raise RuntimeError('Unexpected public symlink: '+str(rel))
-        if p.name.endswith('.env') or p.name in ['private-trajectory.json','workspace.tar.gz']:
+        if p.name.startswith('.env') or p.name.endswith('.env') or p.name in ['private-trajectory.json','workspace.tar.gz']:
             raise RuntimeError('Private artifact in public tree: '+str(rel))
         files.append(p)
     manifest={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
     out=ROOT/'.local/delivery';out.mkdir(parents=True,exist_ok=True)
     target=out/'local-coding-agent.zip'
+    if target.exists():
+        previous=hashlib.sha256(target.read_bytes()).hexdigest()[:12]
+        preserved=out/('local-coding-agent-'+previous+'.zip')
+        if not preserved.exists():shutil.copyfile(target,preserved)
     with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED) as archive:
         for p in files:archive.write(p,'local-coding-agent/'+str(p.relative_to(ROOT)))
         archive.writestr('local-coding-agent/DELIVERY_MANIFEST.json',json.dumps(manifest,indent=2)+'\n')
