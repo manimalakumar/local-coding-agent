@@ -1,5 +1,7 @@
 # Walkthrough recording guide
 
+**Current evidence:** the successful local coding/review demonstration is incomplete. A separate engineer-authored control passes deterministic acceptance, but its local reviewer did not report. Label any control walkthrough accordingly; do not present it as a local coding-agent success. See `docs/REPAIR_DIAGNOSIS.md`. The sequence below describes the intended complete workflow, not proof that its local agents have succeeded.
+
 Use synthetic data only. Hide personal desktop notifications and machine-specific paths. Start in the project root, with the linear notebook open and services already prepared; do not expose gateway credentials or private trajectories.
 
 1. Introduce the freelance contributor persona and patch-for-human-review outcome. Explain that this is a custom SWE-bench-style demonstration.

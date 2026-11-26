@@ -55,17 +55,22 @@ def text_action_from_runtime_calls(content, calls):
     if content.strip() or len(calls) != 1:
         return None
     function = calls[0].get('function', {})
-    if function.get('name') != 'mswea_bash_command':
+    if function.get('name') not in ['mswea_bash_command', 'container.exec']:
         return None
     args = function.get('arguments')
-    if not isinstance(args, dict) or set(args) != {'cmd'}:
+    if not isinstance(args, dict) or 'cmd' not in args or not set(args) <= {'cmd', 'timeout'}:
+        return None
+    # The harness enforces its own trusted timeout; a model cannot extend it.
+    if 'timeout' in args and (type(args['timeout']) not in [int, float] or not 0 < args['timeout'] < float('inf')):
         return None
     argv = args['cmd']
     if not (isinstance(argv, list) and len(argv) == 3
             and argv[0] in ['bash', '/bin/bash'] and argv[1] in ['-c', '-lc']
             and isinstance(argv[2], str)):
         return None
-    command = shlex.join(argv)
+    # Execute the command through the existing trusted bash/pipefail wrapper.
+    # Replaying a login shell here would replace the pinned virtualenv PATH.
+    command = argv[2]
     # A delimiter inside a shell argument must not become a second parser action.
     if '```' in command:
         return None
@@ -149,7 +154,7 @@ class LocalNativeModel(OpenRouterModel):
             if normalized is not None:
                 content = normalized
                 emit('protocol_normalization',kind='runtime_mswea_argv_to_text_action',
-                     received_tool_calls=toolcalls,reason='Runtime returned a structured call despite text-only request; exact single-call argv shape validated.')
+                     received_tool_calls=toolcalls,reason='Runtime returned a structured call despite text-only request; single-call argv shape validated. Optional model timeout ignored; trusted harness budgets apply.')
                 toolcalls = []
         calls=[{'id':'tool-'+uuid.uuid4().hex,'type':'function','function':{
             'name':c['function']['name'],'arguments':json.dumps(c['function']['arguments'])}}

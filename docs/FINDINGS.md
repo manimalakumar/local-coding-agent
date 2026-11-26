@@ -18,13 +18,16 @@
 
 ## 3. Preserve failures and distinguish their causes
 
-- Eight completed development attempts have no accepted patch: unsubmitted workspaces, a test-only submission that failed independent checks, local transport errors, execution limits and a command-format failure are preserved.
+- Fourteen preserved task attempts have no accepted local coding-agent patch: unsubmitted workspaces, a test-only submission that failed independent checks, local transport errors, execution limits and a command-format failure are preserved.
 - Model, protocol, image, context or budgets differ across settings. These are not repeated frozen trials or a controlled comparison.
 - A mixed UTC/monotonic budget was a confirmed runner integration problem. Its cause was corrected before new attempts; original outcomes and both clocks remain visible. The cause of the underlying clock disagreement is unknown.
 - Actual tool-context qualification proves readback and literal transfer across model rounds; it does not establish repair capability.
 - Evidence: `docs/ATTEMPTS.md`, immutable per-attempt reports, `evidence/validation/clock-audit.json`, qualification traces.
 
 ## 4. Human review receives evidence, not a “done” claim
+
+- A separately labeled engineer-authored control now passes 16 public/52 independent browser checks, 14 new regressions and 39 neighboring tests. It is not counted as a local-agent success. Its fresh local reviewer did not submit a report. `docs/REPAIR_DIAGNOSIS.md` links the patch and evidence.
+
 
 - One linear notebook shows synthetic source data, expected mapping, browser observations, patch diff, development checks, independent acceptance and reviewer findings.
 - Reviewer receives an explicit handoff with the coding summary labeled as an untrusted claim; no hidden answers or coding conversation.
@@ -45,6 +48,8 @@
 | Model output can lack a valid structured review | “Review completed” becomes an unsupported claim | Require explicit submission, complete schema and no conflicting blocking finding for readiness | `workflow.review_status`; control tests |
 | Wall-clock and monotonic budgets disagree | An attempt stops with inconsistent remaining time | Use a monotonic budget, preserve both clocks and flag disagreement | CLOCK-001; original traces and clock audit |
 | Multiple shell examples violate a one-action parser | Intended actions do not execute and reporting never occurs | Use the supported harness delimiter and explicit format-error feedback; qualify recovery before a fresh run | BUILD-013; attempt 8 and parser contract |
+| Source-reading loops and real edit-call parsing failures persist after smoke tests | Runtime readiness is mistaken for task capability | Require an actual edit, regression and submitted report before tutorial hardening | `docs/REPAIR_DIAGNOSIS.md`; attempts 10–14 |
+| A control repair passes but a local reviewer does not report | An engineering repair could be misrepresented as a two-agent success | Keep authorship, deterministic acceptance and reviewer status separate | Engineer-control report; failed fresh review trace |
 | Unified memory and sampled server allocations are easy to overinterpret | Hardware-fit or performance slides may mislead | State method, preserve unavailable metrics, avoid cross-platform benchmark claims | Per-attempt measurements; platform table |
 | Different development settings are tempting to compare | Tiny changing samples appear statistically meaningful | Preserve every attempt; repeat a frozen configuration separately before reliability claims | Attempt configurations; future-work section |
 

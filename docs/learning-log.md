@@ -487,3 +487,57 @@ Every phase records: phase and issue ID; environment and versions; expected and 
 - Verification: synthetic adapter contracts and all 20 control tests pass. First corrected qualification 20261126T042637Z-3d396039 executed the conversion but failed continuity because the model combined read/write after an initial runtime parse error; retained as failed. One unchanged repeat 20261126T042733Z-1dd683b9 passed separate-round readback, literal transfer, report and submission. Qualifications never access task source.
 - Impact/lesson: tool transport must accommodate actual served output deliberately and observably; a passed qualification still does not establish task repair capability. Existing stopped failure remains preserved.
 - Time/limitations: qualification timings recorded individually, setup analysis not separately timed. A single bounded 15-minute coding attempt with this corrected setting follows; fresh review remains conditional on submission. Skills and task/acceptance unchanged from the source-map variant.
+
+
+## RUN-012 / BUILD-016 — Qualification missed optional timeout field
+
+- Phase/type: implementation transport failure before task execution; Mac gpt-oss MXFP4, image 0.10.0, attempt 20261126T044515Z-07150d74. Three responses / 14.330 seconds, no executed command, no edits/submission. Immutable failed export preserved.
+- Expected/observed: qualified structured action normalized. Real task response added numeric timeout=100000 to the same cmd argv shape; strict field check rejected all three valid reproduction requests. This is an adapter coverage gap, not a measured source-repair failure.
+- Resolution: image 0.11.0 allows a finite positive numeric timeout field but ignores it; trusted harness tool/session budgets still apply. Other extra fields and ambiguous outputs stay rejected. Synthetic tests include the exact observed shape and invalid timeout rejection. No source/acceptance/skill changes.
+- Lesson/impact/time: harmless qualification commands did not exercise task-like timeout arguments. Preserve the failure, correct the actual transport contract, and restart with a new frozen ID rather than overwriting the failed attempt. Coding session duration above, engineering time not separately measured.
+
+
+## RUN-013 / BUILD-017 — Normalization must preserve the pinned execution environment
+
+- Phase/type: implementation adapter failure; attempt 20261126T044712Z-fe5fce79, gpt-oss MXFP4 / image 0.11.0, Mac/OpenShell. Five calls / 23.565 seconds, no source edits/submission; failed export preserved.
+- Expected/observed: normalized reproduction uses the installed Python environment. The adapter replayed bash -lc, which replaced PATH; python/python3 no longer selected the pinned virtualenv and reproduction failed before browser execution. Model then emitted the same shell argv under container.exec, an unrecognized alias, causing three format failures.
+- Confirmed cause/resolution: the added login-shell wrapper was an implementation mistake. Normalize shell command text into the existing trusted bash/pipefail environment, preserving pinned PATH; support the two actually observed shell-action aliases. No new tools or permissions. Image 0.12.0 adds a real normalized-command execution assertion importing playwright, plus alias and strict-output tests.
+- Impact/lesson/time: no task repair evidence was produced. Qualification must exercise environment-sensitive commands as well as literal continuity. Short transport failures are implementation friction, not evidence of coding-model repair capability. Source, skills and independent acceptance remain unchanged. Session time above; adapter engineering not separately timed.
+
+
+## RUN-014 — Real edit responses still failed serving-runtime parsing
+
+- Environment/phase: measured attempt 20261126T044906Z-76bff2d7, Mac GPT-OSS 20B MXFP4, text transport/image 0.12.0, OpenShell active. Ten requests / 104.237 seconds; seven commands executed, baseline reproduced.
+- Expected/observed: complete an actual source edit after investigation. Three consecutive later responses were rejected by the local serving tool-call parser; no edit executed or submission occurred. Missing usage on rejected calls conservatively reserves the response cap; 25,600 charged tokens are not measured generation usage.
+- Cause/evidence: actual serving-format errors recorded, not a claim about the model's private reasoning or ability to derive a repair. Structured-action normalization fixed observed simple command shapes but did not qualify reliable editing. Workspace and immutable failed export preserved. No verifier/reviewer launched for unsubmitted source.
+- Impact/resolution/lesson: stopped further model retries for this phase. Command continuity is insufficient qualification; require a real edit, test and report before investing further in tutorial presentation. No cloud fallback or reference repair transfer.
+
+## CTRL-001 — Engineer-authored control proves the repair and verification path
+
+- Phase/environment: trusted engineering control 20261126T045255Z-3d0cfe6b, affected Recharts 3.0.2 / commit 21bfe32b18e2a9168bdc9912f8b2959a112e2d26, image 0.12.0, Playwright 1.58.0 / Chromium 145.0.7632.0. This is not a measured local coding-agent submission.
+- Expected/observed: per-item tooltip payloads belong only to selected Scatter. Affected-source key equality selected both configurations when keys were shared/undefined. Engineer authored stable per-Scatter internal identity, registered with payload configuration and dispatched for hover/click. No fixed-release implementation consulted.
+- Attempts/outcomes: first verification passed all browser and 14 new regressions, but four old exact-shape assertions rejected additive metadata. Updated only those expected configuration objects to allow extra metadata while retaining every expected field. The same 39 neighboring tests then pass on baseline and candidate; all 14 new regressions are assertion-red for unrelated rows on baseline and green on candidate.
+- Final verification: unchanged 16 public and 52 independent browser assertions pass, zero page errors, in a separate network-disabled/read-only/no-host-mount verifier. Patch applies to pristine source and whitespace check passes. First failed verification round retained. Exact reports, patch and screenshots exported separately under evidence/engineer-controls and exports/engineer-control-20261126T045255Z-3d0cfe6b.
+- Impact/lesson/limitations: establishes that the defect is repairable and the acceptance path works; it does not qualify local coding capability. Do not feed this now-known control repair to future measured coding sessions. Tests include both triggers/orders, same explicit/undefined keys, overlapping coordinates and selected-series data updates. Human approval and Dell execution remain pending. Verification rounds each approximately 34 seconds; engineering authoring time was not instrumented.
+
+## CTRL-002 — Fresh local control review did not report
+
+- Environment/phase: Qwen3-Coder 30B Q4_K_M, fresh review session review-0e392db1e0ff4fc2aa8de14b032c43c1, attempt 20261126T045834Z-846be0e2, separate OpenShell read-only scope.
+- Expected/observed: inspect engineer-authored patch and write structured findings/recommendation. Actual 16 requests / 95.543 seconds ended LimitsExceeded, no report/submission. No recommendation exists.
+- Evidence/boundaries: explicit handoff labels authorship and untrusted claim; hidden acceptance/fixed-release material excluded. Actual probes deny source writes, dummy-secret reads, external network/browser access; allow output writes and local inference. Observable review trace and invalid-report status exported.
+- Resolution/impact/lesson: preserve failed review, do not retry an automatic review/repair loop or manufacture approval. Deterministic acceptance passing and reviewer completion are separate conditions. The requested local two-agent success remains unproven.
+
+## BUILD-018 — Broader selector test needs an omitted source fixture
+
+- Phase/environment: trusted broader baseline/candidate verification in image 0.12.0; no agent inference. Expected all selected suites collect. Both builds record 677 passing / 12 skipped assertions / zero failed assertions, but selectors.spec.tsx cannot resolve storybook/stories/data, which the disposable source export omits. Both commands exit 1.
+- Evidence/attempts: initial compact telemetry omitted suite-level failure detail; a justified repeat preserved full JSON/console reports and confirms identical collection error. These are preparation-environment limitations, not new patch failures or agent outcomes.
+- Resolution/limitations/lesson: report available passes and blocked suite separately; full upstream CI remains unrun. Future broader verification should include required affected-source fixtures before launch. Do not remove the suite silently or call the whole command green.
+- Separate launch mistake: one broader-test launch used an uppercase image tag instead of the existing lowercase tag and failed before tests. Corrected tag and added --pull=never; retained the launch failure. No image downloaded. Broader comparison runs took roughly 25–35 seconds; fixture preparation not changed in this phase.
+
+
+## HANDOFF-003 — Exported proof with honest authorship and pending review
+
+- Phase/environment: Mac local handoff; no active model run. Recorded screenshots visually inspected: original Alpha/alpha-1 tooltip includes Beta values 61/67/71; patched image contains only Alpha values 11/17/31. Images are recorded browser evidence, not interactive views or pixel-diff benchmarks.
+- Result: control patch/report/56-file manifest and evidence archive hash/copy checks pass; all 14 measured-attempt manifests/archives pass; 20 orchestration controls pass; public audit checks 541 text files with no findings. Notebook schema validates, executable source remains Live by default with no recorded outputs, and status explicitly distinguishes the engineer control from a successful local attempt.
+- Resolution/limitations: README, notebook prose, attempt index, setup example, tested-platform table, recording guide and findings reconcile current status. Current component inventory captures image 0.12.0; historical 0.8.0 inventory retained separately. NVIDIA configuration emits the current image/active preparation variant, but Linux execution remains unvalidated. No successful Replay substituted, no model readiness/approval claim, no push or PR. Known omitted-fixture and missing-review limits remain visible.
+- Lesson/time: a small repair and deterministic proof were feasible; model execution and reporting were not qualified by tool smoke tests. Do not mark the original two-agent demonstration complete. Final document/audit work not separately timed.

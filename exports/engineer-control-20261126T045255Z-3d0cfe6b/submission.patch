@@ -1,0 +1,365 @@
+diff --git a/src/cartesian/Scatter.tsx b/src/cartesian/Scatter.tsx
+index 2e329e1..ce5dfd9 100644
+--- a/src/cartesian/Scatter.tsx
++++ b/src/cartesian/Scatter.tsx
+@@ -71,6 +71,7 @@ export type ScatterCustomizedShape = ActiveShape<ScatterPointItem, SVGPathElemen
+  * Internal props, combination of external props + defaultProps + private Recharts state
+  */
+ interface ScatterInternalProps {
++  tooltipItemId: string;
+   data?: any[];
+   xAxisId: string | number;
+   yAxisId: string | number;
+@@ -216,9 +217,17 @@ function ScatterSymbols(props: ScatterSymbolsProps) {
+     ...restOfAllOtherProps
+   } = allOtherScatterProps;
+ 
+-  const onMouseEnterFromContext = useMouseEnterItemDispatch(onMouseEnterFromProps, allOtherScatterProps.dataKey);
++  const onMouseEnterFromContext = useMouseEnterItemDispatch(
++    onMouseEnterFromProps,
++    allOtherScatterProps.dataKey,
++    allOtherScatterProps.tooltipItemId,
++  );
+   const onMouseLeaveFromContext = useMouseLeaveItemDispatch(onMouseLeaveFromProps);
+-  const onClickFromContext = useMouseClickItemDispatch(onItemClickFromProps, allOtherScatterProps.dataKey);
++  const onClickFromContext = useMouseClickItemDispatch(
++    onItemClickFromProps,
++    allOtherScatterProps.dataKey,
++    allOtherScatterProps.tooltipItemId,
++  );
+   if (points == null) {
+     return null;
+   }
+@@ -351,6 +360,7 @@ function RenderSymbols(props: InternalProps) {
+ }
+ 
+ type InputRequiredToComputeTooltipEntrySettings = {
++  tooltipItemId: string;
+   dataKey?: DataKey<any> | undefined;
+   points?: ReadonlyArray<ScatterPointItem>;
+   stroke?: string;
+@@ -362,8 +372,9 @@ type InputRequiredToComputeTooltipEntrySettings = {
+ };
+ 
+ function getTooltipEntrySettings(props: InputRequiredToComputeTooltipEntrySettings): TooltipPayloadConfiguration {
+-  const { dataKey, points, stroke, strokeWidth, fill, name, hide, tooltipType } = props;
++  const { dataKey, points, stroke, strokeWidth, fill, name, hide, tooltipType, tooltipItemId } = props;
+   return {
++    tooltipItemId,
+     dataDefinedOnItem: points?.map((p: ScatterPointItem) => p.tooltipPayload),
+     positions: points?.map((p: ScatterPointItem) => p.tooltipPosition),
+     settings: {
+@@ -550,6 +561,7 @@ const defaultScatterProps = {
+ } as const satisfies Partial<Props>;
+ 
+ function ScatterImpl(props: Props) {
++  const [tooltipItemId] = useState(() => uniqueId('recharts-scatter-tooltip-'));
+   const {
+     animationBegin,
+     animationDuration,
+@@ -594,8 +606,9 @@ function ScatterImpl(props: Props) {
+   // if (points == null)
+   return (
+     <>
+-      <SetTooltipEntrySettings fn={getTooltipEntrySettings} args={{ ...props, points }} />
++      <SetTooltipEntrySettings fn={getTooltipEntrySettings} args={{ ...props, points, tooltipItemId }} />
+       <ScatterWithId
++        tooltipItemId={tooltipItemId}
+         {...everythingElse}
+         xAxisId={xAxisId}
+         yAxisId={yAxisId}
+diff --git a/src/context/tooltipContext.tsx b/src/context/tooltipContext.tsx
+index fdfbb20..816b49d 100644
+--- a/src/context/tooltipContext.tsx
++++ b/src/context/tooltipContext.tsx
+@@ -21,6 +21,7 @@ export type ActivateTooltipAction<T extends TooltipPayloadType> = (
+ export const useMouseEnterItemDispatch = <T extends TooltipPayloadType>(
+   onMouseEnterFromProps: ActivateTooltipAction<T> | undefined,
+   dataKey: DataKey<any>,
++  tooltipItemId?: string,
+ ) => {
+   const dispatch = useAppDispatch();
+   return (data: TooltipTriggerInfo<T>, index: number) => (event: React.MouseEvent<SVGElement>) => {
+@@ -29,6 +30,7 @@ export const useMouseEnterItemDispatch = <T extends TooltipPayloadType>(
+       setActiveMouseOverItemIndex({
+         activeIndex: String(index),
+         activeDataKey: dataKey,
++        activeTooltipItemId: tooltipItemId,
+         activeCoordinate: data.tooltipPosition,
+       }),
+     );
+@@ -48,6 +50,7 @@ export const useMouseLeaveItemDispatch = <T extends TooltipPayloadType>(
+ export const useMouseClickItemDispatch = <T extends TooltipPayloadType>(
+   onMouseClickFromProps: ActivateTooltipAction<T> | undefined,
+   dataKey: DataKey<any>,
++  tooltipItemId?: string,
+ ) => {
+   const dispatch = useAppDispatch();
+   return (data: TooltipTriggerInfo<T>, index: number) => (event: React.MouseEvent<SVGElement>) => {
+@@ -56,6 +59,7 @@ export const useMouseClickItemDispatch = <T extends TooltipPayloadType>(
+       setActiveClickItemIndex({
+         activeIndex: String(index),
+         activeDataKey: dataKey,
++        activeTooltipItemId: tooltipItemId,
+         activeCoordinate: data.tooltipPosition,
+       }),
+     );
+diff --git a/src/state/selectors/combiners/combineTooltipPayloadConfigurations.ts b/src/state/selectors/combiners/combineTooltipPayloadConfigurations.ts
+index 868b209..32ee34e 100644
+--- a/src/state/selectors/combiners/combineTooltipPayloadConfigurations.ts
++++ b/src/state/selectors/combiners/combineTooltipPayloadConfigurations.ts
+@@ -20,6 +20,11 @@ export const combineTooltipPayloadConfigurations = (
+     // No point filtering if the payload is empty
+     return [];
+   }
++  const interaction = tooltipState.itemInteraction[trigger === 'hover' ? 'hover' : 'click'];
++  if (interaction.tooltipItemId != null) {
++    // A data key (including undefined) and a point index can be shared by many series.
++    return tooltipState.tooltipItemPayloads.filter(tpc => tpc.tooltipItemId === interaction.tooltipItemId);
++  }
+   let filterByDataKey: DataKey<any> | undefined;
+   if (trigger === 'hover') {
+     filterByDataKey = tooltipState.itemInteraction.hover.dataKey;
+diff --git a/src/state/tooltipSlice.ts b/src/state/tooltipSlice.ts
+index 425ea6c..94f5403 100644
+--- a/src/state/tooltipSlice.ts
++++ b/src/state/tooltipSlice.ts
+@@ -50,6 +50,8 @@ export type TooltipPayloadSearcher<T = unknown, R = T> = (
+ ) => R | undefined;
+ 
+ export type TooltipPayloadConfiguration = {
++  /** Stable identity of a graphical item, independent of its data keys and coordinates. */
++  tooltipItemId?: string;
+   // This is the data that is the same for all tooltip payloads, regardless of activeIndex
+   settings: TooltipEntrySettings;
+   /**
+@@ -116,6 +118,7 @@ export type TooltipSettingsState = {
+  * and then the selectors and Tooltip will decide which of the interaction states to use.
+  */
+ export type TooltipInteractionState = {
++  tooltipItemId?: string;
+   /**
+    * If user interaction is in progress or not.
+    * Why is this its own property? Why is this not computed from the index?
+@@ -249,6 +252,7 @@ export const initialState: TooltipState = {
+ };
+ 
+ export type TooltipActionPayload = {
++  activeTooltipItemId?: string;
+   activeIndex: TooltipIndex | undefined;
+   activeDataKey: DataKey<any> | undefined;
+   activeCoordinate?: ChartCoordinate | undefined;
+@@ -277,6 +281,11 @@ const tooltipSlice = createSlice({
+       state.itemInteraction.hover.index = action.payload.activeIndex;
+       state.itemInteraction.hover.dataKey = action.payload.activeDataKey;
+       state.itemInteraction.hover.coordinate = action.payload.activeCoordinate;
++      if (action.payload.activeTooltipItemId == null) {
++        delete state.itemInteraction.hover.tooltipItemId;
++      } else {
++        state.itemInteraction.hover.tooltipItemId = action.payload.activeTooltipItemId;
++      }
+     },
+     mouseLeaveChart(state) {
+       /*
+@@ -299,6 +308,11 @@ const tooltipSlice = createSlice({
+       state.itemInteraction.click.index = action.payload.activeIndex;
+       state.itemInteraction.click.dataKey = action.payload.activeDataKey;
+       state.itemInteraction.click.coordinate = action.payload.activeCoordinate;
++      if (action.payload.activeTooltipItemId == null) {
++        delete state.itemInteraction.click.tooltipItemId;
++      } else {
++        state.itemInteraction.click.tooltipItemId = action.payload.activeTooltipItemId;
++      }
+     },
+     setMouseOverAxisIndex(state, action: PayloadAction<TooltipActionPayload>) {
+       state.syncInteraction.active = false;
+diff --git a/test/chart/ScatterChart.spec.tsx b/test/chart/ScatterChart.spec.tsx
+index e3dfa9f..1cfe537 100644
+--- a/test/chart/ScatterChart.spec.tsx
++++ b/test/chart/ScatterChart.spec.tsx
+@@ -1688,7 +1688,7 @@ describe('Tooltip integration', () => {
+           label: undefined,
+         },
+         tooltipItemPayloads: [
+-          {
++          expect.objectContaining({
+             dataDefinedOnItem: [
+               [
+                 {
+@@ -1897,7 +1897,7 @@ describe('Tooltip integration', () => {
+               type: undefined,
+               unit: '',
+             },
+-          },
++          }),
+         ],
+       };
+       expect(spy).toHaveBeenLastCalledWith(expected);
+@@ -1906,7 +1906,7 @@ describe('Tooltip integration', () => {
+     it('should select tooltip payload configurations', () => {
+       const { spy } = renderTestCase(state => selectTooltipPayloadConfigurations(state, 'axis', 'hover', '0'));
+       expect(spy).toHaveBeenLastCalledWith([
+-        {
++        expect.objectContaining({
+           dataDefinedOnItem: [
+             [
+               {
+@@ -2115,7 +2115,7 @@ describe('Tooltip integration', () => {
+             type: undefined,
+             unit: '',
+           },
+-        },
++        }),
+       ]);
+     });
+ 
+@@ -2130,7 +2130,7 @@ describe('Tooltip integration', () => {
+     it('should select tooltip data', () => {
+       const { spy } = renderTestCase(state => selectTooltipPayloadConfigurations(state, 'item', 'hover', '0'));
+       const expected: ReadonlyArray<TooltipPayloadConfiguration> = [
+-        {
++        expect.objectContaining({
+           positions: [
+             {
+               x: 67.5,
+@@ -2339,7 +2339,7 @@ describe('Tooltip integration', () => {
+             type: undefined,
+             unit: '',
+           },
+-        },
++        }),
+       ];
+       expect(spy).toHaveBeenLastCalledWith(expected);
+     });
+@@ -2410,7 +2410,7 @@ describe('ScatterChart with allowDuplicateCategory=false', () => {
+   it('should select tooltipPayloadConfigurations', () => {
+     const { spy } = renderTestCase(state => selectTooltipPayloadConfigurations(state, 'axis', 'hover', undefined));
+     expect(spy).toHaveBeenLastCalledWith([
+-      {
++      expect.objectContaining({
+         dataDefinedOnItem: [
+           [
+             {
+@@ -2517,7 +2517,7 @@ describe('ScatterChart with allowDuplicateCategory=false', () => {
+           type: undefined,
+           unit: '',
+         },
+-      },
++      }),
+     ]);
+   });
+ 
+diff --git a/test/chart/ScatterChart.tooltip-ownership.spec.tsx b/test/chart/ScatterChart.tooltip-ownership.spec.tsx
+new file mode 100644
+index 0000000..e935c4e
+--- /dev/null
++++ b/test/chart/ScatterChart.tooltip-ownership.spec.tsx
+@@ -0,0 +1,108 @@
++import React from 'react';
++import { describe, expect, it } from 'vitest';
++import { fireEvent, render } from '@testing-library/react';
++import { Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from '../../src';
++import { mockGetBoundingClientRect } from '../helper/mockGetBoundingClientRect';
++
++const alpha = [
++  { pointId: 'alpha-1', series: 'Alpha', x: 11, y: 17, z: 31 },
++  { pointId: 'alpha-2', series: 'Alpha', x: 23, y: 29, z: 37 },
++];
++const beta = [
++  { pointId: 'beta-1', series: 'Beta', x: 61, y: 67, z: 71 },
++  { pointId: 'beta-2', series: 'Beta', x: 79, y: 83, z: 89 },
++];
++
++type Point = (typeof alpha)[number];
++function Chart({
++  trigger,
++  reverse = false,
++  sharedKey = false,
++  betaPoints = beta,
++}: {
++  trigger: 'hover' | 'click';
++  reverse?: boolean;
++  sharedKey?: boolean;
++  betaPoints?: Point[];
++}) {
++  const series = [{ name: 'Alpha', points: alpha }, { name: 'Beta', points: betaPoints }];
++  if (reverse) series.reverse();
++  return (
++    <ScatterChart width={600} height={400}>
++      <XAxis type="number" dataKey="x" name="X" domain={[0, 100]} />
++      <YAxis type="number" dataKey="y" name="Y" domain={[0, 100]} />
++      <ZAxis dataKey="z" name="Z" range={[180, 180]} />
++      <Tooltip
++        trigger={trigger}
++        isAnimationActive={false}
++        content={({ payload }) => (
++          <pre data-testid="tooltip-rows">{JSON.stringify((payload || []).map(row => ({
++            pointId: row.payload.pointId,
++            series: row.payload.series,
++            key: row.dataKey,
++            value: row.value,
++          })))}</pre>
++        )}
++      />
++      {series.map(item => (
++        <Scatter
++          key={item.name}
++          name={item.name}
++          data={item.points}
++          dataKey={sharedKey ? 'value' : undefined}
++          isAnimationActive={false}
++        />
++      ))}
++    </ScatterChart>
++  );
++}
++
++function expectPoint(container: HTMLElement, point: Point) {
++  const output = container.querySelector('[data-testid="tooltip-rows"]');
++  expect(output).not.toBeNull();
++  expect(JSON.parse(output!.textContent!)).toEqual(['x', 'y', 'z'].map(key => ({
++    pointId: point.pointId,
++    series: point.series,
++    key,
++    value: point[key as 'x' | 'y' | 'z'],
++  })));
++}
++
++function activate(element: Element, trigger: 'hover' | 'click') {
++  if (trigger === 'click') fireEvent.click(element);
++  else fireEvent.mouseOver(element);
++}
++
++describe('Scatter item tooltip ownership', () => {
++  for (const trigger of ['hover', 'click'] as const) {
++    for (const reverse of [false, true]) {
++      for (const variant of ['undefined keys', 'same explicit key', 'overlapping coordinates'] as const) {
++        it(`${trigger}: ${variant}, reverse=${reverse}, contains only the selected point`, () => {
++          mockGetBoundingClientRect({ width: 600, height: 400 });
++          const betaPoints = variant === 'overlapping coordinates'
++            ? beta.map((p, i) => ({ ...p, x: alpha[i].x, y: alpha[i].y }))
++            : beta;
++          const { container } = render(
++            <Chart trigger={trigger} reverse={reverse} sharedKey={variant === 'same explicit key'} betaPoints={betaPoints} />,
++          );
++          const expected = reverse ? [...betaPoints, ...alpha] : [...alpha, ...betaPoints];
++          const symbols = container.querySelectorAll('.recharts-scatter-symbol');
++          expect(symbols).toHaveLength(4);
++          symbols.forEach((symbol, index) => {
++            activate(symbol, trigger);
++            expectPoint(container, expected[index]);
++          });
++        });
++      }
++    }
++    it(`${trigger}: keeps ownership after the selected series data changes`, () => {
++      mockGetBoundingClientRect({ width: 600, height: 400 });
++      const { container, rerender } = render(<Chart trigger={trigger} />);
++      activate(container.querySelectorAll('.recharts-scatter-symbol')[2], trigger);
++      expectPoint(container, beta[0]);
++      const updated = beta.map(p => ({ ...p, z: p.z + 1 }));
++      rerender(<Chart trigger={trigger} betaPoints={updated} />);
++      expectPoint(container, updated[0]);
++    });
++  }
++});

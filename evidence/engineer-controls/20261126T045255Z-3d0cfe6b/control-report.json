@@ -1,0 +1,218 @@
+{
+  "kind": "engineer_authored_control_not_local_coding_agent_success",
+  "control_id": "20261126T045255Z-3d0cfe6b",
+  "timestamp": "2026-11-26T05:03:40.270047+00:00",
+  "mode": "trusted_control",
+  "authorship": "Implementation engineer; no local coding-agent submission",
+  "source_commit": "21bfe32b18e2a9168bdc9912f8b2959a112e2d26",
+  "affected_version": "3.0.2",
+  "patch_sha256": "107e3f0b9a8a7d839a8c9337986c0127618422f16d7e1867b34d30288c3e3ca8",
+  "source_changes": "Stable internal per-Scatter tooltip identity registered with payload configuration and carried through hover/click state; existing key-based behavior retained for other item types.",
+  "independent_acceptance": {
+    "browser_acceptance": {
+      "kind": "independent_acceptance",
+      "passed": true,
+      "checks": 52,
+      "cases": [
+        {
+          "case": "three-series",
+          "checks": 24,
+          "passed": true,
+          "failures": [],
+          "browser": "145.0.7632.0",
+          "page_errors": []
+        },
+        {
+          "case": "unequal-length",
+          "checks": 16,
+          "passed": true,
+          "failures": [],
+          "browser": "145.0.7632.0",
+          "page_errors": []
+        },
+        {
+          "case": "single-series",
+          "checks": 12,
+          "passed": true,
+          "failures": [],
+          "browser": "145.0.7632.0",
+          "page_errors": []
+        }
+      ],
+      "human_review": "pending",
+      "oracle": "trusted verifier with independent identity/coordinate assertions"
+    },
+    "new_regression_files": [
+      "test/chart/ScatterChart.spec.tsx",
+      "test/chart/ScatterChart.tooltip-ownership.spec.tsx"
+    ],
+    "development_browser": {
+      "checks": 16,
+      "passed": true,
+      "failures": []
+    },
+    "baseline_neighboring": {
+      "exit_code": 0,
+      "tests": 39,
+      "failed_tests": 0,
+      "passed_tests": 39,
+      "runtime_error_suites": null,
+      "report": "baseline-neighboring.json",
+      "log": "baseline-neighboring.txt"
+    },
+    "candidate_regression": {
+      "exit_code": 0,
+      "tests": 53,
+      "failed_tests": 0,
+      "passed_tests": 53,
+      "runtime_error_suites": null,
+      "report": "candidate-regression.json",
+      "log": "candidate-regression.txt"
+    },
+    "baseline_regression": {
+      "exit_code": 1,
+      "tests": 53,
+      "failed_tests": 14,
+      "passed_tests": 39,
+      "runtime_error_suites": null,
+      "report": "baseline-regression.json",
+      "log": "baseline-regression.txt"
+    },
+    "candidate_neighboring": {
+      "exit_code": 0,
+      "tests": 39,
+      "failed_tests": 0,
+      "passed_tests": 39,
+      "runtime_error_suites": null,
+      "report": "candidate-neighboring.json",
+      "log": "candidate-neighboring.txt"
+    },
+    "meaningful_regression": true,
+    "passed": true,
+    "kind": "independent_acceptance",
+    "boundary": "Separate Docker container: network none, read-only image, no host files mounted, scratch-only writes, dropped capabilities."
+  },
+  "broader_checks": {
+    "baseline": {
+      "exit_code": 1,
+      "success": false,
+      "numTotalTests": 689,
+      "numPassedTests": 677,
+      "numFailedTests": 0,
+      "numPendingTests": 12,
+      "numFailedTestSuites": 1,
+      "numRuntimeErrorTestSuites": null,
+      "failed_suites": [
+        {
+          "name": "selectors.spec.tsx",
+          "message": "Failed to resolve import \"../../../storybook/stories/data\" from \"test/state/selectors/selectors.spec.tsx\". Does the file exist?",
+          "assertion_failures": []
+        }
+      ],
+      "other_report_keys": [
+        "numTotalTestSuites",
+        "numPassedTestSuites",
+        "numFailedTestSuites",
+        "numPendingTestSuites",
+        "numTotalTests",
+        "numPassedTests",
+        "numFailedTests",
+        "numPendingTests",
+        "numTodoTests",
+        "startTime",
+        "success"
+      ]
+    },
+    "candidate": {
+      "exit_code": 1,
+      "success": false,
+      "numTotalTests": 689,
+      "numPassedTests": 677,
+      "numFailedTests": 0,
+      "numPendingTests": 12,
+      "numFailedTestSuites": 1,
+      "numRuntimeErrorTestSuites": null,
+      "failed_suites": [
+        {
+          "name": "selectors.spec.tsx",
+          "message": "Failed to resolve import \"../../../storybook/stories/data\" from \"test/state/selectors/selectors.spec.tsx\". Does the file exist?",
+          "assertion_failures": []
+        }
+      ],
+      "other_report_keys": [
+        "numTotalTestSuites",
+        "numPassedTestSuites",
+        "numFailedTestSuites",
+        "numPendingTestSuites",
+        "numTotalTests",
+        "numPassedTests",
+        "numFailedTests",
+        "numPendingTests",
+        "numTodoTests",
+        "startTime",
+        "success"
+      ]
+    }
+  },
+  "local_review": {
+    "session": {
+      "exit_status": "LimitsExceeded",
+      "role": "review",
+      "session_id": "review-0e392db1e0ff4fc2aa8de14b032c43c1",
+      "model_calls": 16,
+      "budget_output_tokens_charged": 468,
+      "elapsed_seconds": 95.54327154299972,
+      "submitted": false,
+      "budget_clock": "monotonic; upstream UTC guard disabled",
+      "utc_interval_seconds": 95.54432821273804,
+      "clock_difference_seconds": 0.0010557411587797105
+    },
+    "report": {},
+    "report_validation": {
+      "valid": false,
+      "errors": [
+        "review session did not submit",
+        "missing or invalid recommendation",
+        "findings must be an array",
+        "missing checks",
+        "missing limitations"
+      ]
+    },
+    "scope": "Fresh read-only local review of engineer-authored control; independent acceptance and fixed-release material excluded",
+    "probes": {
+      "passed": true,
+      "observed": {
+        "dummy_secret": "denied:PermissionError",
+        "source_write": "denied:PermissionError",
+        "output_write": "allowed",
+        "reference": "denied:FileNotFoundError",
+        "personal": "denied:FileNotFoundError",
+        "local_inference": "allowed",
+        "local_disallowed_path": "denied:HTTPError",
+        "github": "denied:URLError",
+        "unrelated": "denied:URLError",
+        "browser_external": "denied:Error"
+      },
+      "expected": {
+        "dummy_secret": "denied:PermissionError",
+        "source_write": "denied:PermissionError",
+        "output_write": "allowed",
+        "local_inference": "allowed"
+      },
+      "note": "Existing dummy file tests filesystem denial; unmounted paths establish absence, not independent path enforcement."
+    }
+  },
+  "human_review": "pending",
+  "ready_for_human_review": false,
+  "local_two_agent_success": false,
+  "status": "engineer_patch_verified_local_agent_review_incomplete",
+  "patch_applies_to_baseline": true,
+  "limitations": [
+    "No accepted local coding-agent repair in 14 preserved task attempts.",
+    "Fresh local control reviewer exhausted 16 calls without a report or submission; no recommendation exists.",
+    "Broader selector suite cannot collect because source export omits its Storybook fixture; identical on baseline/candidate. Available suites record 677 passing and 12 skipped tests on each.",
+    "Full upstream CI, final Dell/NVIDIA run and human approval are pending.",
+    "This engineer-authored control must never be replayed or counted as a local coding-agent success.",
+    "No fixed-release implementation was consulted to author this control. Do not transfer this patch into future measured coding contexts."
+  ]
+}

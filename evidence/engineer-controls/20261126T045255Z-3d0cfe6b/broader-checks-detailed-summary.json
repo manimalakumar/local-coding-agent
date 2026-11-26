@@ -1,0 +1,62 @@
+{
+  "baseline": {
+    "exit_code": 1,
+    "success": false,
+    "numTotalTests": 689,
+    "numPassedTests": 677,
+    "numFailedTests": 0,
+    "numPendingTests": 12,
+    "numFailedTestSuites": 1,
+    "numRuntimeErrorTestSuites": null,
+    "failed_suites": [
+      {
+        "name": "selectors.spec.tsx",
+        "message": "Failed to resolve import \"../../../storybook/stories/data\" from \"test/state/selectors/selectors.spec.tsx\". Does the file exist?",
+        "assertion_failures": []
+      }
+    ],
+    "other_report_keys": [
+      "numTotalTestSuites",
+      "numPassedTestSuites",
+      "numFailedTestSuites",
+      "numPendingTestSuites",
+      "numTotalTests",
+      "numPassedTests",
+      "numFailedTests",
+      "numPendingTests",
+      "numTodoTests",
+      "startTime",
+      "success"
+    ]
+  },
+  "candidate": {
+    "exit_code": 1,
+    "success": false,
+    "numTotalTests": 689,
+    "numPassedTests": 677,
+    "numFailedTests": 0,
+    "numPendingTests": 12,
+    "numFailedTestSuites": 1,
+    "numRuntimeErrorTestSuites": null,
+    "failed_suites": [
+      {
+        "name": "selectors.spec.tsx",
+        "message": "Failed to resolve import \"../../../storybook/stories/data\" from \"test/state/selectors/selectors.spec.tsx\". Does the file exist?",
+        "assertion_failures": []
+      }
+    ],
+    "other_report_keys": [
+      "numTotalTestSuites",
+      "numPassedTestSuites",
+      "numFailedTestSuites",
+      "numPendingTestSuites",
+      "numTotalTests",
+      "numPassedTests",
+      "numFailedTests",
+      "numPendingTests",
+      "numTodoTests",
+      "startTime",
+      "success"
+    ]
+  }
+}

@@ -2,7 +2,7 @@
 
 A linear Jupyter tutorial for a freelance developer contributing a visual bug repair to open source: one local coding session, a deterministic independent verifier, and one fresh local review session. Human approval remains a separate decision. No push, pull request or deployment is performed.
 
-**Current status:** the Mac runtime, reproduction gate and boundaries work, but ten preserved development attempts have produced **no accepted repair**. The notebook is implemented; the requested successful patch/review demonstration is incomplete. See [the OpenShell recommendation and timing evidence](docs/OPENSHELL_DECISION.md). No new inference runs are active.
+**Current status:** fourteen preserved task attempts have produced **no accepted local coding-agent repair**. A separate [engineer-authored control patch](evidence/engineer-controls/20261126T045255Z-3d0cfe6b/control-report.md) now passes all 16 public and 52 independent browser checks, 14 new regression cases, and 39 neighboring tests. Its fresh local reviewer exhausted its budget without a report. This proves the repair/verification path, **not the requested successful local two-agent demonstration**. No inference run is active. See [the failure analysis](docs/REPAIR_DIAGNOSIS.md).
 
 **Start here: [tutorial.ipynb](tutorial.ipynb).** This is the only tutorial notebook. It defaults to Live mode and requires an explicit attempt-ID launch gate immediately before fresh inference. Plan and Replay are explicit alternatives; a failed Live run never silently becomes Replay.
 

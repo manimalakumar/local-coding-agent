@@ -1,0 +1,83 @@
+{
+  "browser_acceptance": {
+    "kind": "independent_acceptance",
+    "passed": true,
+    "checks": 52,
+    "cases": [
+      {
+        "case": "three-series",
+        "checks": 24,
+        "passed": true,
+        "failures": [],
+        "browser": "145.0.7632.0",
+        "page_errors": []
+      },
+      {
+        "case": "unequal-length",
+        "checks": 16,
+        "passed": true,
+        "failures": [],
+        "browser": "145.0.7632.0",
+        "page_errors": []
+      },
+      {
+        "case": "single-series",
+        "checks": 12,
+        "passed": true,
+        "failures": [],
+        "browser": "145.0.7632.0",
+        "page_errors": []
+      }
+    ],
+    "human_review": "pending",
+    "oracle": "trusted verifier with independent identity/coordinate assertions"
+  },
+  "new_regression_files": [
+    "test/chart/ScatterChart.tooltip-ownership.spec.tsx"
+  ],
+  "development_browser": {
+    "checks": 16,
+    "passed": true,
+    "failures": []
+  },
+  "baseline_neighboring": {
+    "exit_code": 0,
+    "tests": 39,
+    "failed_tests": 0,
+    "passed_tests": 39,
+    "runtime_error_suites": null,
+    "report": "baseline-neighboring.json",
+    "log": "baseline-neighboring.txt"
+  },
+  "candidate_regression": {
+    "exit_code": 0,
+    "tests": 14,
+    "failed_tests": 0,
+    "passed_tests": 14,
+    "runtime_error_suites": null,
+    "report": "candidate-regression.json",
+    "log": "candidate-regression.txt"
+  },
+  "baseline_regression": {
+    "exit_code": 1,
+    "tests": 14,
+    "failed_tests": 14,
+    "passed_tests": 0,
+    "runtime_error_suites": null,
+    "report": "baseline-regression.json",
+    "log": "baseline-regression.txt"
+  },
+  "candidate_neighboring": {
+    "exit_code": 1,
+    "tests": 39,
+    "failed_tests": 4,
+    "passed_tests": 35,
+    "runtime_error_suites": null,
+    "report": "candidate-neighboring.json",
+    "log": "candidate-neighboring.txt"
+  },
+  "meaningful_regression": true,
+  "passed": false,
+  "kind": "independent_acceptance",
+  "boundary": "Separate Docker container: network none, read-only image, no host files mounted, scratch-only writes, dropped capabilities."
+}

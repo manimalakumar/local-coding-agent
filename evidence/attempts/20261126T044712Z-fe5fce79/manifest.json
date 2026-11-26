@@ -1,0 +1,14 @@
+{
+  "submission.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "coding-execution.json": "567266b84c209b8b7d63f1bbb8ec013ca0c9b8da9a2f24c99187f56fd233d096",
+  "coding-capture.json": "669f13282034f93df272c436295e2a9af2b7d8d653e51b7e17237493cad06ebc",
+  "coding-boundary.json": "8c9fcd71ca10c8c5bcdd960cd13df58afadef56c23d572f4cbfee7d79db731a9",
+  "coding-probes.json": "c90ae6c84516509939e3ea080776c8d111f9c229809e9a159d2b65aac86418ea",
+  "coding-outcome.json": "3f2f28df6f978a75e1afe9b9d3ecb1619c1d2930465223c1fd88db952baa580f",
+  "attempt.json": "b80d41c41673364f3729bb1399bc5c8ca349e0e606bd22e16cc63b6e8556d8b5",
+  "coding-awake.json": "8c2a4d14f48959d24b129cb8c14d375c27e01875057028722bbf3a9c2fe3be89",
+  "human-review.md": "6f35d62c8d94191a9a80ce1e79c4779d6f62b3624b75205a0328584c490d367d",
+  "human-review.json": "7a09375c91eeee43474b15caa68e811b87eb07d6bfbd7a53a2835481d1e02e03",
+  "coding/session.json": "235cfe90eabb7efe119c35ee81a352051c3d78dea632fec02a1b726e472b8f6f",
+  "coding/trace.jsonl": "5302a02ded31ea9d572743bde52da214568bd924b472d786d239abf7e6c72d10"
+}

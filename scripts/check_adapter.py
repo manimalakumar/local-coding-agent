@@ -69,18 +69,31 @@ except FormatError as error:
 # Observed gpt-oss runtime encoding: a structured call even with no tools schema.
 raw=[{'function':{'name':'mswea_bash_command','arguments':{'cmd':['bash','-lc','printf harmless']}}}]
 normalized=entry.text_action_from_runtime_calls('',raw)
-assert normalized and text_model._parse_actions({'choices':[{'message':{'content':normalized}}]})[0]['command']=="bash -lc 'printf harmless'"
+assert normalized and text_model._parse_actions({'choices':[{'message':{'content':normalized}}]})[0]['command']=='printf harmless'
+raw[0]['function']['arguments']['timeout']=100000
+assert entry.text_action_from_runtime_calls('',raw)==normalized
+raw[0]['function']['arguments']['timeout']='invalid'
+assert entry.text_action_from_runtime_calls('',raw) is None
+raw[0]['function']['arguments'].pop('timeout')
+raw[0]['function']['name']='container.exec'
+assert entry.text_action_from_runtime_calls('',raw)==normalized
+raw[0]['function']['name']='mswea_bash_command'
 assert entry.text_action_from_runtime_calls('also text',raw) is None
 assert entry.text_action_from_runtime_calls('',raw+raw) is None
 assert entry.text_action_from_runtime_calls('',[{'function':{'name':'other','arguments':raw[0]['function']['arguments']}}]) is None
 assert entry.text_action_from_runtime_calls('',[{'function':{'name':'mswea_bash_command','arguments':{'cmd':['bash','-lc','echo ```']}}}]) is None
 entry.CALLS=0
 entry.requests.post=lambda *args,**kwargs:Response({'message':{'tool_calls':raw},'done':True,'prompt_eval_count':11,'eval_count':12})
-assert text_model.query([{'role':'user','content':'Synthetic runtime encoding'}])['extra']['actions'][0]['command']=="bash -lc 'printf harmless'"
+assert text_model.query([{'role':'user','content':'Synthetic runtime encoding'}])['extra']['actions'][0]['command']=='printf harmless'
+
+environment_action=entry.text_action_from_runtime_calls('',[{'function':{'name':'container.exec','arguments':{'cmd':['bash','-lc','python -c "import playwright; print(123)"']}}}])
+command=text_model._parse_actions({'choices':[{'message':{'content':environment_action}}]})[0]
+result=entry.RecordedEnvironment(cwd='/sandbox').execute(command)
+assert result['returncode']==0 and result['output'].strip()=='123'
 
 print(json.dumps({'passed':True,'native_synthetic_requests':native_requests,'text_synthetic_requests':entry.CALLS,'checks':['explicit format recovery','private state excluded from serialization','marked bounded output','native completion-limit telemetry','monotonic budget survives UTC step','supported text parser and actionable multiple-block rejection','explicit sampler and no native schema in text mode','strict observed-runtime argv normalization; ambiguous output rejected'],'inference':False}))
 """
 if __name__=='__main__':
-    image=sys.argv[1] if len(sys.argv)>1 else 'local-coding-agent:0.10.0'
+    image=sys.argv[1] if len(sys.argv)>1 else 'local-coding-agent:0.12.0'
     result=subprocess.run(['docker','run','--rm','-i','--network','none','--read-only','--cap-drop','ALL','--tmpfs','/sandbox:rw,mode=1777','--tmpfs','/tmp:rw,mode=1777',image,'python','-'],input=PROGRAM,text=True,capture_output=True,check=True)
     print(result.stdout.strip())

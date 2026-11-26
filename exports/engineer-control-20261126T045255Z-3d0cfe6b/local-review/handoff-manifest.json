@@ -1,0 +1,19 @@
+{
+  "kind": "engineer_authored_control_handoff",
+  "patch_author": "implementation engineer",
+  "coding_session": null,
+  "review_session": "fresh at launch",
+  "files": {
+    "submission.patch": "107e3f0b9a8a7d839a8c9337986c0127618422f16d7e1867b34d30288c3e3ca8",
+    "selected-execution-evidence.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "issue.md": "8a3a0fc483fc20b2d23164a447e089968ea36a8abfda384c376b6d0dea8f0da4",
+    "coding-summary.md": "5fc6126270f732a355ad281ed43bcd85adb393b37458185368be5831eec6f77a"
+  },
+  "excluded": [
+    "all coding-agent conversations",
+    "independent acceptance fixtures/results",
+    "fixed-release source/control",
+    "engineer private workspace outside submitted source"
+  ],
+  "summary_trust": "untrusted engineer claim"
+}

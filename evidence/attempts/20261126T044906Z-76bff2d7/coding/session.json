@@ -1,0 +1,12 @@
+{
+  "exit_status": "RepeatedFormatError",
+  "role": "coding",
+  "session_id": "coding-bafd028dc696478485bd6b68ff2715f4",
+  "model_calls": 10,
+  "budget_output_tokens_charged": 25600,
+  "elapsed_seconds": 104.23724000500079,
+  "submitted": false,
+  "budget_clock": "monotonic; upstream UTC guard disabled",
+  "utc_interval_seconds": 104.2379949092865,
+  "clock_difference_seconds": 0.0007519347054767422
+}

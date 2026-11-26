@@ -89,7 +89,7 @@ Read-only reuse of patterns from `manimalakumar/coding-agent-inference` and `man
 ## Transport contracts and realized versions
 
 ```sh
-uv run python scripts/check_adapter.py local-coding-agent:0.9.0
+uv run python scripts/check_adapter.py local-coding-agent:0.12.0
 uv run python scripts/versions.py --output evidence/component-versions.json
 uv run python scripts/audit_public.py
 uv run python scripts/package_project.py
