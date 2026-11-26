@@ -14,3 +14,6 @@ Use synthetic data only. Hide personal desktop notifications and machine-specifi
 8. Finish at the human review dashboard: patch, screenshots, separate statuses and remaining limitations. Human approval stays pending until actually performed; Dell/NVIDIA validation is outside the revised scope. Export locally; do not submit upstream.
 
 Record inference timing from preserved metadata, not video duration. Mention sampled memory limitations and hardware/energy costs. Do not attribute changes between development settings solely to model or hardware performance.
+
+
+For the completed path, select Replay attempt `20261126T183822Z-217e0ce3`. Say explicitly that it continues the model's own unsubmitted candidate after public regression/type feedback. Show the parent ID and input-patch hash before presenting the correction. It is not a fresh one-shot attempt. Live remains the notebook default and starts from the pinned affected baseline with a new ID; a new run has no guaranteed outcome. The reviewer inspected source and its runner executed browser checks in the separate review boundary; its model did not independently rerun unit tests. Preserve that limitation and the verifier's first Chromium crash/unchanged retry.

@@ -32,3 +32,8 @@ A supported LiteLLM post-call metadata hook retains only native termination/coun
 
 
 Preparation v6 requires two new source-command evidence results before implementation, with at most three inspection responses. Aider modes change ask → diff → ask within the same coding session; marker retention across these modes is qualified. Ask mode uses the existing pinned block parser for commands only, with source edit blocks rejected. The actual reviewer still receives a fresh session and separately enforced read-only source. The configuration pins the qualified model digest; a changed installed tag fails readiness until deliberately requalified.
+
+
+## Completed assisted path
+
+The local-model parent `20261126T174626Z-f1d370ef` achieved correct browser behavior but explicitly declined submission after invalid series-name assertions and a source type issue. Continuation `20261126T183822Z-217e0ce3` restores that exact candidate (input SHA-256 in its configuration), limits initial context to its two changed files, skips repeated staged investigation, and supplies actual public failures/type definitions. Six coding calls/684.809 seconds produce an explicit submission; independent acceptance passes and a fresh six-inspection-round local review recommends human review. Skills and checkpoint remain frozen. This is assisted continuation evidence, not a fresh one-shot result. Exact role call counts/times are in the exported reports.

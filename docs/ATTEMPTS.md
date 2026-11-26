@@ -1,6 +1,6 @@
 # Preserved local attempts
 
-Every row refers to an actual exported attempt. Development settings differ; these are not controlled repetitions or a statistical reliability estimate. Release controls and model smoke tests are excluded. Human approval remains pending. Dell/NVIDIA validation was removed from scope.
+Every row refers to an actual exported attempt. Development settings differ; these are not controlled repetitions or a statistical reliability estimate. Release controls and model smoke tests are excluded. Human approval remains pending; Mac is the demonstration target. Continuations are labelled and are not fresh one-shot trials.
 
 | Attempt | Local model | Context | Coding calls / exit | Acceptance | Review exit | Ready |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -18,9 +18,11 @@ Every row refers to an actual exported attempt. Development settings differ; the
 | [20261126T044515Z-07150d74](../evidence/attempts/20261126T044515Z-07150d74/human-review.md) | gpt-oss:20b | 65536 | 3 / RepeatedFormatError | False; not_run_unsubmitted_workspace | not launched | False |
 | [20261126T044712Z-fe5fce79](../evidence/attempts/20261126T044712Z-fe5fce79/human-review.md) | gpt-oss:20b | 65536 | 5 / RepeatedFormatError | False; not_run_unsubmitted_workspace | not launched | False |
 | [20261126T044906Z-76bff2d7](../evidence/attempts/20261126T044906Z-76bff2d7/human-review.md) | gpt-oss:20b | 65536 | 10 / RepeatedFormatError | False; not_run_unsubmitted_workspace | not launched | False |
-| [20261126T145848Z-51b7b194](../evidence/attempts/20261126T145848Z-51b7b194/human-review.md) | qwen3.5:27b / Aider | 32768 | 2 / local_provider_error | False; not_run_unsubmitted_workspace | not launched | False |
-| [20261126T162152Z-f7a15df1](../evidence/attempts/20261126T162152Z-f7a15df1/human-review.md) | qwen3-coder:30b / Aider | 32768 | 3 requests / controller stopped after context overflow | False; not_run_unsubmitted_workspace | not launched | False |
-| [20261126T163845Z-de1a7d89](../evidence/attempts/20261126T163845Z-de1a7d89/human-review.md) | qwen3-coder:30b / Aider | 32768 | 3 / local_provider_error | False; ineffective unsubmitted candidate, 16 public failures | not launched | False |
-| [20261126T171739Z-779aa4ce](../evidence/attempts/20261126T171739Z-779aa4ce/human-review.md) | qwen3-coder:30b / Aider | 32768 | 3 / InvalidReport (explicit non-submission) | False; two truncated responses rejected, no edits | not launched | False |
+| [20261126T145848Z-51b7b194](../evidence/attempts/20261126T145848Z-51b7b194/human-review.md) | qwen3.5:27b | 32768 | 2 / local_provider_error | False; not_run_unsubmitted_workspace | not launched | False |
+| [20261126T162152Z-f7a15df1](../evidence/attempts/20261126T162152Z-f7a15df1/human-review.md) | qwen3-coder:30b | 32768 | None / not captured | False; not_run_unsubmitted_workspace | not launched | False |
+| [20261126T163845Z-de1a7d89](../evidence/attempts/20261126T163845Z-de1a7d89/human-review.md) | qwen3-coder:30b | 32768 | 3 / local_provider_error | False; not_run_unsubmitted_workspace | not launched | False |
+| [20261126T171739Z-779aa4ce](../evidence/attempts/20261126T171739Z-779aa4ce/human-review.md) | qwen3-coder:30b | 32768 | 3 / InvalidReport | False; not_run_unsubmitted_workspace | not launched | False |
+| [20261126T174626Z-f1d370ef](../evidence/attempts/20261126T174626Z-f1d370ef/human-review.md) | qwen3.5:27b | 32768 | 15 / Unsubmitted | False; not_run_unsubmitted_workspace | not launched | False |
+| [20261126T183822Z-217e0ce3 (continuation)](../evidence/attempts/20261126T183822Z-217e0ce3/human-review.md) | qwen3.5:27b | 32768 | 6 / Submitted | True; executed | Submitted | True |
 
 Full model digests, quantization, runtime/image identity, hardware, budgets, observable traces, separate checks and measurements are in each linked attempt directory. Missing or failed review reports do not become recommendations. Failed attempts are immutable.

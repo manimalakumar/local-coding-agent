@@ -1,0 +1,39 @@
+{
+  "baseline": {
+    "exit_code": 2,
+    "diagnostics": 789,
+    "changed_source_diagnostics": [],
+    "sample": [
+      "src/animation/Animate.tsx(1,24): error TS7016: Could not find a declaration file for module 'react'. '/opt/deps/node_modules/react/index.js' implicitly has an 'any' type.",
+      "src/animation/Animate.tsx(2,82): error TS7016: Could not find a declaration file for module 'react'. '/opt/deps/node_modules/react/index.js' implicitly has an 'any' type.",
+      "src/animation/Animate.tsx(64,94): error TS2339: Property 'props' does not exist on type 'AnimateImpl'.",
+      "src/animation/Animate.tsx(72,12): error TS2339: Property 'state' does not exist on type 'AnimateImpl'.",
+      "src/animation/Animate.tsx(76,14): error TS2339: Property 'state' does not exist on type 'AnimateImpl'.",
+      "src/animation/Animate.tsx(84,14): error TS2339: Property 'state' does not exist on type 'AnimateImpl'.",
+      "src/animation/Animate.tsx(90,12): error TS2339: Property 'state' does not exist on type 'AnimateImpl'.",
+      "src/animation/Animate.tsx(94,12): error TS2339: Property 'state' does not exist on type 'AnimateImpl'."
+    ]
+  },
+  "candidate": {
+    "exit_code": 2,
+    "diagnostics": 790,
+    "changed_source_diagnostics": [
+      "src/state/selectors/combiners/combineTooltipPayloadConfigurations.ts(64,18): error TS2550: Property 'values' does not exist on type 'ObjectConstructor'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2017' or later."
+    ],
+    "sample": [
+      "src/animation/Animate.tsx(1,24): error TS7016: Could not find a declaration file for module 'react'. '/opt/deps/node_modules/react/index.js' implicitly has an 'any' type.",
+      "src/animation/Animate.tsx(2,82): error TS7016: Could not find a declaration file for module 'react'. '/opt/deps/node_modules/react/index.js' implicitly has an 'any' type.",
+      "src/animation/Animate.tsx(64,94): error TS2339: Property 'props' does not exist on type 'AnimateImpl'.",
+      "src/animation/Animate.tsx(72,12): error TS2339: Property 'state' does not exist on type 'AnimateImpl'.",
+      "src/animation/Animate.tsx(76,14): error TS2339: Property 'state' does not exist on type 'AnimateImpl'.",
+      "src/animation/Animate.tsx(84,14): error TS2339: Property 'state' does not exist on type 'AnimateImpl'.",
+      "src/animation/Animate.tsx(90,12): error TS2339: Property 'state' does not exist on type 'AnimateImpl'.",
+      "src/animation/Animate.tsx(94,12): error TS2339: Property 'state' does not exist on type 'AnimateImpl'."
+    ]
+  },
+  "introduced_diagnostics": [
+    "src/state/selectors/combiners/combineTooltipPayloadConfigurations.ts(line,column): error TS2550: Property 'values' does not exist on type 'ObjectConstructor'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2017' or later."
+  ],
+  "method": "Pinned task image TypeScript 5.9.3, source tsconfig, noEmit; compare normalized diagnostics, line offsets ignored. No dependency changes.",
+  "limitation": "Task image omits upstream development type packages. Nonzero baseline/candidate exit is not a green full typecheck."
+}

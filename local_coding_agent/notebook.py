@@ -44,6 +44,8 @@ class Tutorial:
             table(['Mode','Attempt','UTC timestamp','Source commit','Task version'],[[self.mode,self.attempt.name,meta.get('timestamp',''),meta.get('source_commit',BASELINE),meta.get('config',{}).get('task_version','hover-v1')]])
             model=meta.get('model',{})
             table(['Model / checkpoint digest','Quantization','Runtime','Hardware'],[[model.get('model','')+' / '+model.get('digest',''),model.get('details',{}).get('quantization_level',''),meta.get('config',{}).get('runtime','')+' '+model.get('runtime_version','')+' / '+model.get('details',{}).get('runner','')+' / '+('Aider diff' if meta.get('config',{}).get('harness')=='aider' else meta.get('config',{}).get('tool_protocol','native'))+' / T='+str(meta.get('config',{}).get('temperature',0))+' / thinking='+str(meta.get('config',{}).get('thinking','omitted')),meta.get('hardware','')]])
+            continuation=meta.get('config',{}).get('continuation')
+            if continuation:note('Assisted continuation of '+continuation['parent_attempt']+'. Restored local-model patch; not a fresh one-shot task attempt. Input patch SHA-256: '+continuation['input_patch_sha256'])
             variant=meta.get('config',{}).get('preparation_variant','unassisted')
             note('Agent-input preparation: '+variant+'. Supplemental baseline runtime observations are supplied only in explicitly assisted settings; development conditions differ.')
         else:note(f'Mode: {self.mode}. No measured attempt has been launched. Source: {BASELINE}.')
@@ -204,7 +206,7 @@ class Tutorial:
             ['Independent acceptance',self.outcome.get('independent_acceptance',{}).get('passed')],
             ['Reviewer recommendation',review.get('recommendation','not available')],
             ['Review report validity',review_status(review,read_file(self.attempt/'review','session.json',{}))['valid']],
-            ['Reviewer findings',review.get('findings',[])],['Human approval','pending'],['NVIDIA final run','pending']])
+            ['Reviewer findings',review.get('findings',[])],['Human approval','pending'],['Demonstration target','Mac; NVIDIA outside scope']])
         acceptance=self.outcome.get('independent_acceptance',{})
         checks=[]
         public=acceptance.get('development_browser',{})
@@ -215,6 +217,18 @@ class Tutorial:
             result=acceptance.get(key)
             if result:checks.append([label,result.get('tests'),result.get('exit_code')==0,str(result.get('failed_tests'))+' failed tests; exit '+str(result.get('exit_code'))])
         if checks:table(['Trusted check','Targets/tests','Passed','Evidence'],checks)
+        supplemental=ROOT/'evidence/diagnostics'/self.attempt.name/'supplemental-validation.json'
+        if supplemental.exists():
+            data=json.loads(supplemental.read_text())
+            table(['Broader check','Baseline','Submitted patch'],[
+                ['Full unit suite: passed',data['baseline']['unit_suite']['numPassedTests'],data['candidate']['unit_suite']['numPassedTests']],
+                ['Full unit suite: failures',data['baseline']['unit_suite']['numFailedTests'],data['candidate']['unit_suite']['numFailedTests']],
+                ['Type diagnostics with pinned upstream types',len(data['baseline']['typecheck']['diagnostics']),len(data['candidate']['typecheck']['diagnostics'])]])
+            note('Supplemental trusted validation: '+str(len(data['introduced_type_diagnostics']))+' introduced type diagnostics. Existing baseline diagnostics remain; full upstream CI is not green or claimed. See evidence/diagnostics/'+self.attempt.name+'/supplemental-validation.json.')
+        if review.get('limitations'):
+            note('Reviewer-reported limitations (untrusted claims): '+str(review['limitations']))
+        if read_file(self.attempt,'attempt.json',{}).get('config',{}).get('continuation'):
+            note('This continuation has distinct-coordinate coverage. Coincident positions across series are not covered; coordinate-based identity needs human scrutiny. The reviewer did not rerun unit tests. One verifier Chromium crash is preserved separately; an unchanged retry passed.')
         note('The new regression must pass on submitted source and fail with an actual test assertion on the baseline. A collection error does not count as reproducing the defect.')
         self.source_data()
         observed_path=self.attempt/'independent-verification/development-browser/observations.json'

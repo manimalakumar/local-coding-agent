@@ -1,0 +1,11 @@
+{
+  "submitted": true,
+  "exit_status": "Submitted",
+  "role": "review",
+  "session_id": "review-ebab7c1bd2bf4c2d9b765033cb996e3c",
+  "model_calls": 7,
+  "budget_output_tokens_charged": 1256,
+  "elapsed_seconds": 243.74935540300066,
+  "harness": "aider",
+  "harness_version": "0.86.2"
+}

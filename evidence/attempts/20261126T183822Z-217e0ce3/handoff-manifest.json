@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-11-26T18:52:00.200911+00:00",
+  "coding_session": "coding-bb174577ce994be286ecdbd4bce5ce6f",
+  "review_session": "review-ebab7c1bd2bf4c2d9b765033cb996e3c",
+  "files": {
+    "submission.patch": "936acb9479a60200802fcd0fc2fda8b4307e84a8727f1a8c22ad6a9f3a95cde4",
+    "selected-execution-evidence.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "issue.md": "b5721902dfd3377969d34ad6e6e20582779ef76ef1d6a88a67b47e66ff49b8fe",
+    "coding-summary.md": "ab0820229ca99a09a6c8dda344a92de4b0463c55582c6de97a34da75fe1595a3"
+  },
+  "excluded": [
+    "coding conversation",
+    "private trajectory",
+    "independent acceptance fixtures/results",
+    "fixed-release source/control"
+  ],
+  "coding_summary_trust": "untrusted claim"
+}

@@ -1,0 +1,62 @@
+{
+  "baseline": {
+    "typecheck": {
+      "exit_code": 2,
+      "diagnostics": [
+        "src/animation/configUpdate.ts(133,33): error TS2322: Type '{ [x: string]: [number, number] | [unknown, unknown]; }' is not assignable to type 'TimingStyle'.",
+        "src/cartesian/Area.tsx(865,9): error TS2578: Unused '@ts-expect-error' directive.",
+        "src/cartesian/Area.tsx(875,7): error TS2578: Unused '@ts-expect-error' directive.",
+        "src/state/RechartsReduxContext.tsx(4,37): error TS2307: Cannot find module 'react-redux/es/hooks/useSelector' or its corresponding type declarations.",
+        "src/state/store.ts(43,5): error TS2578: Unused '@ts-expect-error' directive.",
+        "src/state/store.ts(45,7): error TS2322: Type 'Tuple<[ThunkMiddleware<{ brush: BrushSettings; cartesianAxis: AxisMapState; chartData: ChartDataState; graphicalItems: GraphicalItemsState; ... 7 more ...; tooltip: TooltipState; }, UnknownAction>, ... 4 more ..., ListenerMiddleware<...>]>' is not assignable to type 'Tuple<[ThunkMiddleware<{ brush: BrushSettings; cartesianAxis: AxisMapState; chartData: ChartDataState; graphicalItems: GraphicalItemsState; ... 7 more ...; tooltip: TooltipState; }, UnknownAction>]>'.",
+        "src/util/ChartUtils.ts(498,3): error TS2578: Unused '@ts-expect-error' directive.",
+        "src/util/ChartUtils.ts(500,3): error TS2578: Unused '@ts-expect-error' directive.",
+        "src/util/ChartUtils.ts(502,3): error TS2578: Unused '@ts-expect-error' directive.",
+        "src/util/ChartUtils.ts(504,3): error TS2578: Unused '@ts-expect-error' directive.",
+        "src/util/ChartUtils.ts(519,5): error TS2578: Unused '@ts-expect-error' directive."
+      ]
+    },
+    "unit_suite": {
+      "exit_code": 0,
+      "numTotalTests": 4591,
+      "numPassedTests": 4577,
+      "numFailedTests": 0,
+      "numPendingTests": 12,
+      "numFailedTestSuites": 0,
+      "numRuntimeErrorTestSuites": null,
+      "failed_suites": [],
+      "stderr_tail": ""
+    }
+  },
+  "candidate": {
+    "typecheck": {
+      "exit_code": 2,
+      "diagnostics": [
+        "src/animation/configUpdate.ts(133,33): error TS2322: Type '{ [x: string]: [number, number] | [unknown, unknown]; }' is not assignable to type 'TimingStyle'.",
+        "src/cartesian/Area.tsx(865,9): error TS2578: Unused '@ts-expect-error' directive.",
+        "src/cartesian/Area.tsx(875,7): error TS2578: Unused '@ts-expect-error' directive.",
+        "src/state/RechartsReduxContext.tsx(4,37): error TS2307: Cannot find module 'react-redux/es/hooks/useSelector' or its corresponding type declarations.",
+        "src/state/store.ts(43,5): error TS2578: Unused '@ts-expect-error' directive.",
+        "src/state/store.ts(45,7): error TS2322: Type 'Tuple<[ThunkMiddleware<{ brush: BrushSettings; cartesianAxis: AxisMapState; chartData: ChartDataState; graphicalItems: GraphicalItemsState; ... 7 more ...; tooltip: TooltipState; }, UnknownAction>, ... 4 more ..., ListenerMiddleware<...>]>' is not assignable to type 'Tuple<[ThunkMiddleware<{ brush: BrushSettings; cartesianAxis: AxisMapState; chartData: ChartDataState; graphicalItems: GraphicalItemsState; ... 7 more ...; tooltip: TooltipState; }, UnknownAction>]>'.",
+        "src/util/ChartUtils.ts(498,3): error TS2578: Unused '@ts-expect-error' directive.",
+        "src/util/ChartUtils.ts(500,3): error TS2578: Unused '@ts-expect-error' directive.",
+        "src/util/ChartUtils.ts(502,3): error TS2578: Unused '@ts-expect-error' directive.",
+        "src/util/ChartUtils.ts(504,3): error TS2578: Unused '@ts-expect-error' directive.",
+        "src/util/ChartUtils.ts(519,5): error TS2578: Unused '@ts-expect-error' directive."
+      ]
+    },
+    "unit_suite": {
+      "exit_code": 0,
+      "numTotalTests": 4597,
+      "numPassedTests": 4583,
+      "numFailedTests": 0,
+      "numPendingTests": 12,
+      "numFailedTestSuites": 0,
+      "numRuntimeErrorTestSuites": null,
+      "failed_suites": [],
+      "stderr_tail": ""
+    }
+  },
+  "introduced_type_diagnostics": [],
+  "method": "Full pinned affected-source fixtures, frozen task runtime dependencies plus type packages pinned in affected release lock; TypeScript 5.9.3 noEmit and all Vitest files, 2 workers, serial files. No agent inputs altered."
+}

@@ -100,7 +100,7 @@ The adapter contract check uses synthetic responses inside a network-disabled co
 
 The public package excludes local environments, model weights, credentials, dependency caches and private attempts. It includes sanitized replay evidence and manifests. Generated archives are saved in ignored local delivery storage, keeping repository source separate from private runtime material.
 
-On this Mac, Ollama selected an MLX/NVFP4 artifact for `qwen3.5:27b`. That runner and artifact are platform-specific; do not assume that transferring the model alias to Linux selects identical weights, quantization or serving behavior. The Dell needs fresh local qualification.
+On this Mac, Ollama selected an MLX/NVFP4 artifact for `qwen3.5:27b`. That runner and artifact are platform-specific; do not assume that transferring the model alias to Linux selects identical weights, quantization or serving behavior. Dell validation is outside the revised scope; the Mac is the demonstration target.
 
 Task v2 adds click activation to hover verification. Its 16 public and 52 independent targets passed the affected/fixed-control gate before new measured work. Earlier v1 attempts retain their original eight/26 hover-only coverage and instrumentation. They are preserved as distinct development settings.
 

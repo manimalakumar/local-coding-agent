@@ -1,0 +1,331 @@
+{
+  "attempt_id": "20261126T183822Z-217e0ce3",
+  "mode": "live",
+  "timestamp": "2026-11-26T18:56:07.877433+00:00",
+  "source_commit": "21bfe32b18e2a9168bdc9912f8b2959a112e2d26",
+  "task_version": "recharts6075-hover-click-v2",
+  "preparation_variant": "aider-inspect-then-edit-v6",
+  "license_provenance": {
+    "declared_license": "Apache-2.0",
+    "source": "local checkpoint /api/show license",
+    "note": "Cached dense 27B NVFP4 safetensors checkpoint served by the local MLX runner; reasoning enabled during investigation/implementation and disabled for concise final reporting."
+  },
+  "model": {
+    "model": "qwen3.5:27b",
+    "digest": "2d2e4b8fc7c0479b70f8cba9fc8bdb49a3c9a43a8a6da3873b724c9fca4672ef",
+    "size_bytes": 19763237532,
+    "details": {
+      "parent_model": "",
+      "format": "safetensors",
+      "family": "",
+      "families": null,
+      "parameter_size": "",
+      "quantization_level": "nvfp4",
+      "runner": "mlx"
+    },
+    "capabilities": [
+      "completion",
+      "vision",
+      "thinking",
+      "tools"
+    ],
+    "parameters": "temperature                    1\ntop_k                          20\ntop_p                          0.95\nmin_p                          0\npresence_penalty               1.5\nrepeat_penalty                 1",
+    "license": "\n                                Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n  ",
+    "runtime_version": "0.40.5"
+  },
+  "hardware": "Apple M4 Pro / 48 GB unified memory",
+  "continuation": {
+    "classification": "continuation_not_fresh_task_attempt",
+    "parent_attempt": "20261126T174626Z-f1d370ef",
+    "input_patch_sha256": "b56ae5d4c7e5724e20f651e66df4f04953f0d550208b0bac105444c913109255",
+    "assistance": "Restore the local model own captured candidate; explain observed public test assertion/type errors. No reference repair or independent acceptance inputs."
+  },
+  "agent_submission": {
+    "submitted": true,
+    "exit_status": "Submitted",
+    "role": "coding",
+    "session_id": "coding-bb174577ce994be286ecdbd4bce5ce6f",
+    "model_calls": 6,
+    "budget_output_tokens_charged": 4199,
+    "elapsed_seconds": 684.8088122679983,
+    "harness": "aider",
+    "harness_version": "0.86.2"
+  },
+  "development_checks": {
+    "agent_record": {
+      "checks": 16,
+      "passed": true,
+      "failures": []
+    },
+    "trusted_browser_recheck": {
+      "checks": 16,
+      "passed": true,
+      "failures": []
+    },
+    "trusted_regression_run": {
+      "exit_code": 0,
+      "tests": 6,
+      "failed_tests": 0,
+      "passed_tests": 6,
+      "runtime_error_suites": null,
+      "report": "candidate-regression.json",
+      "log": "candidate-regression.txt"
+    }
+  },
+  "independent_acceptance": {
+    "browser_acceptance": {
+      "kind": "independent_acceptance",
+      "passed": true,
+      "checks": 52,
+      "cases": [
+        {
+          "case": "three-series",
+          "checks": 24,
+          "passed": true,
+          "failures": [],
+          "browser": "145.0.7632.0",
+          "page_errors": []
+        },
+        {
+          "case": "unequal-length",
+          "checks": 16,
+          "passed": true,
+          "failures": [],
+          "browser": "145.0.7632.0",
+          "page_errors": []
+        },
+        {
+          "case": "single-series",
+          "checks": 12,
+          "passed": true,
+          "failures": [],
+          "browser": "145.0.7632.0",
+          "page_errors": []
+        }
+      ],
+      "human_review": "pending",
+      "oracle": "trusted verifier with independent identity/coordinate assertions"
+    },
+    "new_regression_files": [
+      "test/chart/ScatterChart.tooltipIsolation.spec.tsx"
+    ],
+    "development_browser": {
+      "checks": 16,
+      "passed": true,
+      "failures": []
+    },
+    "baseline_neighboring": {
+      "exit_code": 0,
+      "tests": 39,
+      "failed_tests": 0,
+      "passed_tests": 39,
+      "runtime_error_suites": null,
+      "report": "baseline-neighboring.json",
+      "log": "baseline-neighboring.txt"
+    },
+    "candidate_regression": {
+      "exit_code": 0,
+      "tests": 6,
+      "failed_tests": 0,
+      "passed_tests": 6,
+      "runtime_error_suites": null,
+      "report": "candidate-regression.json",
+      "log": "candidate-regression.txt"
+    },
+    "baseline_regression": {
+      "exit_code": 1,
+      "tests": 6,
+      "failed_tests": 6,
+      "passed_tests": 0,
+      "runtime_error_suites": null,
+      "report": "baseline-regression.json",
+      "log": "baseline-regression.txt"
+    },
+    "candidate_neighboring": {
+      "exit_code": 0,
+      "tests": 39,
+      "failed_tests": 0,
+      "passed_tests": 39,
+      "runtime_error_suites": null,
+      "report": "candidate-neighboring.json",
+      "log": "candidate-neighboring.txt"
+    },
+    "meaningful_regression": true,
+    "passed": true,
+    "kind": "independent_acceptance",
+    "boundary": "Separate Docker container: network none, read-only image, no host files mounted, scratch-only writes, dropped capabilities."
+  },
+  "reviewer_findings": {
+    "submitted": true,
+    "findings": [
+      {
+        "severity": "low",
+        "file": "src/state/selectors/combiners/combineTooltipPayloadConfigurations.ts",
+        "line": 49,
+        "explanation": "The fix correctly filters by coordinate when dataKey is undefined, addressing the Scatter tooltip isolation bug. The Coordinate type (x/y only) matches the filtering logic."
+      },
+      {
+        "severity": "low",
+        "file": "test/chart/ScatterChart.tooltipIsolation.spec.tsx",
+        "line": 1,
+        "explanation": "New regression tests cover hover/click triggers and reversed series order with explicit coordinate verification. Test structure follows existing conventions."
+      },
+      {
+        "severity": "info",
+        "file": "src/state/selectors/combiners/combineTooltipPayloadConfigurations.ts",
+        "line": 54,
+        "explanation": "The fix handles both array and Record positions correctly via Array.isArray() check followed by Object.values() for Records."
+      }
+    ],
+    "recommendation": "ready_for_human_review",
+    "checks": {
+      "performed": [
+        "Verified Coordinate type definition in util/types.ts (x/y only, no index property)"
+      ],
+      "supplied_evidence": {
+        "browser_check": {
+          "passed": true,
+          "details": "16/16 public checks passed per runner output"
+        },
+        "unit_tests": {
+          "passed": true,
+          "details": "6 new regression tests added for tooltip isolation"
+        }
+      }
+    },
+    "limitations": [
+      "Cannot execute browser or unit tests directly; relying on supplied check results",
+      "Did not verify runtime TooltipPayloadConfiguration.positions structure at execution time",
+      "React key warnings in ScatterChart tests are pre-existing and unrelated to this fix"
+    ]
+  },
+  "review_session": {
+    "submitted": true,
+    "exit_status": "Submitted",
+    "role": "review",
+    "session_id": "review-ebab7c1bd2bf4c2d9b765033cb996e3c",
+    "model_calls": 7,
+    "budget_output_tokens_charged": 1256,
+    "elapsed_seconds": 243.74935540300066,
+    "harness": "aider",
+    "harness_version": "0.86.2"
+  },
+  "review_report_validation": {
+    "valid": true,
+    "errors": []
+  },
+  "human_review": "pending",
+  "ready_for_human_review": true,
+  "measurements": [
+    {
+      "role": "coding",
+      "model_requests": 6,
+      "completed_model_calls": 6,
+      "known_input_tokens": 87023,
+      "known_output_tokens": 4199,
+      "usage_complete": true,
+      "model_latency_seconds": 666.4602132599975,
+      "native_model_load_seconds": 7.6543744590000005,
+      "first_model_chunk_seconds": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "first_content_or_tool_chunk_seconds": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "peak_reported_gpu_allocation_bytes": 23813410816,
+      "allocation_sample_count": 643,
+      "memory_method": "Ollama /api/ps sampled every ~1 s; server-reported model allocation, not physical peak RSS; unified memory on Mac",
+      "session": {
+        "submitted": true,
+        "exit_status": "Submitted",
+        "role": "coding",
+        "session_id": "coding-bb174577ce994be286ecdbd4bce5ce6f",
+        "model_calls": 6,
+        "budget_output_tokens_charged": 4199,
+        "elapsed_seconds": 684.8088122679983,
+        "harness": "aider",
+        "harness_version": "0.86.2"
+      }
+    },
+    {
+      "role": "review",
+      "model_requests": 7,
+      "completed_model_calls": 7,
+      "known_input_tokens": 83076,
+      "known_output_tokens": 1256,
+      "usage_complete": true,
+      "model_latency_seconds": 236.58380081700307,
+      "native_model_load_seconds": 0.011053958000000001,
+      "first_model_chunk_seconds": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "first_content_or_tool_chunk_seconds": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "peak_reported_gpu_allocation_bytes": 29403844608,
+      "allocation_sample_count": 232,
+      "memory_method": "Ollama /api/ps sampled every ~1 s; server-reported model allocation, not physical peak RSS; unified memory on Mac",
+      "session": {
+        "submitted": true,
+        "exit_status": "Submitted",
+        "role": "review",
+        "session_id": "review-ebab7c1bd2bf4c2d9b765033cb996e3c",
+        "model_calls": 7,
+        "budget_output_tokens_charged": 1256,
+        "elapsed_seconds": 243.74935540300066,
+        "harness": "aider",
+        "harness_version": "0.86.2"
+      }
+    }
+  ],
+  "clock_audit": [
+    {
+      "role": "coding",
+      "utc_interval_seconds": 683.7202310562134,
+      "monotonic_interval_seconds": 683.7167671429997,
+      "difference_seconds": 0.0034639132136362605,
+      "clock_discontinuity": false
+    },
+    {
+      "role": "review",
+      "utc_interval_seconds": 242.67144536972046,
+      "monotonic_interval_seconds": 242.66839786100172,
+      "difference_seconds": 0.0030475087187369354,
+      "clock_discontinuity": false
+    }
+  ],
+  "freeze_audit": null,
+  "verification_seconds": 30.862129375105724,
+  "prepared_to_verified_patch_seconds": 817.799878,
+  "time_to_verified_method": "Wall time from prepared attempt timestamp through independent acceptance; includes preparation and operator gaps; unavailable when acceptance fails.",
+  "limitations": [
+    "This report describes one attempt in a preserved development sequence; no controlled comparison.",
+    "Mac demonstration only; Dell/NVIDIA validation is out of scope.",
+    "Human review pending.",
+    "Sampled server allocations can miss brief peaks.",
+    "Assisted continuation of a captured local-model candidate; not a fresh one-shot evaluation. Initial browser precheck measures the restored candidate, not the buggy baseline.",
+    "Focused regression and neighboring checks only; full upstream CI was not run."
+  ]
+}

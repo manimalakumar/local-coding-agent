@@ -1,6 +1,6 @@
 # Why the repair had not happened
 
-Fourteen preserved task attempts did not produce an accepted local repair (including short transport failures). Their failures must stay visible; infrastructure checks and a polished notebook cannot replace a verified source patch.
+Historical diagnosis: the first fourteen preserved task attempts did not produce an accepted local repair (including short transport failures). Their failures must stay visible; infrastructure checks and a polished notebook cannot replace a verified source patch.
 
 ## Evidence from the attempts
 
@@ -45,3 +45,10 @@ Observed friction → user impact → improvement: task repair was never qualifi
 Aider plus Qwen3-Coder produces actual edits and reports in synthetic qualification. On the real task, it emitted text edit blocks without native tool-call errors, then automatically loaded a large mentioned test file before applying edits. Its own estimate reached 45,666 tokens against a 32,768-token context, yet it issued another request. The controller stopped and preserved this invalid run. No repair was submitted. This is an actionable harness integration problem; it is not evidence that the patch itself was tested and failed.
 
 Preparation v4 now rejects oversized requests before inference, limits automatic context additions and requests concise focused replacements/new regression files. The older dense-model Aider trial also ended on a provider error after no applied edits. Neither outcome supports raising call count alone as the fix. Keep the engineer-authored passing control separate from local-model outcomes. See `docs/AIDER_RECOVERY.md` and learning entries RECOVERY-006 through RECOVERY-010.
+
+
+## Resolved milestone: local coding plus fresh review
+
+Nineteen fresh attempts remain preserved. The nineteenth produced a behaviorally successful but unsubmitted candidate: six invalid tooltip-name assertions and a nonexistent coordinate.index access prevented completion. The explicitly assisted continuation `20261126T183822Z-217e0ce3` restores only that local model's captured patch. The local model corrected the test assertions and record-position lookup and explicitly submitted. Independent 16 public + 52 held-out browser checks pass, six new regressions pass on candidate and fail on baseline, and 39 neighboring tests pass on both. A fresh isolated local reviewer returned a valid ready_for_human_review recommendation. Its unit-test evidence was supplied, not independently rerun by the model; review depth remains limited.
+
+One independent-verifier Chromium SIGSEGV is preserved separately; an exact unchanged retry passed. No engineer control, upstream solution, hidden answer or cloud model was supplied to either measured role. This is a successful assisted continuation, not a fresh one-shot reliability result. Human approval and full upstream CI remain separate.

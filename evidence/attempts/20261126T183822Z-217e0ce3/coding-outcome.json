@@ -1,0 +1,139 @@
+{
+  "agent_submission": {
+    "submitted": true,
+    "exit_status": "Submitted",
+    "role": "coding",
+    "session_id": "coding-bb174577ce994be286ecdbd4bce5ce6f",
+    "model_calls": 6,
+    "budget_output_tokens_charged": 4199,
+    "elapsed_seconds": 684.8088122679983,
+    "harness": "aider",
+    "harness_version": "0.86.2"
+  },
+  "changed_files": [
+    "src/state/selectors/combiners/combineTooltipPayloadConfigurations.ts",
+    "test/chart/ScatterChart.tooltipIsolation.spec.tsx"
+  ],
+  "patch_sha256": "936acb9479a60200802fcd0fc2fda8b4307e84a8727f1a8c22ad6a9f3a95cde4",
+  "human_review": "pending",
+  "patch_scope_valid": true,
+  "independent_acceptance": {
+    "browser_acceptance": {
+      "kind": "independent_acceptance",
+      "passed": true,
+      "checks": 52,
+      "cases": [
+        {
+          "case": "three-series",
+          "checks": 24,
+          "passed": true,
+          "failures": [],
+          "browser": "145.0.7632.0",
+          "page_errors": []
+        },
+        {
+          "case": "unequal-length",
+          "checks": 16,
+          "passed": true,
+          "failures": [],
+          "browser": "145.0.7632.0",
+          "page_errors": []
+        },
+        {
+          "case": "single-series",
+          "checks": 12,
+          "passed": true,
+          "failures": [],
+          "browser": "145.0.7632.0",
+          "page_errors": []
+        }
+      ],
+      "human_review": "pending",
+      "oracle": "trusted verifier with independent identity/coordinate assertions"
+    },
+    "new_regression_files": [
+      "test/chart/ScatterChart.tooltipIsolation.spec.tsx"
+    ],
+    "development_browser": {
+      "checks": 16,
+      "passed": true,
+      "failures": []
+    },
+    "baseline_neighboring": {
+      "exit_code": 0,
+      "tests": 39,
+      "failed_tests": 0,
+      "passed_tests": 39,
+      "runtime_error_suites": null,
+      "report": "baseline-neighboring.json",
+      "log": "baseline-neighboring.txt"
+    },
+    "candidate_regression": {
+      "exit_code": 0,
+      "tests": 6,
+      "failed_tests": 0,
+      "passed_tests": 6,
+      "runtime_error_suites": null,
+      "report": "candidate-regression.json",
+      "log": "candidate-regression.txt"
+    },
+    "baseline_regression": {
+      "exit_code": 1,
+      "tests": 6,
+      "failed_tests": 6,
+      "passed_tests": 0,
+      "runtime_error_suites": null,
+      "report": "baseline-regression.json",
+      "log": "baseline-regression.txt"
+    },
+    "candidate_neighboring": {
+      "exit_code": 0,
+      "tests": 39,
+      "failed_tests": 0,
+      "passed_tests": 39,
+      "runtime_error_suites": null,
+      "report": "candidate-neighboring.json",
+      "log": "candidate-neighboring.txt"
+    },
+    "meaningful_regression": true,
+    "passed": true,
+    "kind": "independent_acceptance",
+    "boundary": "Separate Docker container: network none, read-only image, no host files mounted, scratch-only writes, dropped capabilities."
+  },
+  "verification_seconds": 30.862129375105724,
+  "verified_at": "2026-11-26T18:52:00.195175+00:00",
+  "verification_attempts": [
+    {
+      "attempt": 1,
+      "status": "infrastructure_failure",
+      "evidence": "evidence/diagnostics/20261126T183822Z-217e0ce3/verification-infrastructure-failure-1"
+    },
+    {
+      "attempt": 2,
+      "status": "completed",
+      "identical_patch_and_checks": true
+    }
+  ],
+  "development_checks": {
+    "agent_record": {
+      "checks": 16,
+      "passed": true,
+      "failures": []
+    },
+    "trusted_browser_recheck": {
+      "checks": 16,
+      "passed": true,
+      "failures": []
+    },
+    "trusted_regression_run": {
+      "exit_code": 0,
+      "tests": 6,
+      "failed_tests": 0,
+      "passed_tests": 6,
+      "runtime_error_suites": null,
+      "report": "candidate-regression.json",
+      "log": "candidate-regression.txt"
+    }
+  },
+  "prepared_to_verified_patch_seconds": 817.799878
+}

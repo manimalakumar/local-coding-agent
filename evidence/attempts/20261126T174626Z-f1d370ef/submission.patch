@@ -1,0 +1,243 @@
+diff --git a/src/state/selectors/combiners/combineTooltipPayloadConfigurations.ts b/src/state/selectors/combiners/combineTooltipPayloadConfigurations.ts
+index 868b209..cf8a850 100644
+--- a/src/state/selectors/combiners/combineTooltipPayloadConfigurations.ts
++++ b/src/state/selectors/combiners/combineTooltipPayloadConfigurations.ts
+@@ -1,5 +1,5 @@
+ import { TooltipIndex, TooltipPayloadConfiguration, TooltipState } from '../../tooltipSlice';
+-import { DataKey, TooltipEventType } from '../../../util/types';
++import { DataKey, TooltipEventType, Coordinate } from '../../../util/types';
+ import { TooltipTrigger } from '../../../chart/types';
+ 
+ export const combineTooltipPayloadConfigurations = (
+@@ -34,5 +34,37 @@ export const combineTooltipPayloadConfigurations = (
+      */
+     return [tooltipState.tooltipItemPayloads[0]];
+   }
++  
++  /*
++   * When dataKey is undefined (common for Scatter), filter by matching the active coordinate.
++   * This ensures only the hovered/clicked series' tooltip configuration is displayed.
++   */
++  const getActiveCoordinate = (): Coordinate | undefined => {
++    if (trigger === 'hover') {
++      return tooltipState.itemInteraction.hover.coordinate;
++    }
++    return tooltipState.itemInteraction.click.coordinate;
++  };
++  const activeCoordinate = getActiveCoordinate();
++  
++  if (filterByDataKey == null && activeCoordinate != null) {
++    /*
++     * Filter by coordinate match for item-type tooltips when dataKey is undefined.
++     * This properly handles Scatter charts where each series has its own tooltip configuration
++     * but all have undefined dataKey - we need to distinguish by position.
++     */
++    return tooltipState.tooltipItemPayloads.filter(tpc => {
++      const positions = tpc.positions;
++      if (!positions || positions.length === 0) {
++        return false;
++      }
++      // Check if the active coordinate matches any position in this configuration
++      return Array.isArray(positions)
++        ? positions.some((pos: Coordinate) => pos.x === activeCoordinate?.x && pos.y === activeCoordinate?.y)
++        : positions[activeCoordinate.index as keyof typeof positions]?.x === activeCoordinate?.x && 
++          positions[activeCoordinate.index as keyof typeof positions]?.y === activeCoordinate?.y;
++    });
++  }
++  
+   return tooltipState.tooltipItemPayloads.filter(tpc => tpc.settings?.dataKey === filterByDataKey);
+ };
+diff --git a/test/chart/ScatterChart.tooltipIsolation.spec.tsx b/test/chart/ScatterChart.tooltipIsolation.spec.tsx
+new file mode 100644
+index 0000000..05b81b5
+--- /dev/null
++++ b/test/chart/ScatterChart.tooltipIsolation.spec.tsx
+@@ -0,0 +1,188 @@
++import React from 'react';
++import { describe, expect, it } from 'vitest';
++import { render, fireEvent } from '@testing-library/react';
++import { Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from '../../src';
++import { getTooltip, showTooltipOnCoordinate } from '../component/Tooltip/tooltipTestHelpers';
++import { mockGetBoundingClientRect } from '../helper/mockGetBoundingClientRect';
++
++describe('ScatterChart tooltip isolation with multiple series', () => {
++  const alphaPoints = [
++    { pointId: 'alpha-1', series: 'Alpha', x: 11, y: 17, z: 31 },
++    { pointId: 'alpha-2', series: 'Alpha', x: 23, y: 29, z: 37 },
++  ];
++
++  const betaPoints = [
++    { pointId: 'beta-1', series: 'Beta', x: 61, y: 67, z: 71 },
++    { pointId: 'beta-2', series: 'Beta', x: 79, y: 83, z: 89 },
++  ];
++
++  describe('hover trigger', () => {
++    it('should only show tooltip data for the hovered series', () => {
++      mockGetBoundingClientRect({ width: 400, height: 400 });
++
++      const { container } = render(
++        <ScatterChart width={400} height={400} margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
++          <XAxis type="number" dataKey="x" name="X" domain={[0, 100]} />
++          <YAxis type="number" dataKey="y" name="Y" domain={[0, 100]} />
++          <ZAxis type="number" dataKey="z" name="Z" range={[0, 100]} />
++          <Tooltip isAnimationActive={false} />
++          <Scatter name="Alpha" data={alphaPoints} fill="#2563eb" />
++          <Scatter name="Beta" data={betaPoints} fill="#c2410c" />
++        </ScatterChart>,
++      );
++
++      // Hover on alpha-1 (first symbol)
++      const symbols = container.querySelectorAll('.recharts-scatter-symbol .recharts-symbols');
++      fireEvent.mouseEnter(symbols[0]);
++
++      const tooltip = getTooltip(container);
++      
++      // Tooltip should only contain Alpha data, not Beta data
++      expect(tooltip.textContent).not.toContain('Beta');
++      expect(tooltip.textContent).toContain('Alpha');
++      expect(tooltip.textContent).toContain('11'); // x value of alpha-1
++      expect(tooltip.textContent).toContain('17'); // y value of alpha-1
++      expect(tooltip.textContent).toContain('31'); // z value of alpha-1
++    });
++
++    it('should only show tooltip data for the second hovered series', () => {
++      mockGetBoundingClientRect({ width: 400, height: 400 });
++
++      const { container } = render(
++        <ScatterChart width={400} height={400} margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
++          <XAxis type="number" dataKey="x" name="X" domain={[0, 100]} />
++          <YAxis type="number" dataKey="y" name="Y" domain={[0, 100]} />
++          <ZAxis type="number" dataKey="z" name="Z" range={[0, 100]} />
++          <Tooltip isAnimationActive={false} />
++          <Scatter name="Alpha" data={alphaPoints} fill="#2563eb" />
++          <Scatter name="Beta" data={betaPoints} fill="#c2410c" />
++        </ScatterChart>,
++      );
++
++      // Hover on beta-1 (third symbol)
++      const symbols = container.querySelectorAll('.recharts-scatter-symbol .recharts-symbols');
++      fireEvent.mouseEnter(symbols[2]);
++
++      const tooltip = getTooltip(container);
++      
++      // Tooltip should only contain Beta data, not Alpha data
++      expect(tooltip.textContent).not.toContain('Alpha');
++      expect(tooltip.textContent).toContain('Beta');
++      expect(tooltip.textContent).toContain('61'); // x value of beta-1
++      expect(tooltip.textContent).toContain('67'); // y value of beta-1
++      expect(tooltip.textContent).toContain('71'); // z value of beta-1
++    });
++  });
++
++  describe('click trigger', () => {
++    it('should only show tooltip data for the clicked series', () => {
++      mockGetBoundingClientRect({ width: 400, height: 400 });
++
++      const { container } = render(
++        <ScatterChart width={400} height={400} margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
++          <XAxis type="number" dataKey="x" name="X" domain={[0, 100]} />
++          <YAxis type="number" dataKey="y" name="Y" domain={[0, 100]} />
++          <ZAxis type="number" dataKey="z" name="Z" range={[0, 100]} />
++          <Tooltip trigger="click" isAnimationActive={false} />
++          <Scatter name="Alpha" data={alphaPoints} fill="#2563eb" />
++          <Scatter name="Beta" data={betaPoints} fill="#c2410c" />
++        </ScatterChart>,
++      );
++
++      // Click on alpha-1 (first symbol)
++      const symbols = container.querySelectorAll('.recharts-scatter-symbol .recharts-symbols');
++      fireEvent.click(symbols[0]);
++
++      const tooltip = getTooltip(container);
++      
++      // Tooltip should only contain Alpha data, not Beta data
++      expect(tooltip.textContent).not.toContain('Beta');
++      expect(tooltip.textContent).toContain('Alpha');
++      expect(tooltip.textContent).toContain('11'); // x value of alpha-1
++      expect(tooltip.textContent).toContain('17'); // y value of alpha-1
++      expect(tooltip.textContent).toContain('31'); // z value of alpha-1
++    });
++
++    it('should only show tooltip data for the second clicked series', () => {
++      mockGetBoundingClientRect({ width: 400, height: 400 });
++
++      const { container } = render(
++        <ScatterChart width={400} height={400} margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
++          <XAxis type="number" dataKey="x" name="X" domain={[0, 100]} />
++          <YAxis type="number" dataKey="y" name="Y" domain={[0, 100]} />
++          <ZAxis type="number" dataKey="z" name="Z" range={[0, 100]} />
++          <Tooltip trigger="click" isAnimationActive={false} />
++          <Scatter name="Alpha" data={alphaPoints} fill="#2563eb" />
++          <Scatter name="Beta" data={betaPoints} fill="#c2410c" />
++        </ScatterChart>,
++      );
++
++      // Click on beta-1 (third symbol)
++      const symbols = container.querySelectorAll('.recharts-scatter-symbol .recharts-symbols');
++      fireEvent.click(symbols[2]);
++
++      const tooltip = getTooltip(container);
++      
++      // Tooltip should only contain Beta data, not Alpha data
++      expect(tooltip.textContent).not.toContain('Alpha');
++      expect(tooltip.textContent).toContain('Beta');
++      expect(tooltip.textContent).toContain('61'); // x value of beta-1
++      expect(tooltip.textContent).toContain('67'); // y value of beta-1
++      expect(tooltip.textContent).toContain('71'); // z value of beta-1
++    });
++  });
++
++  describe('reversed series order', () => {
++    it('should only show tooltip data for the hovered series when order is reversed', () => {
++      mockGetBoundingClientRect({ width: 400, height: 400 });
++
++      const { container } = render(
++        <ScatterChart width={400} height={400} margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
++          <XAxis type="number" dataKey="x" name="X" domain={[0, 100]} />
++          <YAxis type="number" dataKey="y" name="Y" domain={[0, 100]} />
++          <ZAxis type="number" dataKey="z" name="Z" range={[0, 100]} />
++          <Tooltip isAnimationActive={false} />
++          <Scatter name="Beta" data={betaPoints} fill="#c2410c" />
++          <Scatter name="Alpha" data={alphaPoints} fill="#2563eb" />
++        </ScatterChart>,
++      );
++
++      // Hover on alpha-1 (third symbol when reversed)
++      const symbols = container.querySelectorAll('.recharts-scatter-symbol .recharts-symbols');
++      fireEvent.mouseEnter(symbols[2]);
++
++      const tooltip = getTooltip(container);
++      
++      // Tooltip should only contain Alpha data, not Beta data
++      expect(tooltip.textContent).not.toContain('Beta');
++      expect(tooltip.textContent).toContain('Alpha');
++      expect(tooltip.textContent).toContain('11'); // x value of alpha-1
++    });
++
++    it('should only show tooltip data for the second hovered series when order is reversed', () => {
++      mockGetBoundingClientRect({ width: 400, height: 400 });
++
++      const { container } = render(
++        <ScatterChart width={400} height={400} margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
++          <XAxis type="number" dataKey="x" name="X" domain={[0, 100]} />
++          <YAxis type="number" dataKey="y" name="Y" domain={[0, 100]} />
++          <ZAxis type="number" dataKey="z" name="Z" range={[0, 100]} />
++          <Tooltip isAnimationActive={false} />
++          <Scatter name="Beta" data={betaPoints} fill="#c2410c" />
++          <Scatter name="Alpha" data={alphaPoints} fill="#2563eb" />
++        </ScatterChart>,
++      );
++
++      // Hover on beta-1 (first symbol when reversed)
++      const symbols = container.querySelectorAll('.recharts-scatter-symbol .recharts-symbols');
++      fireEvent.mouseEnter(symbols[0]);
++
++      const tooltip = getTooltip(container);
++      
++      // Tooltip should only contain Beta data, not Alpha data
++      expect(tooltip.textContent).not.toContain('Alpha');
++      expect(tooltip.textContent).toContain('Beta');
++      expect(tooltip.textContent).toContain('61'); // x value of beta-1
++    });
++  });
++});

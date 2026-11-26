@@ -18,7 +18,7 @@
 
 ## 3. Preserve failures and distinguish their causes
 
-- Eighteen preserved task attempts have no accepted local coding-agent patch: unsubmitted workspaces, a test-only submission that failed independent checks, local transport errors, execution limits and a command-format failure are preserved.
+- Nineteen preserved fresh task attempts have no accepted local coding-agent submission; the latest candidate passes browser checks but needs regression/type corrections: unsubmitted workspaces, a test-only submission that failed independent checks, local transport errors, execution limits and a command-format failure are preserved.
 - Model, protocol, image, context or budgets differ across settings. These are not repeated frozen trials or a controlled comparison.
 - A mixed UTC/monotonic budget was a confirmed runner integration problem. Its cause was corrected before new attempts; original outcomes and both clocks remain visible. The cause of the underlying clock disagreement is unknown.
 - Actual tool-context qualification proves readback and literal transfer across model rounds; it does not establish repair capability.
@@ -75,3 +75,26 @@ Local inference has model, memory, energy and maintenance costs. This demonstrat
 | Native output limit became SDK stop | A truncated answer could appear complete to the harness | Preserve native termination metadata and test the one-token limit path | RECOVERY-015; qualification 4b6646b3 |
 | Fixed runner checks worked while the adapter disabled source commands | The model guessed or loaded whole files instead of inspecting targeted runtime/source evidence | Qualify the agent's own bounded command path | RECOVERY-014/015; actual unittest command trace |
 | A nonempty diff had no effective filtering change | Patch production could be mistaken for successful repair | Keep submission, public behavior, independent acceptance and review separate | Attempt de1a7d89, 16 public failures |
+
+
+| Continuation learning | User impact | Improvement opportunity | Evidence |
+| --- | --- | --- | --- |
+| A behaviorally successful patch has six invalid tooltip-name expectations | Browser success alone cannot support readiness | Assert exact selected coordinate rows and unrelated-data exclusion; require candidate-green/baseline-red | Parent f1d370ef diagnostic; RECOVERY-021 |
+| Coordinate.index is absent from the source type | A passing visual test can conceal a compile defect | Inspect actual public types and validate introduced diagnostics separately | Public Coordinate definition; coding continuation |
+| A bounded session exhausts context after creating useful work | Restarting discards progress or obscures assistance | Preserve the exact patch and use an explicitly labelled continuation with input hash | Continuation 217e0ce3; immutable parent export |
+
+
+## Completed local-model demonstration
+
+- Assisted continuation `20261126T183822Z-217e0ce3` restores the model's own captured work, corrects regression/type handling, and explicitly submits. This is not a fresh one-shot task evaluation. Nineteen earlier fresh attempts stay visible.
+- Independent verification: 16 public + 52 held-out browser assertions, six new regressions green on candidate/red on baseline, and 39 neighboring tests green.
+- Fresh local agent review: valid ready_for_human_review recommendation, no blocking findings, 7 model calls / 243.749 seconds. The review model inspected public types/source and relied on supplied unit evidence; it did not independently rerun unit tests.
+- Broader validation: all 4,583 candidate unit tests pass (baseline 4,577), zero failures. Both have 12 skipped cases and two todos. Source type diagnostics are unchanged at 11 with upstream locked type packages; full CI is not green or claimed.
+- One Chromium SIGSEGV delayed verification; unchanged retry passed. This is implementation-environment friction, distinct from coding performance.
+- Remaining human work: inspect coordinate collisions/overlapping series, review code quality and upstream dependency/build compatibility, then decide whether to accept the patch. No upstream action taken.
+
+| Observed friction | User impact | Improvement opportunity | Evidence |
+| --- | --- | --- | --- |
+| A verifier browser can crash after coding succeeds | An infrastructure failure interrupts acceptance | Restart from immutable submitted source; retain original failure and unchanged retry | RECOVERY-022/023; verification_attempts |
+| Minimal task dependencies omit upstream type packages | Compiler errors can be misattributed to a patch | Recheck with locked upstream types and compare baseline/candidate diagnostics | typecheck-comparison.json; supplemental-validation.json |
+| A reviewer recommends readiness after narrow source inspection | A passed model review can look more comprehensive than it is | Display actual commands, supplied versus performed checks and limitations beside acceptance | Fresh review trace and JSON; notebook dashboard |

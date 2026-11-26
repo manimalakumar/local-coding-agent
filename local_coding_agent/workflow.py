@@ -150,8 +150,9 @@ def readable_report(report, outcome, meta):
            'Patch ready for human review.' if ready else 'Patch is not ready for human review; inspect the separate statuses below.','',
            f"Attempt: `{report['attempt_id']}` · mode: live · task: `{report.get('task_version','hover-v1')}`.",'',
            f"Affected source: Recharts 3.0.2, `{report['source_commit']}`.",'',
-           '**Human approval: pending. Final Dell/NVIDIA execution: pending.** No upstream submission or publication. This is a custom SWE-bench-style evaluation, not an official SWE-bench result.','',
+           '**Human approval: pending. Tested demonstration target: Mac.** No upstream submission or publication. This is a custom SWE-bench-style evaluation, not an official SWE-bench result.','',
            '| Evidence state | Result |','| --- | --- |']
+    provenance=meta['config'].get('continuation')
     acceptance=report.get('independent_acceptance') or {}
     development=report.get('development_checks') or {}
     review=report.get('reviewer_findings') or {}
@@ -164,6 +165,8 @@ def readable_report(report, outcome, meta):
         ('Fresh review report valid',validation['valid']),
         ('Reviewer recommendation',review.get('recommendation','not available'))]:
         lines.append(f'| {key} | {value} |')
+    if provenance:
+        lines += ['', 'This is an assisted continuation, not a fresh one-shot task attempt. Parent: `'+provenance['parent_attempt']+'`; restored patch SHA-256: `'+provenance['input_patch_sha256']+'`.','']
     model=report['model'];details=model.get('details') or {}
     lines += ['', '## Local execution identity','',
               'Preparation variant: `'+meta['config'].get('preparation_variant','unassisted')+'`. Assisted settings include affected-baseline runtime observations; earlier conditions differ.','',
@@ -247,6 +250,7 @@ def export_attempt(attempt):
                review_session.get('submitted') and review.get('recommendation')=='ready_for_human_review')
     report={'attempt_id':attempt.name,'mode':'live','timestamp':datetime.now(timezone.utc).isoformat(),
             'source_commit':meta['source_commit'],'task_version':meta['config'].get('task_version','hover-v1'),'preparation_variant':meta['config'].get('preparation_variant','unassisted'),'license_provenance':meta['config'].get('license_provenance'),'model':meta['model'],'hardware':meta['hardware'],
+            'continuation':meta['config'].get('continuation'),
             'agent_submission':outcome.get('agent_submission'),
             'development_checks':outcome.get('development_checks'),
             'independent_acceptance':outcome.get('independent_acceptance'),
@@ -256,7 +260,9 @@ def export_attempt(attempt):
             'verification_seconds':outcome.get('verification_seconds'),
             'prepared_to_verified_patch_seconds':outcome.get('prepared_to_verified_patch_seconds'),
             'time_to_verified_method':'Wall time from prepared attempt timestamp through independent acceptance; includes preparation and operator gaps; unavailable when acceptance fails.',
-            'limitations':['This report describes one attempt in a preserved development sequence; no controlled comparison.','Dell/NVIDIA execution pending.','Human review pending.','Sampled server allocations can miss brief peaks.']}
+            'limitations':['This report describes one attempt in a preserved development sequence; no controlled comparison.','Mac demonstration only; Dell/NVIDIA validation is out of scope.','Human review pending.','Sampled server allocations can miss brief peaks.']}
+    if report['continuation']:
+        report['limitations'].append('Assisted continuation of a captured local-model candidate; not a fresh one-shot evaluation. Initial browser precheck measures the restored candidate, not the buggy baseline.')
     report['limitations'].append('Focused regression and neighboring checks only; full upstream CI was not run.')
     if report['freeze_audit']:
         report['limitations'].append('Terminal coding launch omitted the hash guard; unchanged inputs were audited against the prelaunch commit and the review launch enforces the recorded snapshot. See freeze-audit.json.')
