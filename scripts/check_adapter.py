@@ -46,9 +46,21 @@ try:
  entry.time.time=lambda:saved_time()+100000
  assert entry.remaining()>0
 finally:entry.time.time=saved_time
-print(json.dumps({'passed':True,'requests':entry.CALLS,'reserved_plus_measured_tokens':entry.TOKENS,'checks':['malformed tool becomes explicit format error','next response uses standard harness parser','private state retained in memory','private state excluded from serialization','marked bounded output retains beginning/end','native length-limit reason preserved'],'inference':False}))
+native_requests=entry.CALLS
+entry.CONFIG.update(tool_protocol='text',temperature=0.15)
+entry.CALLS=0;entry.TOKENS=0
+captured=[]
+def post(*args,**kwargs):
+ captured.append(kwargs['json'])
+ return Response({'message':{'content':"```bash\necho text-protocol-ok\n```"},'done':True,'prompt_eval_count':11,'eval_count':12})
+entry.requests.post=post
+text_model=entry.LocalTextModel()
+text_message=text_model.query([{'role':'user','content':'Synthetic text action'}])
+assert text_message['extra']['actions'][0]['command']=='echo text-protocol-ok'
+assert 'tools' not in captured[0] and captured[0]['options']['temperature']==0.15
+print(json.dumps({'passed':True,'native_synthetic_requests':native_requests,'text_synthetic_requests':entry.CALLS,'checks':['explicit format recovery','private state excluded from serialization','marked bounded output','native completion-limit telemetry','monotonic budget survives UTC step','supported text parser','explicit sampler and no native schema in text mode'],'inference':False}))
 """
 if __name__=='__main__':
-    image=sys.argv[1] if len(sys.argv)>1 else 'local-coding-agent:0.6.0'
+    image=sys.argv[1] if len(sys.argv)>1 else 'local-coding-agent:0.7.0'
     result=subprocess.run(['docker','run','--rm','-i','--network','none','--read-only','--cap-drop','ALL','--tmpfs','/sandbox:rw,mode=1777','--tmpfs','/tmp:rw,mode=1777',image,'python','-'],input=PROGRAM,text=True,capture_output=True,check=True)
     print(result.stdout.strip())

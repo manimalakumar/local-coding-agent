@@ -1,0 +1,12 @@
+{
+  "exit_status": "Submitted",
+  "role": "coding",
+  "session_id": "coding-160ce31cb9fa458aa9cc197460987c57",
+  "model_calls": 2,
+  "budget_output_tokens_charged": 85,
+  "elapsed_seconds": 9.169273462001001,
+  "submitted": true,
+  "budget_clock": "monotonic; upstream UTC guard disabled",
+  "utc_interval_seconds": 9.169162273406982,
+  "clock_difference_seconds": -0.00011207517491129693
+}

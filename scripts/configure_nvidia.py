@@ -14,7 +14,7 @@ if __name__=='__main__':
     metadata=model_metadata(args.model)
     thinking={'true':True,'false':False}.get(args.thinking,args.thinking)
     config={'model':args.model,'runtime':'Ollama','endpoint':'http://127.0.0.1:11434',
-        'task_version':'recharts6075-hover-click-v2','context_tokens':args.context,'image':'local-coding-agent:0.6.0',
+        'task_version':'recharts6075-hover-click-v2','context_tokens':args.context,'image':'local-coding-agent:0.7.0',
         'hardware':hardware['nvidia_gpus']+' / '+str(hardware.get('os_version')),
         'hardware_inventory':hardware,
         'coding':{'calls':96,'output_tokens':96000,'response_tokens':4096,'seconds':2400,'tool_seconds':180},

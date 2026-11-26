@@ -58,7 +58,7 @@ def model_metadata(model):
     if 'tools' not in show.get('capabilities',[]):raise RuntimeError('Selected model does not declare tool use.')
     return {'model':model,'digest':item['digest'],'size_bytes':item['size'],
             'details':item.get('details'),'capabilities':show.get('capabilities'),
-            'license':show.get('license','')[:160], 'runtime_version':local_json('/api/version').get('version')}
+            'parameters':show.get('parameters'),'license':show.get('license','')[:160], 'runtime_version':local_json('/api/version').get('version')}
 
 
 def create_attempt(config=None):
@@ -104,7 +104,8 @@ def build_payload(attempt,role,source=None,handoff=None):
     config={'attempt_id':meta['attempt_id'],'session_id':role+'-'+uuid.uuid4().hex,
             'role':role,'model':meta['config']['model'],'budgets':meta['config'][role],
             'context_tokens':meta['config']['context_tokens']}
-    if 'thinking' in meta['config']:config['thinking']=meta['config']['thinking']
+    for key in ['thinking','temperature','tool_protocol']:
+        if key in meta['config']:config[key]=meta['config'][key]
     write(payload/'config.json',config)
     if role=='coding':instructions=(ROOT/'task/issue.md').read_text()
     else:

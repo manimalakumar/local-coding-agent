@@ -89,7 +89,7 @@ Read-only reuse of patterns from `manimalakumar/coding-agent-inference` and `man
 ## Transport contracts and realized versions
 
 ```sh
-uv run python scripts/check_adapter.py local-coding-agent:0.6.0
+uv run python scripts/check_adapter.py local-coding-agent:0.7.0
 uv run python scripts/versions.py --output evidence/component-versions.json
 uv run python scripts/audit_public.py
 uv run python scripts/package_project.py
@@ -110,3 +110,5 @@ The runner rejects reuse of an already attempted role before overwriting any rec
 Execution budgets use one monotonic clock; the overlapping harness UTC guard is disabled. UTC remains provenance, and both intervals are displayed. A discrepancy greater than two seconds is flagged. Earlier runs with clock disagreement remain preserved and must not be used as clean latency measurements. The cause of their disagreement is unknown.
 
 On the Mac, an active role temporarily requests idle-sleep prevention with `caffeinate -i`; the controller ends that process after capture/cleanup. Global power settings stay unchanged. Actual assertion startup/cleanup status is recorded. This does not prevent explicit user sleep or prove why an earlier clock differed. Linux skips this Mac-specific utility.
+
+The current setting uses mini-SWE-agent’s supported text-action parser with one bash code block per response, direct local Ollama transport, and the selected model’s published temperature 0.15. Native-protocol records remain labeled separately. No parser/model switch occurs after a live failure. Public traces retain executed commands/results rather than raw assistant text.

@@ -22,6 +22,7 @@ from minisweagent.exceptions import FormatError
 from minisweagent.agents.default import DefaultAgent
 from minisweagent.environments.local import LocalEnvironment
 from minisweagent.models.openrouter_model import OpenRouterModel
+from minisweagent.models.openrouter_textbased_model import OpenRouterTextbasedModel,OpenRouterTextbasedModelConfig
 from minisweagent.models.utils.actions_toolcall import BASH_TOOL
 import requests
 
@@ -81,12 +82,14 @@ class LocalNativeModel(OpenRouterModel):
             if m['role']=='tool':m['tool_name']='bash'
             native.append(m)
         emit('model_request',call=CALLS,model=CONFIG['model'],wall_seconds_remaining=round(wall_left,3),message_count=len(native),
-             prior_tool_results=sum(m['role']=='tool' for m in native),
+             prior_tool_results=sum(m['role']=='tool' or (m['role']=='user' and str(m.get('content','')).startswith('<returncode>')) for m in native),tool_protocol=CONFIG.get('tool_protocol','native'),
              context_sha256=hashlib.sha256(json.dumps(native,sort_keys=True).encode()).hexdigest(),
              output_cap=cap)
         before=time.monotonic();first=None;first_model_chunk=None;content='';private_thinking='';toolcalls=[];final={}
-        payload={'model':CONFIG['model'],'messages':native,'tools':[BASH_TOOL],
+        payload={'model':CONFIG['model'],'messages':native,
                  'stream':True,'keep_alive':'30m','options':{'temperature':0,'num_ctx':CONFIG.get('context_tokens',32768),'num_predict':cap}}
+        if CONFIG.get('tool_protocol','native')=='native':payload['tools']=[BASH_TOOL]
+        if CONFIG.get('temperature') is not None:payload['options']['temperature']=CONFIG['temperature']
         if CONFIG.get('thinking') is not None:payload['think']=CONFIG['thinking']
         try:
             with requests.post(self._api_url,json=payload,
@@ -131,6 +134,15 @@ class LocalNativeModel(OpenRouterModel):
                               'finish_reason':'length' if final.get('done_reason')=='length' else ('tool_calls' if calls else 'stop')}],'usage':usage}
 
     def _calculate_cost(self,response):return {'cost':0.0}  # Harness bookkeeping; not a hardware cost claim.
+
+
+class LocalTextModel(LocalNativeModel):
+    """Same local transport and harness, using the supported text-action parser."""
+    def __init__(self):
+        super().__init__()
+        self.config=OpenRouterTextbasedModelConfig(**self.config.model_dump(),action_regex=r"```bash\s*\n(.*?)\n```")
+    _parse_actions=OpenRouterTextbasedModel._parse_actions
+    format_observation_messages=OpenRouterTextbasedModel.format_observation_messages
 
 
 def bounded_output(value, limit=18000):
@@ -179,12 +191,14 @@ def timeout(signum,frame):raise BudgetStop('monotonic_execution_budget_exhausted
 def main():
     signal.signal(signal.SIGALRM,timeout)
     signal.alarm(CONFIG['budgets']['seconds'])
-    model=LocalNativeModel()
+    protocol=CONFIG.get('tool_protocol','native')
+    model=LocalTextModel() if protocol=='text' else LocalNativeModel()
+    format_instruction=('Act using exactly one bash code block per response: ```bash followed by a newline, a shell command, a newline and closing triple backticks. Include only concise observable action summaries outside the block.' if protocol=='text' else 'Use the bash tool to act. Every response must contain a bash tool call.')
     env=RecordedEnvironment(cwd='/sandbox/source',timeout=CONFIG['budgets']['tool_seconds'])
     instructions=Path('/sandbox/instructions.md').read_text()
     agent=ObservableAgent(model,env,system_template=(
         'You are a local {{ role }} agent working inside an OpenShell sandbox. '
-        'Use the bash tool to act. Every response must contain a bash tool call. '
+        '{{ protocol_instruction }} '
         'Give concise observable summaries; do not provide private reasoning. '
         'Network access is restricted to local inference. Do not seek upstream fixes. '
         'The source checkout is /sandbox/source; output belongs in /sandbox/out. '
@@ -196,7 +210,7 @@ def main():
     result={}
     try:
         emit('session_start',session_id=CONFIG['session_id'],role_instructions_sha256=hashlib.sha256(instructions.encode()).hexdigest())
-        result=agent.run(instructions,role=CONFIG['role'],budgets=CONFIG['budgets'])
+        result=agent.run(instructions,role=CONFIG['role'],budgets=CONFIG['budgets'],protocol_instruction=format_instruction)
     except BaseException as exc:
         result={'exit_status':type(exc).__name__,'submission':'','error':str(exc)}
     finally:

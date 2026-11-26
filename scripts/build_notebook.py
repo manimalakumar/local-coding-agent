@@ -37,7 +37,7 @@ from local_coding_agent.notebook import Tutorial
 lab = Tutorial(MODE, REPLAY_ATTEMPT if MODE == "replay" else None, config_path=CONFIG_PATH)''')
 md('''## 2. Architecture and execution boundaries
 
-mini-SWE-agent is the single harness. Its standard loop and bash-tool protocol run **inside** an OpenShell-managed Linux workload, alongside the code-execution tools. Ollama serves a pinned local model on the host. OpenShell permits only the required native inference paths for the Python executable.
+mini-SWE-agent is the single harness. Its standard loop and selected text-command parser run **inside** an OpenShell-managed Linux workload, alongside the code-execution tools. Ollama serves a pinned local model on the host. OpenShell permits only the required native inference paths for the Python executable.
 
 The coding checkout is writable and disposable. The reviewer gets a separately built sandbox, read-only submitted source and a controlled handoff. A deterministic trusted verifier runs outside both editable workspaces. Fixed-release code, hidden verification cases and personal files are not agent inputs.
 
@@ -45,7 +45,7 @@ Chromium uses a fresh process and profile with a tested single-process configura
 code('lab.architecture()')
 md('''## 3. Environment readiness and setup
 
-Tested Mac: M4 Pro, 14 CPU cores, 20 GPU cores, 48 GB unified memory. The current development configuration uses Devstral Small 2 24B Q4_K_M through Ollama 0.40.5 with its GGML runner, with context limited to 64K. Earlier Qwen3-Coder, gpt-oss and Qwen3.5 failures remain preserved; each attempt has its own exact configuration and outcome. OpenShell 0.1.10 and mini-SWE-agent 2.4.6 are pinned. Exact image, model and dependency identities accompany each attempt.
+Tested Mac: M4 Pro, 14 CPU cores, 20 GPU cores, 48 GB unified memory. The current development configuration uses Devstral Small 2 24B Q4_K_M through Ollama 0.40.5 with its GGML runner, with context limited to 64K. The current setting selects the supported text-command parser and the checkpoint’s published temperature 0.15; historical native-protocol settings remain separate. Earlier Qwen3-Coder, gpt-oss and Qwen3.5 failures remain preserved; each attempt has its own exact configuration and outcome. OpenShell 0.1.10 and mini-SWE-agent 2.4.6 are pinned. Exact image, model and dependency identities accompany each attempt.
 
 From a terminal in this project, create the project environment and run trusted setup:
 
@@ -107,7 +107,7 @@ Review original source data, expected mapping, browser behavior, patch diff and 
 code('lab.dashboard()')
 md('''## 11. Inference measurements and interpretation
 
-The native local transport records request latency, available input/output token counts, model-call count and server timing fields, including model load when reported. Client time to first content/tool chunk is not necessarily decoder time to first token. End-to-end session duration includes tools; setup is reported separately. Failed attempts remain in the record.
+The direct local transport records request latency, available input/output token counts, model-call count and server timing fields, including model load when reported. Client time to first content/tool chunk is not necessarily decoder time to first token. End-to-end session duration includes tools; setup is reported separately. Failed attempts remain in the record.
 
 Ollama allocation samples are taken about once per second. On the Mac, CPU and GPU share physical memory; this is **server-reported allocation, not peak physical RSS or dedicated VRAM**. Sampling may miss brief peaks. Missing measurements stay unavailable.
 
