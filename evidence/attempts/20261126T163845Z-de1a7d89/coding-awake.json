@@ -1,0 +1,7 @@
+{
+  "method": "temporary caffeinate -i assertion scoped to this role",
+  "started": true,
+  "global_power_settings_changed": false,
+  "ended": true,
+  "exit_code": -15
+}

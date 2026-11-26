@@ -1,0 +1,50 @@
+{
+  "agent_submission": {
+    "submitted": false,
+    "exit_status": "local_provider_error",
+    "role": "coding",
+    "session_id": "coding-24b2cd7cbacf4af0ac64b358abf322a4",
+    "model_calls": 3,
+    "budget_output_tokens_charged": 12288,
+    "elapsed_seconds": 1400.9296758490018,
+    "harness": "aider",
+    "harness_version": "0.86.2"
+  },
+  "changed_files": [
+    "src/state/selectors/combiners/combineTooltipPayloadConfigurations.ts",
+    "src/state/selectors/selectors.ts"
+  ],
+  "patch_sha256": "40d42fbf5285de79d114de02e2fa65118e06c41dda4f4f2753d89970f04ceecd",
+  "human_review": "pending",
+  "patch_scope_valid": true,
+  "independent_acceptance": {
+    "passed": false,
+    "status": "not_run_unsubmitted_workspace"
+  },
+  "development_checks": {
+    "agent_record": {
+      "checks": 16,
+      "passed": false,
+      "failures": [
+        "Unrelated series data on alpha-1 (forward)",
+        "Unrelated series data on alpha-2 (forward)",
+        "Unrelated series data on beta-1 (forward)",
+        "Unrelated series data on beta-2 (forward)",
+        "Unrelated series data on beta-1 (reverse)",
+        "Unrelated series data on beta-2 (reverse)",
+        "Unrelated series data on alpha-1 (reverse)",
+        "Unrelated series data on alpha-2 (reverse)",
+        "Unrelated series data on alpha-1 (forward)",
+        "Unrelated series data on alpha-2 (forward)",
+        "Unrelated series data on beta-1 (forward)",
+        "Unrelated series data on beta-2 (forward)",
+        "Unrelated series data on beta-1 (reverse)",
+        "Unrelated series data on beta-2 (reverse)",
+        "Unrelated series data on alpha-1 (reverse)",
+        "Unrelated series data on alpha-2 (reverse)"
+      ]
+    },
+    "trusted_browser_recheck": null,
+    "trusted_regression_run": null
+  }
+}

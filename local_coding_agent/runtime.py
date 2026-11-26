@@ -129,7 +129,7 @@ def build_payload(attempt,role,source=None,handoff=None):
     config={'attempt_id':meta['attempt_id'],'session_id':role+'-'+uuid.uuid4().hex,
             'role':role,'model':meta['config']['model'],'budgets':meta['config'][role],
             'context_tokens':meta['config']['context_tokens']}
-    for key in ['thinking','temperature','tool_protocol','harness','qualification','editable_files','per_call_seconds']:
+    for key in ['thinking','temperature','tool_protocol','harness','qualification','editable_files','per_call_seconds','qualification_serving_probe']:
         if key in meta['config']:config[key]=meta['config'][key]
     write(payload/'config.json',config)
     if role=='coding':instructions=meta['config'].get('qualification_instructions') or (ROOT/'task/issue.md').read_text()

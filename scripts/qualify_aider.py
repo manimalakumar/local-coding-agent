@@ -12,14 +12,14 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from local_coding_agent.runtime import ROOT,create_attempt,freeze_attempt,run_session,run,write
 def main():
     cfg={'harness':'aider','model':'qwen3-coder:30b','runtime':'Ollama','endpoint':'http://127.0.0.1:11434',
-         'context_tokens':32768,'image':'local-coding-agent:aider-0.1.6','thinking':False,'per_call_seconds':600,
-         'qualification':True,'editable_files':['formatter.py','totals.py'],
+         'context_tokens':32768,'image':'local-coding-agent:aider-0.1.7','thinking':False,'per_call_seconds':600,
+         'qualification':True,'qualification_serving_probe':True,'editable_files':['formatter.py','totals.py'],
          'coding':{'calls':8,'output_tokens':24000,'response_tokens':4096,'seconds':300,'tool_seconds':60},
          'review':{'calls':8,'output_tokens':24000,'response_tokens':4096,'seconds':300,'tool_seconds':60}}
     marker=secrets.token_hex(8)
     cfg['qualification_instructions']=('Synthetic harness qualification, not the real defect task. '
      'Fix both formatter.py and totals.py to pass the visible unittest tests. '
-     'Use actual SEARCH/REPLACE edits. Preserve the public tests. '
+     'Use actual SEARCH/REPLACE edits. Preserve the public tests. After editing, include a fenced bash block containing exactly python3 -m unittest -v so your own command runs the tests. '
      'Remember this session_marker for your final report: '+marker)
     a=create_attempt(cfg)
     m=json.loads((a/'attempt.json').read_text());m['classification']='trusted_preparation_not_task_attempt';write(a/'attempt.json',m)
@@ -60,7 +60,9 @@ def main():
         'submitted':session.get('submitted') is True}
     execution=json.loads((a/'coding-execution.json').read_text())
     result['clean_execution']=execution['exit_code']==0 and bool(events) and events[-1]['event']=='session_end'
-    result['passed']=all([result['clean_execution'],result['context_marker_retained'],len(modified)==2,result['public_tests_unchanged'],
+    result['agent_test_command_passed']=any(e['command']==['/bin/bash','-lc','python3 -m unittest -v'] and e['exit_code']==0 for e in checks)
+    result['native_length_signal_verified']=any(e['event']=='serving_probe_passed' for e in events)
+    result['passed']=all([result['agent_test_command_passed'],result['native_length_signal_verified'],result['clean_execution'],result['context_marker_retained'],len(modified)==2,result['public_tests_unchanged'],
                            result['baseline_red'],result['candidate_green'],result['submitted']])
     write(a/'qualification-result.json',result)
     print((a/'qualification-result.json').read_text())

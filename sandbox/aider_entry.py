@@ -19,6 +19,9 @@ CALLS = 0
 TOKENS = 0
 PHASE = 'setup'
 CONFIG = {}
+LATEST_NATIVE = {}
+AGENT_COMMANDS = 0
+AGENT_EVIDENCE = set()
 
 
 class BudgetStop(BaseException):
@@ -46,15 +49,38 @@ def clean(text):
 
 def command(args, seconds=180):
     emit('command_start', command=args)
+    process=subprocess.Popen(args,cwd='/sandbox/source',stdout=subprocess.PIPE,
+                             stderr=subprocess.PIPE,text=True,start_new_session=True)
     try:
-        result = subprocess.run(args, cwd='/sandbox/source', capture_output=True,
-                                text=True, timeout=min(seconds, remaining()))
-        output = (result.stdout+'\n'+result.stderr)[-16000:]
-        code = result.returncode
+        stdout,stderr=process.communicate(timeout=min(seconds,remaining()))
+        code=process.returncode
     except subprocess.TimeoutExpired:
-        code, output = 124, 'Command exceeded its declared time limit.'
-    emit('command_result', command=args, exit_code=code, output=output)
-    return code, output
+        os.killpg(process.pid,signal.SIGKILL)
+        stdout,stderr=process.communicate()
+        code=124
+        stderr+='\nCommand exceeded its declared time limit.'
+    output=(stdout+'\n'+stderr)[-8000:]
+    emit('command_result',command=args,exit_code=code,output=output,
+         output_truncated=len(stdout)+len(stderr)>8000)
+    return code,output
+
+
+def native_metadata(details):
+    raw=details.get('original_response')
+    try:body=json.loads(raw) if isinstance(raw,str) else raw
+    except (ValueError,TypeError):return {}
+    if not isinstance(body,dict):return {}
+    return {k:body[k] for k in ['done_reason','total_duration','load_duration',
+             'prompt_eval_duration','eval_duration','prompt_eval_count','eval_count']
+            if k in body}
+
+
+def agent_shell(command_text, error_print=None, cwd=None, **kwargs):
+    global AGENT_COMMANDS
+    AGENT_COMMANDS+=1
+    code,output=command(['/bin/bash','-lc',command_text],CONFIG['budgets'].get('tool_seconds',180))
+    AGENT_EVIDENCE.add(hashlib.sha256((command_text+str(code)+output).encode()).hexdigest())
+    return code,output+'\n[command exit '+str(code)+']'
 
 
 def remaining():
@@ -108,6 +134,13 @@ def main():
     from aider.coders import Coder
     from aider.io import InputOutput
     import litellm
+    from litellm.integrations.custom_logger import CustomLogger
+    import aider.coders.base_coder as base_coder
+    base_coder.run_cmd=agent_shell
+    class NativeMetadata(CustomLogger):
+        def log_post_api_call(self,kwargs,response_obj,start_time,end_time):
+            LATEST_NATIVE.update(native_metadata(kwargs))
+    litellm.input_callback.append(NativeMetadata())
     litellm.suppress_debug_info=True
 
     class LocalModel(Model):
@@ -118,33 +151,42 @@ def main():
         def send_completion(self,messages,functions,stream,temperature=None):
             global CALLS,TOKENS
             budget=CONFIG['budgets']
+            cap=1 if PHASE=='serving_probe' else (min(budget['response_tokens'],2048) if PHASE=='report' else budget['response_tokens'])
+            if PHASE in ['implementation','review'] and remaining()<185:
+                raise BudgetStop('report_reserve')
             if CALLS>=budget['calls'] or remaining()<5 or TOKENS>=budget['output_tokens']:
                 raise BudgetStop('model_budget')
             if functions:
                 raise BudgetStop('unexpected_function_protocol')
             estimated=self.token_count(messages)
-            check_context(estimated,budget['response_tokens'],CONFIG['context_tokens'])
+            check_context(estimated,cap,CONFIG['context_tokens'])
             CALLS+=1
             emit('model_request',call=CALLS,phase=PHASE,message_count=len(messages),
                  context_sha256=hashlib.sha256(json.dumps(messages,sort_keys=True).encode()).hexdigest(),
-                 stream=False,thinking=CONFIG.get('thinking',False),temperature=CONFIG.get('temperature',0))
+                 stream=False,thinking=CONFIG.get('thinking',False),temperature=CONFIG.get('temperature',0),response_token_limit=cap)
             before=time.monotonic()
-            self.extra_params.update(timeout=min(remaining(),CONFIG.get('per_call_seconds',600)),num_retries=0)
+            LATEST_NATIVE.clear()
+            self.extra_params.update(max_tokens=cap,timeout=min(remaining()-(180 if PHASE in ['implementation','review'] else 0),CONFIG.get('per_call_seconds',900)),num_retries=0)
             try:
                 key,response=super().send_completion(messages,None,False,CONFIG.get('temperature',0))
             except Exception as exc:
-                TOKENS+=budget['response_tokens']
-                emit('model_error',call=CALLS,error_type=type(exc).__name__,cause_type=type(exc.__cause__).__name__ if exc.__cause__ else None,latency_seconds=time.monotonic()-before,unmeasured_output_reservation=budget['response_tokens'])
+                TOKENS+=cap
+                emit('model_error',call=CALLS,error_type=type(exc).__name__,cause_type=type(exc.__cause__).__name__ if exc.__cause__ else None,latency_seconds=time.monotonic()-before,unmeasured_output_reservation=cap)
                 raise BudgetStop('local_provider_error')
             usage=response.usage
             output=getattr(usage,'completion_tokens',None)
-            TOKENS+=output if isinstance(output,int) else budget['response_tokens']
+            TOKENS+=output if isinstance(output,int) else cap
+            reported_finish=[c.finish_reason for c in response.choices]
+            if LATEST_NATIVE.get('done_reason')=='length':
+                for choice in response.choices:choice.finish_reason='length'
             emit('model_response',call=CALLS,phase=PHASE,latency_seconds=time.monotonic()-before,
                  usage=dict(prompt_tokens=getattr(usage,'prompt_tokens',None),completion_tokens=output),
                  answer_chars=sum(len(clean(c.message.content)) for c in response.choices),
                  search_blocks=sum(clean(c.message.content).count('<<<<<<< SEARCH') for c in response.choices),
                  tool_call_count=sum(len(getattr(c.message,'tool_calls',None) or []) for c in response.choices),
-                 finish_reasons=[c.finish_reason for c in response.choices],
+                 finish_reasons=[c.finish_reason for c in response.choices],sdk_finish_reasons=reported_finish,
+                 native_done_reason=LATEST_NATIVE.get('done_reason'),
+                 native_timings_ns={k:LATEST_NATIVE.get(k) for k in ['total_duration','load_duration','prompt_eval_duration','eval_duration']},
                  ttft_seconds=None,ttft_note='Unavailable in non-streaming Aider transport.')
             if any(getattr(c.message,'tool_calls',None) for c in response.choices):
                 raise BudgetStop('unexpected_model_tool_protocol')
@@ -161,6 +203,11 @@ def main():
             emit('harness_error',message=clean(' '.join(map(str,args)))[:1200])
         def tool_warning(self,*args,**kwargs):
             emit('harness_warning',message=clean(' '.join(map(str,args)))[:1200])
+        def confirm_ask(self,question,*args,**kwargs):
+            if question in ['Run shell command?','Run shell commands?']:
+                emit('command_authorization',scope='Previously authorized disposable OpenShell workload; bounded execution wrapper')
+                return True
+            return super().confirm_ask(question,*args,**kwargs)
         def read_text(self,filename,*args,**kwargs):
             emit('file_read',path=str(filename))
             return super().read_text(filename,*args,**kwargs)
@@ -172,6 +219,7 @@ def main():
     result={'submitted':False,'exit_status':'Incomplete'}
     emit('session_start',session_id=CONFIG['session_id'],harness='aider',version='0.86.2')
     signal.signal(signal.SIGALRM,lambda *_: (_ for _ in ()).throw(BudgetStop('wall_time')))
+    signal.signal(signal.SIGTERM,lambda *_: (_ for _ in ()).throw(BudgetStop('controller_terminated')))
     signal.alarm(CONFIG['budgets']['seconds'])
     try:
         # Suppress library console/history output, including optional reasoning renderers.
@@ -186,6 +234,12 @@ def main():
             interaction=QuietIO(yes=True,pretty=False,fancy_input=False,input_history_file=None,
                                 chat_history_file=None,llm_history_file=None)
             qualification=CONFIG.get('qualification',False)
+            if qualification and CONFIG.get('qualification_serving_probe'):
+                PHASE='serving_probe'
+                model.send_completion([{'role':'user','content':'List the integers from one to ten, one per line.'}],None,False,0)
+                if LATEST_NATIVE.get('done_reason')!='length':
+                    raise BudgetStop('native_length_signal_not_verified')
+                emit('serving_probe_passed',native_done_reason=LATEST_NATIVE['done_reason'],raw_content_retained=False)
             editable=CONFIG.get('editable_files',[
                 'src/cartesian/Scatter.tsx','src/context/tooltipContext.tsx',
                 'src/state/tooltipSlice.ts','src/state/selectors/combiners/combineTooltipPayloadConfigurations.ts'])
@@ -199,8 +253,8 @@ def main():
             coder=Coder.create(main_model=model,io=interaction,edit_format='ask' if CONFIG['role']=='review' else 'diff',
                 fnames=editable,read_only_fnames=readonly,auto_commits=False,dirty_commits=False,
                 add_gitignore_files=False,map_tokens=0,stream=False,auto_lint=False,auto_test=False,
-                suggest_shell_commands=False,detect_urls=False,cache_prompts=False,
-                ignore_mentions={'test/chart/ScatterChart.spec.tsx'} if CONFIG['role']=='coding' else set())
+                suggest_shell_commands=True,detect_urls=False,cache_prompts=False,
+                ignore_mentions={str(p) for directory in ['src','test'] for p in Path(directory).rglob('*') if p.is_file()})
             coder.max_reflections=2
             coder.summarize_start=lambda:None
             instructions=Path('/sandbox/instructions.md').read_text()
@@ -208,21 +262,31 @@ def main():
                 PHASE='baseline'
                 _,baseline=checks(qualification)
                 PHASE='implementation'
-                message=instructions+'\n\nActual baseline check:\n'+baseline+'\nUse Aider SEARCH/REPLACE edits. Implement source and regression now. The runner executes tests after your response. Do not emit shell tool JSON.'
+                message=instructions+'\n\nActual baseline check:\n'+baseline+'\nUse Aider SEARCH/REPLACE edits. Implement source and regression now. The runner executes tests after your response. Use fenced bash commands for bounded source searches and runtime/tests; use Aider SEARCH/REPLACE blocks for edits. Do not request whole-file chat additions; inspect short source excerpts with commands. Do not emit native tool-call JSON.'
                 stale=0
-                for turn in range(8):
-                    before=state()
-                    coder.run(with_message=message,preproc=False)
+                for turn in range(24):
+                    before=state();evidence_before=len(AGENT_EVIDENCE)
+                    try:coder.run(with_message=message,preproc=False)
+                    except BudgetStop as exc:
+                        if str(exc) not in ['context_budget','report_reserve']:raise
+                        feedback='The implementation '+str(exc)+' gate was reached. Report the current workspace honestly.'
+                        break
                     after=state()
                     emit('edit_checkpoint',round=turn+1,changed_files=[p for p in after if before.get(p)!=after[p]])
-                    passed,feedback=checks(qualification)
-                    stale=stale+1 if before==after else 0
-                    if passed or stale>=2 or CALLS>=CONFIG['budgets']['calls']-4 or remaining()<150:
+                    new_evidence=len(AGENT_EVIDENCE)-evidence_before
+                    if before!=after or qualification:
+                        passed,feedback=checks(qualification)
+                    else:
+                        passed=False
+                        feedback=('The previous answer was truncated at the output limit; return fewer complete edit blocks. ' if LATEST_NATIVE.get('done_reason')=='length' else '')+'No edits yet. Actual command results are in this session. Use bounded source queries (at most six investigation commands before your first candidate), then implement source and regression edits.'
+                    stale=stale+1 if before==after and not new_evidence else 0
+                    if passed or stale>=2 or CALLS>=CONFIG['budgets']['calls']-4 or remaining()<185:
                         break
                     message='Actual runner feedback:\n'+feedback+'\nCorrect the implementation/regression using focused edits. Do not merely describe edits.'
                 PHASE='report'
                 reporter=Coder.create(from_coder=coder,edit_format='ask',summarize_from_coder=False)
                 reporter.summarize_start=lambda:None
+                reporter.suggest_shell_commands=False
                 prompt=('Final report only: return a JSON object with submitted (true only if you explicitly submit the current workspace), '
                         'summary, checks, limitations. Include session_marker if an earlier instruction provided one. '
                         'Describe actual check results honestly. This is submission for independent verification, not acceptance.\n'+feedback)
@@ -230,9 +294,21 @@ def main():
                 PHASE='review_checks'
                 _,review_evidence=command(['/opt/venv/bin/python','/opt/task-tools/browser_check.py','--source','/sandbox/source','--output','/sandbox/out/review-development'],180)
                 PHASE='review'
-                coder.run(with_message=instructions+'\nActual public browser execution in your separate boundary:\n'+review_evidence+'\nInspect the patch and relevant source. Give concise findings; do not edit source.',preproc=False)
+                try:
+                    initial_review_commands=AGENT_COMMANDS
+                    coder.run(with_message=instructions+'\nActual public browser execution in your separate boundary:\n'+review_evidence+'\nInspect the patch and relevant source. Give concise findings; do not edit source.',preproc=False)
+                    for review_round in range(5):
+                        if remaining()<180 or AGENT_COMMANDS==initial_review_commands:break
+                        initial_review_commands=AGENT_COMMANDS
+                        commands_before=AGENT_COMMANDS
+                        coder.run(with_message='Continue the review using actual evidence; use bounded bash checks if useful. Do not edit submitted source. Give concise findings when ready.',preproc=False)
+                        if AGENT_COMMANDS==commands_before:break
+                except BudgetStop as exc:
+                    if str(exc) not in ['context_budget','report_reserve']:raise
+                    emit('review_limit',reason=str(exc))
                 PHASE='report'
                 reporter=coder
+                reporter.suggest_shell_commands=False
                 prompt=('Submit your final review as JSON only with submitted:true, findings (array of severity/file/line/explanation), '
                         'recommendation (ready_for_human_review or changes_requested), checks, limitations. '
                         'Distinguish checks you performed from supplied evidence; do not assert execution without it.')

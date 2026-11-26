@@ -4,7 +4,7 @@
   "endpoint": "http://127.0.0.1:11434",
   "task_version": "recharts6075-hover-click-v2",
   "context_tokens": 32768,
-  "image": "local-coding-agent:aider-0.1.6",
+  "image": "local-coding-agent:aider-0.1.7",
   "license_provenance": {
     "declared_license": "Apache-2.0",
     "source": "local checkpoint /api/show license",
@@ -13,7 +13,7 @@
   "coding": {
     "calls": 96,
     "output_tokens": 128000,
-    "response_tokens": 4096,
+    "response_tokens": 8192,
     "seconds": 1800,
     "tool_seconds": 180
   },
@@ -25,7 +25,7 @@
     "tool_seconds": 180
   },
   "temperature": 0.2,
-  "preparation_variant": "aider-bounded-context-v4",
+  "preparation_variant": "aider-bounded-tools-v5",
   "thinking": false,
   "harness": "aider",
   "editable_files": [
@@ -33,5 +33,5 @@
     "src/state/tooltipSlice.ts",
     "src/state/selectors/combiners/combineTooltipPayloadConfigurations.ts"
   ],
-  "per_call_seconds": 600
+  "per_call_seconds": 900
 }

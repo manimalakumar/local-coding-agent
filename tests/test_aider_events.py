@@ -54,3 +54,46 @@ def test_missing_context_measurement_fails_closed(tmp_path):
     except backend.BudgetStop:
         return
     raise AssertionError('Unknown context size must not reach inference')
+
+
+def test_native_metadata_keeps_termination_without_content():
+    backend=load_backend()
+    raw={'done_reason':'length','eval_count':1,'load_duration':42,
+         'message':{'content':'private output','thinking':'private reasoning'},'api_key':'dummy-secret'}
+    assert backend.native_metadata({'original_response':json.dumps(raw)})=={
+        'done_reason':'length','load_duration':42,'eval_count':1}
+    assert backend.native_metadata({'original_response':'not JSON'})=={}
+
+
+def test_command_timeout_kills_child_and_records_exit(tmp_path,monkeypatch):
+    import sys
+    backend=load_backend()
+    backend.OUT=tmp_path
+    backend.CONFIG={'role':'coding','budgets':{'seconds':30}}
+    original=backend.subprocess.Popen
+    def spawn(args,**kwargs):
+        kwargs['cwd']=tmp_path
+        return original(args,**kwargs)
+    monkeypatch.setattr(backend.subprocess,'Popen',spawn)
+    status,output=backend.command([sys.executable,'-c','import time; time.sleep(5)'],seconds=0.05)
+    assert status==124
+    assert 'time limit' in output
+    events=[json.loads(x) for x in (tmp_path/'trace.jsonl').read_text().splitlines()]
+    assert events[-1]['exit_code']==124
+
+
+def test_agent_command_feedback_is_actual_execution(tmp_path,monkeypatch):
+    backend=load_backend()
+    backend.OUT=tmp_path
+    backend.CONFIG={'role':'coding','budgets':{'seconds':30,'tool_seconds':2}}
+    original=backend.subprocess.Popen
+    def spawn(args,**kwargs):
+        kwargs['cwd']=tmp_path
+        return original(args,**kwargs)
+    monkeypatch.setattr(backend.subprocess,'Popen',spawn)
+    status,output=backend.agent_shell("printf 'actual command output'")
+    assert status==0
+    assert 'actual command output' in output
+    assert '[command exit 0]' in output
+    assert backend.AGENT_COMMANDS==1
+    assert len(backend.AGENT_EVIDENCE)==1

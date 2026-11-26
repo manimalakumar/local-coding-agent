@@ -20,5 +20,6 @@ Every row refers to an actual exported attempt. Development settings differ; the
 | [20261126T044906Z-76bff2d7](../evidence/attempts/20261126T044906Z-76bff2d7/human-review.md) | gpt-oss:20b | 65536 | 10 / RepeatedFormatError | False; not_run_unsubmitted_workspace | not launched | False |
 | [20261126T145848Z-51b7b194](../evidence/attempts/20261126T145848Z-51b7b194/human-review.md) | qwen3.5:27b / Aider | 32768 | 2 / local_provider_error | False; not_run_unsubmitted_workspace | not launched | False |
 | [20261126T162152Z-f7a15df1](../evidence/attempts/20261126T162152Z-f7a15df1/human-review.md) | qwen3-coder:30b / Aider | 32768 | 3 requests / controller stopped after context overflow | False; not_run_unsubmitted_workspace | not launched | False |
+| [20261126T163845Z-de1a7d89](../evidence/attempts/20261126T163845Z-de1a7d89/human-review.md) | qwen3-coder:30b / Aider | 32768 | 3 / local_provider_error | False; ineffective unsubmitted candidate, 16 public failures | not launched | False |
 
 Full model digests, quantization, runtime/image identity, hardware, budgets, observable traces, separate checks and measurements are in each linked attempt directory. Missing or failed review reports do not become recommendations. Failed attempts are immutable.

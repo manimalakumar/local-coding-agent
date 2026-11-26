@@ -18,7 +18,7 @@
 
 ## 3. Preserve failures and distinguish their causes
 
-- Sixteen preserved task attempts have no accepted local coding-agent patch: unsubmitted workspaces, a test-only submission that failed independent checks, local transport errors, execution limits and a command-format failure are preserved.
+- Seventeen preserved task attempts have no accepted local coding-agent patch: unsubmitted workspaces, a test-only submission that failed independent checks, local transport errors, execution limits and a command-format failure are preserved.
 - Model, protocol, image, context or budgets differ across settings. These are not repeated frozen trials or a controlled comparison.
 - A mixed UTC/monotonic budget was a confirmed runner integration problem. Its cause was corrected before new attempts; original outcomes and both clocks remain visible. The cause of the underlying clock disagreement is unknown.
 - Actual tool-context qualification proves readback and literal transfer across model rounds; it does not establish repair capability.
@@ -68,3 +68,10 @@ Local inference has model, memory, energy and maintenance costs. This demonstrat
 | --- | --- | --- | --- |
 | Tiny edit/report exercise passed but final trace logging failed | Incomplete integration readiness was mistaken for a complete pass | Require process exit and terminal event; add termination regression | RECOVERY-007; complete qualification 5e3a5eb9 |
 | Aider automatically added a large mentioned test file and only warned on overflow | Valid text output still produced no applied repair; another request ran with potentially truncated context | Hard pre-request input/output-reserve gate and deliberate source context | RECOVERY-010; attempt f7a15df1 |
+
+
+| Further observed friction | User impact | Improvement opportunity | Evidence |
+| --- | --- | --- | --- |
+| Native output limit became SDK stop | A truncated answer could appear complete to the harness | Preserve native termination metadata and test the one-token limit path | RECOVERY-015; qualification 4b6646b3 |
+| Fixed runner checks worked while the adapter disabled source commands | The model guessed or loaded whole files instead of inspecting targeted runtime/source evidence | Qualify the agent's own bounded command path | RECOVERY-014/015; actual unittest command trace |
+| A nonempty diff had no effective filtering change | Patch production could be mistaken for successful repair | Keep submission, public behavior, independent acceptance and review separate | Attempt de1a7d89, 16 public failures |
