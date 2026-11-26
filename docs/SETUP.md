@@ -47,7 +47,7 @@ On a managed Mac, Docker startup, virtualization or registry access can be block
 
 Run the notebook linearly. The preparation cell creates a unique attempt and displays its ID, model/checkpoint, quantization, hardware, context and budgets. Copy the exact ID into `CONFIRM_ATTEMPT_ID` immediately before the coding cell. The default empty value makes no model request.
 
-The following cells capture and verify the patch, then run a fresh reviewer with its explicit handoff. They do not launch if the required prior state is missing. Each new attempt uses a clean affected checkout. Never resume a failed coding conversation as if it were a fresh measurement. The notebook's default configuration is the current Aider/Qwen3-Coder 30B recovery setting; earlier failures remain preserved under their original identities.
+The following cells capture and verify the patch, then run a fresh reviewer with its explicit handoff. They do not launch if the required prior state is missing. Each new attempt uses a clean affected checkout. Never resume a failed coding conversation as if it were a fresh measurement. The notebook's default configuration is the current Aider/Qwen3.5 27B staged reasoning setting; earlier failures remain preserved under their original identities.
 
 Measured sessions cannot download packages or inspect upstream fixes. Coding/review environments have no host bind mounts. Their image payloads contain only allowlisted baseline source, instructions, skills and explicitly transferred evidence. The project root, trusted controls and independent test fixtures are excluded.
 
@@ -115,3 +115,6 @@ On the Mac, an active role temporarily requests idle-sleep prevention with `caff
 The active setting uses Aider's supported text edit format, local Ollama chat transport, explicit reasoning and a deterministic development-feedback controller. Synthetic multi-file edit/test/context/report qualification passed before the real recovery attempt. There is no in-run parser/model switch. Public traces contain observable reads, writes, checks and call telemetry rather than private reasoning.
 
 Historical configurations belong to their recorded project commits. The runner rejects a configuration whose preparation variant differs from the current task. The active assisted setting has not produced an accepted patch; qualification establishes tools/context only.
+
+
+The active configuration includes the qualified checkpoint digest. If pulling an upstream tag changes that digest, preparation/readiness must stop and report the mismatch rather than silently treating the new weights as the tested model. Requalify hardware fit, source commands, edit/report behavior and termination signaling before changing the pin.

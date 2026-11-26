@@ -72,8 +72,11 @@ def create_attempt(config=None):
     if os.uname().sysname!='Darwin' and not inventory:
         raise RuntimeError('Select a configuration with a current hardware_inventory before a Linux/NVIDIA attempt.')
     project_commit=run(['git','rev-parse','HEAD'],check=False).stdout.strip() if (ROOT/'.git').exists() else None
+    selected_model=model_metadata(config['model'])
+    if config.get('expected_model_digest') and selected_model['digest']!=config['expected_model_digest']:
+        raise RuntimeError('Installed checkpoint differs from the qualified digest; requalify deliberately before changing this pin.')
     record={'project_commit':project_commit,'hardware_inventory':inventory,'attempt_id':attempt_id,'mode':'live','timestamp':datetime.now(timezone.utc).isoformat(),
-            'source_commit':BASELINE,'config':config,'model':model_metadata(config['model']),
+            'source_commit':BASELINE,'config':config,'model':selected_model,
             'hardware':config.get('hardware') or ('Apple M4 Pro / 48 GB unified memory' if os.uname().sysname=='Darwin' else str(inventory)),
             'human_review':'pending','status':'prepared'}
     write(directory/'attempt.json',record)
@@ -129,7 +132,7 @@ def build_payload(attempt,role,source=None,handoff=None):
     config={'attempt_id':meta['attempt_id'],'session_id':role+'-'+uuid.uuid4().hex,
             'role':role,'model':meta['config']['model'],'budgets':meta['config'][role],
             'context_tokens':meta['config']['context_tokens']}
-    for key in ['thinking','temperature','tool_protocol','harness','qualification','editable_files','per_call_seconds','qualification_serving_probe']:
+    for key in ['thinking','temperature','tool_protocol','harness','qualification','editable_files','per_call_seconds','qualification_serving_probe','staged_investigation']:
         if key in meta['config']:config[key]=meta['config'][key]
     write(payload/'config.json',config)
     if role=='coding':instructions=meta['config'].get('qualification_instructions') or (ROOT/'task/issue.md').read_text()

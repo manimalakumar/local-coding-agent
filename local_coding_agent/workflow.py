@@ -223,7 +223,7 @@ def export_attempt(attempt):
         if (attempt/name).exists():shutil.copyfile(attempt/name,destination/name)
     for role in ['coding','review']:
         dest=destination/role;dest.mkdir()
-        for name in ['trace.jsonl','session.json','coding-summary.md','review.json','review-summary.md']:
+        for name in ['trace.jsonl','session.json','model-report.json','coding-summary.md','review.json','review-summary.md']:
             p=find_file(attempt/role,name)
             if p:shutil.copyfile(p,dest/name)
         # Keep actual development browser screenshots and structured results.

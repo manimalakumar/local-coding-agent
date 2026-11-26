@@ -1,5 +1,7 @@
 # Final run on the Dell
 
+> Historical plan: the user removed Dell/NVIDIA validation from scope. The current demonstration target is the Mac. This guide is retained for earlier planning context.
+
 Target confirmed by the user and previous lab records: Dell Precision 7740, Quadro RTX 5000 16 GiB, Ubuntu 26.04, operated directly on the Dell. CPU, system RAM, free disk, current driver/runtime versions and this project's enforcement have not yet been measured there. This guide is a handoff, not a claim of validation.
 
 1. Transfer the public repository and preserve Mac evidence. Do not transfer `.local/`, host credentials, private trajectories or source-control histories containing reference releases.

@@ -97,3 +97,10 @@ def test_agent_command_feedback_is_actual_execution(tmp_path,monkeypatch):
     assert '[command exit 0]' in output
     assert backend.AGENT_COMMANDS==1
     assert len(backend.AGENT_EVIDENCE)==1
+
+
+def test_honest_non_submission_is_not_invalid_json_report():
+    backend=load_backend()
+    report={'submitted':False,'summary':'No repair completed','checks':[],'limitations':['Unfinished']}
+    assert backend.validate_model_report(report,'coding')==(True,False,'Unsubmitted')
+    assert backend.validate_model_report({'submitted':True},'coding')==(False,False,'InvalidReport')

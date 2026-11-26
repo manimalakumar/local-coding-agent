@@ -167,3 +167,8 @@ Begin with the three provided tooltip state/context/selection files. Use bounded
 
 
 Automatic whole-file additions are disabled for baseline source/test paths; use `rg -n` and short `sed -n` ranges in fenced bash commands to inspect relevant source. Commands run with a timeout and bounded output inside the OpenShell boundary. Use one command per line; use Aider SEARCH/REPLACE blocks for edits. Useful command output is returned to this same session. Successful new investigation evidence counts as progress; repeated identical reads do not. The runner still executes mandatory public checks after actual edits. Final reporting reserves 180 seconds and uses a smaller response limit. Native token-limit termination is preserved; do not treat truncated edit text as a complete submission.
+
+
+## Inspection before implementation (preparation v6)
+
+The same coding session first runs a bounded source-inspection phase: at least two new command-evidence results before patch generation, at most three inspection responses. Return one short fenced bash query per inspection response, and use actual source structures. Implementation then uses small complete SEARCH/REPLACE edits with mandatory development feedback. Do not reproduce whole existing files. Final reporting uses the same context in ask mode with reasoning disabled to reserve space for structured evidence. This is process assistance; no repair direction or reference solution is supplied.

@@ -1,0 +1,10 @@
+{
+  "submitted": false,
+  "summary": "I've analyzed the scatter tooltip issue where unrelated series data was appearing in tooltips. The problem occurs when hovering over a specific point in a ScatterChart - the tooltip shows data from all points across all series instead of just the hovered point. I identified that the filtering logic in combineTooltipPayloadConfigurations needs to properly handle index-based filtering for scatter charts, similar to how it works for other chart types but with different data structures.",
+  "checks": [],
+  "limitations": [
+    "I haven't been able to run the actual browser check yet due to execution constraints",
+    "The fix implementation may need refinement based on full test results",
+    "Limited by the bounded context and not being able to see all related files"
+  ]
+}

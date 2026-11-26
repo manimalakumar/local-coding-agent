@@ -18,7 +18,7 @@
 
 ## 3. Preserve failures and distinguish their causes
 
-- Seventeen preserved task attempts have no accepted local coding-agent patch: unsubmitted workspaces, a test-only submission that failed independent checks, local transport errors, execution limits and a command-format failure are preserved.
+- Eighteen preserved task attempts have no accepted local coding-agent patch: unsubmitted workspaces, a test-only submission that failed independent checks, local transport errors, execution limits and a command-format failure are preserved.
 - Model, protocol, image, context or budgets differ across settings. These are not repeated frozen trials or a controlled comparison.
 - A mixed UTC/monotonic budget was a confirmed runner integration problem. Its cause was corrected before new attempts; original outcomes and both clocks remain visible. The cause of the underlying clock disagreement is unknown.
 - Actual tool-context qualification proves readback and literal transfer across model rounds; it does not establish repair capability.

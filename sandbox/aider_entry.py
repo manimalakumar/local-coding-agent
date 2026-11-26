@@ -42,6 +42,15 @@ def check_context(estimated, response_reserve, capacity):
         raise BudgetStop('context_budget')
 
 
+def validate_model_report(report, role):
+    required=['summary','checks','limitations'] if role=='coding' else ['findings','recommendation','checks','limitations']
+    schema_valid=isinstance(report,dict) and isinstance(report.get('submitted'),bool) and all(key in report for key in required)
+    if schema_valid and role=='review':
+        schema_valid=isinstance(report['findings'],list) and report['recommendation'] in ['ready_for_human_review','changes_requested']
+    submitted=schema_valid and report.get('submitted') is True
+    return schema_valid,submitted,('Submitted' if submitted else ('Unsubmitted' if schema_valid else 'InvalidReport'))
+
+
 def clean(text):
     text=re.sub(r'<think>.*?</think>', '', text or '', flags=re.S)
     return re.sub(r'<think>.*$', '', text, flags=re.S).strip()
@@ -132,6 +141,7 @@ def main():
                       PLAYWRIGHT_BROWSERS_PATH='/opt/browsers',LCA_INSIDE_SANDBOX='1')
     from aider.models import Model
     from aider.coders import Coder
+    from aider.coders.editblock_coder import find_original_update_blocks
     from aider.io import InputOutput
     import litellm
     from litellm.integrations.custom_logger import CustomLogger
@@ -143,6 +153,17 @@ def main():
     litellm.input_callback.append(NativeMetadata())
     litellm.suppress_debug_info=True
 
+    def inspection_tools(coder):
+        # Ask mode has no edit-block parser. Reuse Aider's pinned parser only for commands.
+        def read_commands():
+            blocks=list(find_original_update_blocks(coder.partial_response_content,coder.fence,coder.get_inchat_relative_files()))
+            coder.shell_commands += [block[1] for block in blocks if block[0] is None]
+            if any(block[0] is not None for block in blocks):
+                emit('inspection_edit_rejected',message='Source editing is deferred until implementation; only commands execute in this mode.')
+            return []
+        coder.get_edits=read_commands
+        return coder
+
     class LocalModel(Model):
         def get_model_info(self, model):
             return dict(max_input_tokens=CONFIG['context_tokens'],max_output_tokens=CONFIG['budgets']['response_tokens'],
@@ -151,8 +172,9 @@ def main():
         def send_completion(self,messages,functions,stream,temperature=None):
             global CALLS,TOKENS
             budget=CONFIG['budgets']
-            cap=1 if PHASE=='serving_probe' else (min(budget['response_tokens'],2048) if PHASE=='report' else budget['response_tokens'])
-            if PHASE in ['implementation','review'] and remaining()<185:
+            cap=1 if PHASE=='serving_probe' else (min(budget['response_tokens'],2048) if PHASE=='report' else (min(budget['response_tokens'],4096) if PHASE=='investigation' else budget['response_tokens']))
+            actual_thinking=bool(CONFIG.get('thinking')) and PHASE!='report'
+            if PHASE in ['investigation','implementation','review'] and remaining()<185:
                 raise BudgetStop('report_reserve')
             if CALLS>=budget['calls'] or remaining()<5 or TOKENS>=budget['output_tokens']:
                 raise BudgetStop('model_budget')
@@ -163,10 +185,12 @@ def main():
             CALLS+=1
             emit('model_request',call=CALLS,phase=PHASE,message_count=len(messages),
                  context_sha256=hashlib.sha256(json.dumps(messages,sort_keys=True).encode()).hexdigest(),
-                 stream=False,thinking=CONFIG.get('thinking',False),temperature=CONFIG.get('temperature',0),response_token_limit=cap)
+                 stream=False,thinking=actual_thinking,temperature=CONFIG.get('temperature',0),response_token_limit=cap)
             before=time.monotonic()
             LATEST_NATIVE.clear()
-            self.extra_params.update(max_tokens=cap,timeout=min(remaining()-(180 if PHASE in ['implementation','review'] else 0),CONFIG.get('per_call_seconds',900)),num_retries=0)
+            if CONFIG.get('thinking'):
+                self.extra_params['reasoning_effort']='high' if actual_thinking else 'none'
+            self.extra_params.update(max_tokens=cap,timeout=min(remaining()-(180 if PHASE in ['investigation','implementation','review'] else 0),CONFIG.get('per_call_seconds',900)),num_retries=0)
             try:
                 key,response=super().send_completion(messages,None,False,CONFIG.get('temperature',0))
             except Exception as exc:
@@ -250,21 +274,43 @@ def main():
                 readonly=[str(p) for p in Path('/sandbox/handoff').glob('*') if p.is_file()]
                 patch=Path('/sandbox/handoff/submission.patch').read_text()
                 readonly += [p for p in re.findall(r'^\+\+\+ b/(.+)$',patch,re.M) if Path(p).is_file()]
-            coder=Coder.create(main_model=model,io=interaction,edit_format='ask' if CONFIG['role']=='review' else 'diff',
+            coder=Coder.create(main_model=model,io=interaction,edit_format='ask' if CONFIG['role']=='review' or CONFIG.get('staged_investigation') else 'diff',
                 fnames=editable,read_only_fnames=readonly,auto_commits=False,dirty_commits=False,
                 add_gitignore_files=False,map_tokens=0,stream=False,auto_lint=False,auto_test=False,
                 suggest_shell_commands=True,detect_urls=False,cache_prompts=False,
                 ignore_mentions={str(p) for directory in ['src','test'] for p in Path(directory).rglob('*') if p.is_file()})
             coder.max_reflections=2
             coder.summarize_start=lambda:None
+            if coder.edit_format=='ask':inspection_tools(coder)
             instructions=Path('/sandbox/instructions.md').read_text()
             if CONFIG['role']=='coding':
                 PHASE='baseline'
                 _,baseline=checks(qualification)
+                investigated=True
+                feedback=baseline
+                if CONFIG.get('staged_investigation'):
+                    PHASE='investigation'
+                    start_evidence=len(AGENT_EVIDENCE)
+                    target=1 if qualification else 2
+                    query=instructions+'\n\nActual baseline check:\n'+baseline+'\nCURRENT PHASE: inspect source before any edits. Return exactly one fenced bash command to inspect relevant source/test evidence. Do not propose a patch yet. Do not invent data structures. Use a short source query (or run the visible unittest when this is the synthetic qualification).'
+                    for investigation_round in range(3):
+                        try:coder.run(with_message=query,preproc=False)
+                        except BudgetStop as exc:
+                            if str(exc) not in ['context_budget','report_reserve']:raise
+                            break
+                        if len(AGENT_EVIDENCE)-start_evidence>=target:break
+                        query='Continue source inspection. Return exactly one fenced bash command that reads/searches missing affected-source evidence. No patch yet. Actual prior command results are already in this session.'
+                    investigated=len(AGENT_EVIDENCE)-start_evidence>=target
+                    emit('investigation_gate',passed=investigated,new_command_evidence=len(AGENT_EVIDENCE)-start_evidence,required=target)
+                    if investigated:
+                        coder=Coder.create(from_coder=coder,edit_format='diff',summarize_from_coder=False)
+                        coder.max_reflections=2;coder.summarize_start=lambda:None
+                    else:
+                        feedback='Required source inspection did not complete. No implementation phase was launched; report honestly.'
                 PHASE='implementation'
                 message=instructions+'\n\nActual baseline check:\n'+baseline+'\nUse Aider SEARCH/REPLACE edits. Implement source and regression now. The runner executes tests after your response. Use fenced bash commands for bounded source searches and runtime/tests; use Aider SEARCH/REPLACE blocks for edits. Do not request whole-file chat additions; inspect short source excerpts with commands. Do not emit native tool-call JSON.'
                 stale=0
-                for turn in range(24):
+                for turn in range(24 if investigated else 0):
                     before=state();evidence_before=len(AGENT_EVIDENCE)
                     try:coder.run(with_message=message,preproc=False)
                     except BudgetStop as exc:
@@ -315,18 +361,13 @@ def main():
             text=clean(reporter.run(with_message=prompt,preproc=False))
             match=re.search(r'\{.*\}',text,re.S)
             report=json.loads(match.group() if match else text)
-            valid=report.get('submitted') is True
-            required=['summary','checks','limitations'] if CONFIG['role']=='coding' else ['findings','recommendation','checks','limitations']
-            valid=valid and all(key in report for key in required)
-            if CONFIG['role']=='review':
-                valid=valid and isinstance(report['findings'],list) and report['recommendation'] in ['ready_for_human_review','changes_requested']
+            schema_valid,submitted,status=validate_model_report(report,CONFIG['role'])
             (OUT/'model-report.json').write_text(json.dumps(report,indent=2)+'\n')
-            if valid:
-                result.update(submitted=True,exit_status='Submitted')
+            result.update(submitted=submitted,exit_status=status)
+            if schema_valid:
                 if CONFIG['role']=='review':
                     (OUT/'review.json').write_text(json.dumps(report,indent=2)+'\n')
                 (OUT/('coding-summary.md' if CONFIG['role']=='coding' else 'review-summary.md')).write_text(json.dumps(report,indent=2)+'\n')
-            else:result['exit_status']='InvalidReport'
     except BudgetStop as exc:
         result['exit_status']=str(exc)
     except Exception as exc:

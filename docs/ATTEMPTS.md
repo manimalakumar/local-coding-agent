@@ -21,5 +21,6 @@ Every row refers to an actual exported attempt. Development settings differ; the
 | [20261126T145848Z-51b7b194](../evidence/attempts/20261126T145848Z-51b7b194/human-review.md) | qwen3.5:27b / Aider | 32768 | 2 / local_provider_error | False; not_run_unsubmitted_workspace | not launched | False |
 | [20261126T162152Z-f7a15df1](../evidence/attempts/20261126T162152Z-f7a15df1/human-review.md) | qwen3-coder:30b / Aider | 32768 | 3 requests / controller stopped after context overflow | False; not_run_unsubmitted_workspace | not launched | False |
 | [20261126T163845Z-de1a7d89](../evidence/attempts/20261126T163845Z-de1a7d89/human-review.md) | qwen3-coder:30b / Aider | 32768 | 3 / local_provider_error | False; ineffective unsubmitted candidate, 16 public failures | not launched | False |
+| [20261126T171739Z-779aa4ce](../evidence/attempts/20261126T171739Z-779aa4ce/human-review.md) | qwen3-coder:30b / Aider | 32768 | 3 / InvalidReport (explicit non-submission) | False; two truncated responses rejected, no edits | not launched | False |
 
 Full model digests, quantization, runtime/image identity, hardware, budgets, observable traces, separate checks and measurements are in each linked attempt directory. Missing or failed review reports do not become recommendations. Failed attempts are immutable.

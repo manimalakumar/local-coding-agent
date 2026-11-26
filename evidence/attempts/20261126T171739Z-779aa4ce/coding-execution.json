@@ -1,0 +1,8 @@
+{
+  "exit_code": 0,
+  "stdout": "{\"submitted\": false, \"exit_status\": \"InvalidReport\", \"role\": \"coding\", \"session_id\": \"coding-f0657786f0f540dc9c7c15ff62dcbafe\", \"model_calls\": 3, \"budget_output_tokens_charged\": 16539, \"elapsed_seconds\": 529.6078028659977, \"harness\": \"aider\", \"harness_version\": \"0.86.2\"}\n",
+  "stderr": "",
+  "including_setup_seconds": 534.5250595838297,
+  "utc_including_setup_seconds": 534.5215892791748,
+  "clock_difference_seconds": -0.0034725128207355738
+}

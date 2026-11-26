@@ -11,11 +11,11 @@ from textwrap import dedent
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from local_coding_agent.runtime import ROOT,create_attempt,freeze_attempt,run_session,run,write
 def main():
-    cfg={'harness':'aider','model':'qwen3-coder:30b','runtime':'Ollama','endpoint':'http://127.0.0.1:11434',
-         'context_tokens':32768,'image':'local-coding-agent:aider-0.1.7','thinking':False,'per_call_seconds':600,
+    cfg={'harness':'aider','model':'qwen3.5:27b','runtime':'Ollama','endpoint':'http://127.0.0.1:11434',
+         'context_tokens':32768,'image':'local-coding-agent:aider-0.1.8','thinking':True,'temperature':1.0,'staged_investigation':True,'per_call_seconds':600,
          'qualification':True,'qualification_serving_probe':True,'editable_files':['formatter.py','totals.py'],
-         'coding':{'calls':8,'output_tokens':24000,'response_tokens':4096,'seconds':300,'tool_seconds':60},
-         'review':{'calls':8,'output_tokens':24000,'response_tokens':4096,'seconds':300,'tool_seconds':60}}
+         'coding':{'calls':8,'output_tokens':24000,'response_tokens':4096,'seconds':600,'tool_seconds':60},
+         'review':{'calls':8,'output_tokens':24000,'response_tokens':4096,'seconds':600,'tool_seconds':60}}
     marker=secrets.token_hex(8)
     cfg['qualification_instructions']=('Synthetic harness qualification, not the real defect task. '
      'Fix both formatter.py and totals.py to pass the visible unittest tests. '
@@ -62,7 +62,11 @@ def main():
     result['clean_execution']=execution['exit_code']==0 and bool(events) and events[-1]['event']=='session_end'
     result['agent_test_command_passed']=any(e['command']==['/bin/bash','-lc','python3 -m unittest -v'] and e['exit_code']==0 for e in checks)
     result['native_length_signal_verified']=any(e['event']=='serving_probe_passed' for e in events)
-    result['passed']=all([result['agent_test_command_passed'],result['native_length_signal_verified'],result['clean_execution'],result['context_marker_retained'],len(modified)==2,result['public_tests_unchanged'],
+    result['staged_inspection_completed']=any(e['event']=='investigation_gate' and e.get('passed') for e in events)
+    command_positions=[i for i,e in enumerate(events) if e['event']=='command_start' and e['command'][0]=='/bin/bash']
+    edit_positions=[i for i,e in enumerate(events) if e['event']=='file_write']
+    result['agent_command_before_edits']=bool(command_positions and edit_positions and min(command_positions)<min(edit_positions))
+    result['passed']=all([result['staged_inspection_completed'],result['agent_command_before_edits'],result['agent_test_command_passed'],result['native_length_signal_verified'],result['clean_execution'],result['context_marker_retained'],len(modified)==2,result['public_tests_unchanged'],
                            result['baseline_red'],result['candidate_green'],result['submitted']])
     write(a/'qualification-result.json',result)
     print((a/'qualification-result.json').read_text())
