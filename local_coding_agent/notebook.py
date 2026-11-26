@@ -199,11 +199,22 @@ class Tutorial:
         review=read_file(self.attempt/'review','review.json',{})
         table(['Human review state','Result'],[
             ['Agent submission',self.outcome.get('agent_submission',{}).get('submitted')],
-            ['Development checks',self.outcome.get('development_checks',{})],
+            ['Development browser (agent claim)',self.outcome.get('development_checks',{}).get('agent_record',{}).get('passed','not recorded')],
             ['Independent acceptance',self.outcome.get('independent_acceptance',{}).get('passed')],
             ['Reviewer recommendation',review.get('recommendation','not available')],
             ['Review report validity',review_status(review,read_file(self.attempt/'review','session.json',{}))],
             ['Reviewer findings',review.get('findings',[])],['Human approval','pending'],['NVIDIA final run','pending']])
+        acceptance=self.outcome.get('independent_acceptance',{})
+        checks=[]
+        public=acceptance.get('development_browser',{})
+        if public:checks.append(['Public browser recheck',public.get('checks'),public.get('passed'),'Real hover/click; identity and X/Y/Z values'])
+        for case in acceptance.get('browser_acceptance',{}).get('cases',[]):
+            checks.append(['Independent '+case['case'],case.get('checks'),case.get('passed'),str(len(case.get('failures',[])))+' failed assertions'])
+        for key,label in [('candidate_regression','Candidate regression'),('baseline_regression','Same regression on baseline'),('candidate_neighboring','Candidate neighboring tests'),('baseline_neighboring','Baseline neighboring tests')]:
+            result=acceptance.get(key)
+            if result:checks.append([label,result.get('tests'),result.get('exit_code')==0,str(result.get('failed_tests'))+' failed tests; exit '+str(result.get('exit_code'))])
+        if checks:table(['Trusted check','Targets/tests','Passed','Evidence'],checks)
+        note('The new regression must pass on submitted source and fail with an actual test assertion on the baseline. A collection error does not count as reproducing the defect.')
         self.source_data()
         observed_path=self.attempt/'independent-verification/development-browser/observations.json'
         if observed_path.exists():

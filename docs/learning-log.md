@@ -2,7 +2,7 @@
 
 Started 2026-11-25, before dependency installation or service setup.
 
-Current status: historical task and Mac enforcement qualified. Two Qwen settings and two gpt-oss settings failed and are preserved; a qualified dense local candidate is running a clean measured task attempt. See the final phase entries and immutable attempt reports for actual outcomes. Final Dell validation remains pending.
+Current status: the historical task and Mac enforcement are qualified. Eight measured development attempts have ended without an accepted patch; all are preserved. The next text-command setting is being qualified after a preserved format failure. No repaired-defect claim is made before independent acceptance and a valid fresh review. Final Dell validation remains pending.
 
 Every phase records: phase and issue ID; environment and versions; expected and observed behavior; reproduction and evidence; workshop impact; confirmed cause versus hypothesis; attempted fixes and outcomes; resolution and verification; elapsed time and limitations; product, documentation, or enablement lesson. Do not put private host details or credentials here.
 
@@ -380,3 +380,35 @@ Every phase records: phase and issue ID; environment and versions; expected and 
 - Qualification: synthetic adapter checks pass native backward compatibility, text-action parsing, explicit sampler forwarding, no native schema in text mode, privacy serialization, marked output, completion limits and monotonic budget. Actual OpenShell context qualification `20261126T024246Z-10955cd3` passes unpredictable nonce readback, literal transfer in a later command, valid report and submission. No Recharts source was inspected by this qualification.
 - Resolution/next step: source/task/skills/oracle remain unchanged; a fresh measured text-protocol setting will be frozen and displayed before launch. No prior agent patch, conversation, hidden fixture or reference implementation enters that setting.
 - Time/limitations/lesson: stable clocks and usable tools do not establish task success. Preserve incompatible or ineffective settings and qualify each transport/parser combination before attributing outcomes to local inference generally. Skill improvement remains future work; no skill files changed.
+
+
+## RUN-008 — Explicit text-command setting
+
+- Phase/type: measured development attempt with a newly qualified protocol/sampling setting; not an automatic fallback or controlled comparison.
+- Environment/versions: attempt `20261126T024417Z-dafb2611`, frozen project commit `d66a1a4f35801d709b20ebcb111920609d03b189`, image 0.7.0, Devstral Small 2 24B Q4_K_M, Ollama 0.40.5, text-command parser, temperature 0.15, 64K context. Skills remain v1.0.0.
+- Expected/observed: fresh source and session, unchanged task v2 and acceptance oracle; coding budget 96 calls / 64K output tokens / 2400 monotonic seconds. Reviewer budget 32 calls / 16K output / 1200 seconds. Local unpredictable-nonce context/report qualification passed before launch.
+- Evidence/reproduction: exact configuration, image identity, boundary probes and observable events are captured per attempt. Prior conversations, workspaces, reference implementation and hidden answers are excluded.
+- Impact/cause: native-protocol read-only progress motivated this explicitly separate setting; no established causal explanation or general model-performance conclusion.
+- Attempts/resolution: coding is in progress. Submission, verification and review remain pending; final outcome will be appended without replacing original evidence.
+- Time/limitations/lesson: monotonic budgets and scoped idle prevention are active. Measure end-to-end deliverables after qualifying transport; a successful smoke test alone is insufficient. Final NVIDIA execution and human approval remain pending.
+
+
+## RUN-008 resolution / BUILD-013 — Multiple text actions rejected
+
+- Phase/type: measured task failure with an observable protocol mismatch. Attempt `20261126T024417Z-dafb2611` ended RepeatedFormatError after 20 calls / 732.149 monotonic seconds, no edits/submission. UTC and monotonic intervals agreed within 0.028 seconds. The public browser reproduced all 16 baseline failures.
+- Expected/observed: the harness requires exactly one action. Response-format metadata showed multiple fenced command blocks; feedback reported 4, 4 and 3 actions in selected errors. No assistant reasoning was inspected or exported for diagnosis. The trace and captured empty patch remain immutable.
+- Impact/cause: valid-looking command examples cannot execute when multiple blocks violate the one-action parser. The observed rejection is established; why the model chose that format is not. Independent verification/review were not run on an unsubmitted workspace.
+- Attempted correction: return to the pinned harness's standard mswea_bash_command delimiter rather than generic bash fences. Explicit error feedback describes combining related commands/file writes into one block. Add only response-shape counts to telemetry, without content/reasoning. This is a new image/configuration, not a retroactive repair of the failed attempt. Task, skills, policies and independent acceptance assertions stay unchanged.
+- Verification/resolution: failure exported; parser contract and real local continuity qualification required before a new measured attempt. Model/task performance remains unresolved.
+- Lesson/limitations: qualify recovery from realistic response formats, not only one short valid command. No comparative model claim; final Dell and human approval pending.
+
+
+## RUN-009 — Standard harness delimiter qualified and frozen
+
+- Phase/type: trusted protocol preparation succeeded; new measured development attempt next.
+- Environment/versions: image 0.8.0; unchanged local Devstral Small 2 24B Q4_K_M, temperature 0.15, 64K context, task v2 and skills v1.0.0.
+- Expected/observed: native backward compatibility and supported standard text parser contracts pass, including rejection of multiple action blocks with explicit actionable feedback. Actual OpenShell qualification `20261126T025859Z-56fc6d2e` passed unpredictable nonce read, literal transfer in a later model round, valid report and submission. Boundary probes passed.
+- Evidence: qualification trace/session/report and summary in `evidence/model-qualification/20261126T025859Z-56fc6d2e/`; synthetic adapter check and 18 control tests pass. This qualification contains no task-source investigation or repair.
+- Impact/cause: standard delimiters distinguish executable actions from ordinary shell examples; the new setting's task outcome is not assumed.
+- Resolution/sequence: freeze the same clean task and independent oracle with image 0.8.0. Coding 96 calls / 64K output / 2400 seconds; separate review 32 calls / 16K / 1200 seconds. No prior task workspace or conversation transfers.
+- Time/limitations/lesson: qualification duration is recorded in its session; task metrics will be captured separately. Human approval, full upstream CI and Dell execution pending.

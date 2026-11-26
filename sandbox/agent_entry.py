@@ -127,6 +127,8 @@ class LocalNativeModel(OpenRouterModel):
             time_to_first_model_chunk_seconds=first_model_chunk,
             time_to_first_content_or_tool_chunk_seconds=first,
             native_done_reason=final.get('done_reason'),
+            response_shape={'content_chars':len(content),'native_tool_calls':len(calls),
+                            'action_blocks':content.count('```mswea_bash_command'),'bash_blocks':content.count('```bash')},
             native_timings_ns={k:final.get(k) for k in ['total_duration','load_duration','prompt_eval_duration','eval_duration']},
             tool_calls=[{'name':c['function']['name'],'arguments':c['function']['arguments']} for c in calls])
         return {'choices':[{'message':{'role':'assistant','content':content,'tool_calls':calls,
@@ -140,7 +142,12 @@ class LocalTextModel(LocalNativeModel):
     """Same local transport and harness, using the supported text-action parser."""
     def __init__(self):
         super().__init__()
-        self.config=OpenRouterTextbasedModelConfig(**self.config.model_dump(),action_regex=r"```bash\s*\n(.*?)\n```")
+        settings=self.config.model_dump()
+        settings.pop('format_error_template',None)
+        self.config=OpenRouterTextbasedModelConfig(**settings,format_error_template=(
+            'Execute EXACTLY ONE action using a single ```mswea_bash_command code block. '
+            'Your response contained {{actions|length}} action blocks. Combine related shell commands into one block; '
+            'use a Python heredoc inside that one block to write multiple files. Do not send separate example blocks.'))
     _parse_actions=OpenRouterTextbasedModel._parse_actions
     format_observation_messages=OpenRouterTextbasedModel.format_observation_messages
 
@@ -193,7 +200,7 @@ def main():
     signal.alarm(CONFIG['budgets']['seconds'])
     protocol=CONFIG.get('tool_protocol','native')
     model=LocalTextModel() if protocol=='text' else LocalNativeModel()
-    format_instruction=('Act using exactly one bash code block per response: ```bash followed by a newline, a shell command, a newline and closing triple backticks. Include only concise observable action summaries outside the block.' if protocol=='text' else 'Use the bash tool to act. Every response must contain a bash tool call.')
+    format_instruction=('Execute exactly one action per response, using the harness delimiter ```mswea_bash_command followed by a newline, shell commands, a newline and closing triple backticks. Related commands and multiple file edits must share that ONE block; use a Python heredoc if useful. Do not provide separate command examples or planning-only responses. A brief observable action summary outside the block is optional.' if protocol=='text' else 'Use the bash tool to act. Every response must contain a bash tool call.')
     env=RecordedEnvironment(cwd='/sandbox/source',timeout=CONFIG['budgets']['tool_seconds'])
     instructions=Path('/sandbox/instructions.md').read_text()
     agent=ObservableAgent(model,env,system_template=(

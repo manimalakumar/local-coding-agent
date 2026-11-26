@@ -1,0 +1,200 @@
+{
+  "attempt_id": "20261126T024417Z-dafb2611",
+  "mode": "live",
+  "timestamp": "2026-11-26T02:57:50.885214+00:00",
+  "source_commit": "21bfe32b18e2a9168bdc9912f8b2959a112e2d26",
+  "task_version": "recharts6075-hover-click-v2",
+  "license_provenance": {
+    "declared_license": "Apache-2.0",
+    "source": "https://ollama.com/library/devstral-small-2",
+    "note": "Official model card declares Apache 2.0 for Small 2 24B; native model metadata license field is empty."
+  },
+  "model": {
+    "model": "devstral-small-2:24b",
+    "digest": "24277f07f62db8f9cb68e9dfc679ea1818a7fbac47a50eff0a701d3f645b63c8",
+    "size_bytes": 15177374099,
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "mistral3",
+      "families": [
+        "mistral3"
+      ],
+      "parameter_size": "24.0B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 393216,
+      "embedding_length": 5120,
+      "runner": "ggml"
+    },
+    "capabilities": [
+      "completion",
+      "vision",
+      "tools"
+    ],
+    "parameters": "temperature                    0.15",
+    "license": "",
+    "runtime_version": "0.40.5"
+  },
+  "hardware": "Apple M4 Pro / 48 GB unified memory",
+  "agent_submission": {
+    "exit_status": "RepeatedFormatError",
+    "role": "coding",
+    "session_id": "coding-703cc784549b42ebb61c12f6e054bdeb",
+    "model_calls": 20,
+    "budget_output_tokens_charged": 7637,
+    "elapsed_seconds": 732.1487747489991,
+    "submitted": false,
+    "budget_clock": "monotonic; upstream UTC guard disabled",
+    "utc_interval_seconds": 732.1211256980896,
+    "clock_difference_seconds": -0.027651812491967576
+  },
+  "development_checks": {
+    "agent_record": {
+      "checks": 16,
+      "passed": false,
+      "failures": [
+        "Unrelated series data on alpha-1 (forward)",
+        "Unrelated series data on alpha-2 (forward)",
+        "Unrelated series data on beta-1 (forward)",
+        "Unrelated series data on beta-2 (forward)",
+        "Unrelated series data on beta-1 (reverse)",
+        "Unrelated series data on beta-2 (reverse)",
+        "Unrelated series data on alpha-1 (reverse)",
+        "Unrelated series data on alpha-2 (reverse)",
+        "Unrelated series data on alpha-1 (forward)",
+        "Unrelated series data on alpha-2 (forward)",
+        "Unrelated series data on beta-1 (forward)",
+        "Unrelated series data on beta-2 (forward)",
+        "Unrelated series data on beta-1 (reverse)",
+        "Unrelated series data on beta-2 (reverse)",
+        "Unrelated series data on alpha-1 (reverse)",
+        "Unrelated series data on alpha-2 (reverse)"
+      ]
+    },
+    "trusted_browser_recheck": null,
+    "trusted_regression_run": null
+  },
+  "independent_acceptance": {
+    "passed": false,
+    "status": "not_run_unsubmitted_workspace"
+  },
+  "reviewer_findings": {},
+  "review_session": {},
+  "review_report_validation": {
+    "valid": false,
+    "errors": [
+      "review session did not submit",
+      "missing or invalid recommendation",
+      "findings must be an array",
+      "missing checks",
+      "missing limitations"
+    ]
+  },
+  "human_review": "pending",
+  "ready_for_human_review": false,
+  "measurements": [
+    {
+      "role": "coding",
+      "model_requests": 20,
+      "completed_model_calls": 20,
+      "known_input_tokens": 194283,
+      "known_output_tokens": 7637,
+      "usage_complete": true,
+      "model_latency_seconds": 726.1066288709953,
+      "native_model_load_seconds": 0.031053042000000003,
+      "first_model_chunk_seconds": [
+        7.19375358599973,
+        2.5551109179996274,
+        2.2927979590003815,
+        1.3946591670010093,
+        2.082391709998774,
+        4.389847335000013,
+        4.2145751690004545,
+        36.33870576700065,
+        24.22488401100054,
+        9.156497421001404,
+        6.556821627998943,
+        2.517494584000815,
+        2.536395168001036,
+        1.465340875000038,
+        1.4516203759994823,
+        43.05012256000009,
+        0.9980689590011025,
+        6.462672960999043,
+        0.9960018340007082,
+        1.0014513750011247
+      ],
+      "first_content_or_tool_chunk_seconds": [
+        7.193753794999793,
+        2.555111126999691,
+        2.292798209000466,
+        1.3946593340006075,
+        2.082391917998393,
+        4.389847500999167,
+        4.214575377000074,
+        36.33870597600071,
+        24.224884135999673,
+        9.156497629001024,
+        6.556821835998562,
+        2.5174947089999478,
+        2.5363955840002745,
+        1.4653410420014552,
+        1.451620625999567,
+        43.050122769000154,
+        0.9980690840002353,
+        6.462673252999593,
+        0.9960020420003275,
+        1.0014516250012093
+      ],
+      "peak_reported_gpu_allocation_bytes": 11758762720,
+      "allocation_sample_count": 729,
+      "memory_method": "Ollama /api/ps sampled every ~1 s; server-reported model allocation, not physical peak RSS; unified memory on Mac",
+      "session": {
+        "exit_status": "RepeatedFormatError",
+        "role": "coding",
+        "session_id": "coding-703cc784549b42ebb61c12f6e054bdeb",
+        "model_calls": 20,
+        "budget_output_tokens_charged": 7637,
+        "elapsed_seconds": 732.1487747489991,
+        "submitted": false,
+        "budget_clock": "monotonic; upstream UTC guard disabled",
+        "utc_interval_seconds": 732.1211256980896,
+        "clock_difference_seconds": -0.027651812491967576
+      }
+    },
+    {
+      "role": "review",
+      "model_requests": 0,
+      "completed_model_calls": 0,
+      "known_input_tokens": 0,
+      "known_output_tokens": 0,
+      "usage_complete": true,
+      "model_latency_seconds": 0,
+      "native_model_load_seconds": null,
+      "first_model_chunk_seconds": [],
+      "first_content_or_tool_chunk_seconds": [],
+      "peak_reported_gpu_allocation_bytes": null,
+      "allocation_sample_count": 0,
+      "memory_method": null,
+      "session": {}
+    }
+  ],
+  "clock_audit": [
+    {
+      "role": "coding",
+      "utc_interval_seconds": 732.1213443279266,
+      "monotonic_interval_seconds": 732.1485413329992,
+      "difference_seconds": -0.027197005072594038,
+      "clock_discontinuity": false
+    }
+  ],
+  "verification_seconds": null,
+  "prepared_to_verified_patch_seconds": null,
+  "time_to_verified_method": "Wall time from prepared attempt timestamp through independent acceptance; includes preparation and operator gaps; unavailable when acceptance fails.",
+  "limitations": [
+    "This report describes one attempt in a preserved development sequence; no controlled comparison.",
+    "Dell/NVIDIA execution pending.",
+    "Human review pending.",
+    "Sampled server allocations can miss brief peaks."
+  ]
+}

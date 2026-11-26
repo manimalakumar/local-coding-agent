@@ -52,15 +52,22 @@ entry.CALLS=0;entry.TOKENS=0
 captured=[]
 def post(*args,**kwargs):
  captured.append(kwargs['json'])
- return Response({'message':{'content':"```bash\necho text-protocol-ok\n```"},'done':True,'prompt_eval_count':11,'eval_count':12})
+ return Response({'message':{'content':"```mswea_bash_command\necho text-protocol-ok\n```"},'done':True,'prompt_eval_count':11,'eval_count':12})
 entry.requests.post=post
 text_model=entry.LocalTextModel()
 text_message=text_model.query([{'role':'user','content':'Synthetic text action'}])
 assert text_message['extra']['actions'][0]['command']=='echo text-protocol-ok'
 assert 'tools' not in captured[0] and captured[0]['options']['temperature']==0.15
-print(json.dumps({'passed':True,'native_synthetic_requests':native_requests,'text_synthetic_requests':entry.CALLS,'checks':['explicit format recovery','private state excluded from serialization','marked bounded output','native completion-limit telemetry','monotonic budget survives UTC step','supported text parser','explicit sampler and no native schema in text mode'],'inference':False}))
+try:
+ text_model._parse_actions({'choices':[{'message':{'content':"```mswea_bash_command\necho one\n```\n```mswea_bash_command\necho two\n```"},'finish_reason':'stop'}]})
+ raise AssertionError('multiple action blocks accepted')
+except FormatError as error:
+ assert 'single ```mswea_bash_command' in error.messages[0]['content']
+ assert '2 action blocks' in error.messages[0]['content']
+
+print(json.dumps({'passed':True,'native_synthetic_requests':native_requests,'text_synthetic_requests':entry.CALLS,'checks':['explicit format recovery','private state excluded from serialization','marked bounded output','native completion-limit telemetry','monotonic budget survives UTC step','supported text parser and actionable multiple-block rejection','explicit sampler and no native schema in text mode'],'inference':False}))
 """
 if __name__=='__main__':
-    image=sys.argv[1] if len(sys.argv)>1 else 'local-coding-agent:0.7.0'
+    image=sys.argv[1] if len(sys.argv)>1 else 'local-coding-agent:0.8.0'
     result=subprocess.run(['docker','run','--rm','-i','--network','none','--read-only','--cap-drop','ALL','--tmpfs','/sandbox:rw,mode=1777','--tmpfs','/tmp:rw,mode=1777',image,'python','-'],input=PROGRAM,text=True,capture_output=True,check=True)
     print(result.stdout.strip())
