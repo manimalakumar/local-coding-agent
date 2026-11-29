@@ -1,19 +1,14 @@
-# Walkthrough recording guide
+# Record the current-run tutorial
 
-**Current evidence:** the successful local coding/review demonstration is incomplete. A separate engineer-authored control passes deterministic acceptance, but its local reviewer did not report. Label any control walkthrough accordingly; do not present it as a local coding-agent success. See `docs/REPAIR_DIAGNOSIS.md`. The sequence below describes the intended complete workflow, not proof that its local agents have succeeded.
+Use `tutorial-localCodeAgent.ipynb` in a fresh kernel. The delivered notebook has no outputs. Show executable steps, not a narrated success report.
 
-Use synthetic data only. Hide personal desktop notifications and machine-specific paths. Start in the project root, with the linear notebook open and services already prepared; do not expose gateway credentials or private trajectories.
+1. Show the sample data and expected item tooltip. Execute the actual browser reproduction; inspect selected/observed values and this run's image.
+2. Construct the standalone local model request, expand its exact messages, execute it in the separate cell, and inspect its public response/telemetry. Explain that this has no execution tools.
+3. Start the real local stdio MCP server, initialize the client and discover actual tool names/schemas. State that MCP invokes whole agents; internal Aider bash/file tools do not use MCP.
+4. Inspect the coding product prompt, harness-added instructions, workspace, tools, enforced permissions and budgets. Show the tool name and arguments before invocation.
+5. Invoke the coding tool. Expand a live request, public response, command/result and subsequent request to demonstrate context carried forward. Group by session/call number. Never show hidden reasoning.
+6. Inspect the generated diff and independently run verification. A missing patch, failing test or infrastructure error is an honest result to explain, not a cue to substitute another run.
+7. Show the exact handoff and fresh reviewer session. Invoke it through MCP and inspect its own public calls, performed checks, findings and limitations.
+8. End with the remaining human decision, then close MCP. No push, PR or publication.
 
-1. Introduce the freelance contributor persona and patch-for-human-review outcome. Explain that this is a custom SWE-bench-style demonstration.
-2. Show the actual boundary diagram and distinguish the two model sessions from the deterministic verifier.
-3. Show explicit source data; hover Alpha/alpha-1 on the live affected chart. Point out unrelated Beta values. State item-tooltip semantics and the prior affected/control gate.
-4. Show actual policy results: local inference allowed, external destinations denied, existing dummy secret denied, reviewer source writes denied.
-5. Display model/checkpoint, quantization, hardware, attempt ID and budgets. Deliberately open the launch gate. For a short recording, use an explicitly labeled Replay of preserved output instead of pretending that inference is live.
-6. Walk through observable commands, test failures, edits and context counts. Do not narrate or reveal private reasoning. Keep failed attempts visible.
-7. Show the patch capture, independent browser assertions, candidate regression checks and the same regression failing on baseline source. Then show the explicit fresh-review handoff and structured findings.
-8. Finish at the human review dashboard: patch, screenshots, separate statuses and remaining limitations. Human approval stays pending until actually performed; Dell/NVIDIA validation is outside the revised scope. Export locally; do not submit upstream.
-
-Record inference timing from preserved metadata, not video duration. Mention sampled memory limitations and hardware/energy costs. Do not attribute changes between development settings solely to model or hardware performance.
-
-
-For the completed path, select Replay attempt `20261126T183822Z-217e0ce3`. Say explicitly that it continues the model's own unsubmitted candidate after public regression/type feedback. Show the parent ID and input-patch hash before presenting the correction. It is not a fresh one-shot attempt. Live remains the notebook default and starts from the pinned affected baseline with a new ID; a new run has no guaranteed outcome. The reviewer inspected source and its runner executed browser checks in the separate review boundary; its model did not independently rerun unit tests. Preserve that limitation and the verifier's first Chromium crash/unchanged retry.
+Local inference may take time. Edit waiting periods out of a recording only if elapsed-time changes remain explicit. Do not splice in earlier output, simulate calls or promise a successful repair. Keep the delivered notebook clean; explicit validation outputs stay under ignored local storage. Record actual model/checkpoint/settings and available timing rather than treating video duration as model latency.

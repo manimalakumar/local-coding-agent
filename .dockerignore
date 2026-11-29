@@ -4,6 +4,7 @@
 !sandbox/agent_entry.py
 !sandbox/aider_entry.py
 !sandbox/Dockerfile.aider
+!sandbox/Dockerfile.tutorial
 !task/
 !task/tools/
 !task/tools/**

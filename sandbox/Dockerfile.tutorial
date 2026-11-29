@@ -1,0 +1,5 @@
+FROM local-coding-agent:aider-0.1.8
+USER root
+COPY sandbox/aider_entry.py /opt/aider_entry.py
+USER node
+WORKDIR /sandbox

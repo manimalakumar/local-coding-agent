@@ -30,14 +30,19 @@ def run(args,*,cwd=ROOT,timeout=120,check=True,env=None):
     return r
 
 
-def openshell(*args,timeout=120,check=True):
+def openshell_command(*args):
     binary=ROOT/'.local/openshell/bin/openshell'
     if not binary.exists():binary=Path(shutil.which('openshell') or '/not-installed/openshell')
     env=dict(os.environ,OPENSHELL_COLOR='never')
     for key in ['OPENSHELL_GATEWAY','OPENSHELL_GATEWAY_ENDPOINT','OPENSHELL_GATEWAY_INSECURE','OPENSHELL_WORKSPACE']:
         env.pop(key,None)
     env.update(XDG_CONFIG_HOME=str(ROOT/'.local/openshell/config'),XDG_STATE_HOME=str(ROOT/'.local/openshell/state'))
-    r=subprocess.run([str(binary),*map(str,args)],cwd=ROOT,env=env,capture_output=True,text=True,timeout=timeout)
+    return [str(binary),*map(str,args)],env
+
+
+def openshell(*args,timeout=120,check=True):
+    command,env=openshell_command(*args)
+    r=subprocess.run(command,cwd=ROOT,env=env,capture_output=True,text=True,timeout=timeout)
     if check and r.returncode:raise RuntimeError((r.stdout+'\n'+r.stderr)[-10000:].replace(str(ROOT),'[PROJECT]'))
     return r
 
@@ -95,6 +100,7 @@ def freeze_attempt(attempt):
            for p in (ROOT/directory).rglob('*')
            if p.is_file() and not any(part in ['node_modules','__pycache__','.DS_Store'] for part in p.parts)}
     for name in ['local_coding_agent/runtime.py','local_coding_agent/workflow.py',
+                 'local_coding_agent/live_trace.py','local_coding_agent/mcp_server.py',
                  'configs/task-deps/package.json','configs/task-deps/package-lock.json','uv.lock']:
         files[name]=digest(ROOT/name)
     meta['frozen']={'files':files,
@@ -125,6 +131,15 @@ def skills(role):
     return '\n\n'.join((ROOT/'skills'/name/'SKILL.md').read_text() for name in names)
 
 
+def teaching_instructions(meta,role):
+    """The same sections are previewed by MCP and copied into the real workload."""
+    product=meta['config']['task_prompt'] if role=='coding' else meta['config']['review_prompt']
+    harness=(ROOT/'task/agent-harness.md').read_text()
+    sections={'product_task':product,'harness_added':harness,'skills':skills(role)}
+    text='\n\n'.join('# '+key.replace('_',' ').title()+'\n'+value for key,value in sections.items())
+    return text,sections
+
+
 def build_payload(attempt,role,source=None,handoff=None):
     meta=json.loads((attempt/'attempt.json').read_text());payload=attempt/(role+'-payload');payload.mkdir(exist_ok=False)
     if source is None:export_baseline(payload/'source')
@@ -132,7 +147,8 @@ def build_payload(attempt,role,source=None,handoff=None):
     config={'attempt_id':meta['attempt_id'],'session_id':role+'-'+uuid.uuid4().hex,
             'role':role,'model':meta['config']['model'],'budgets':meta['config'][role],
             'context_tokens':meta['config']['context_tokens']}
-    for key in ['thinking','temperature','tool_protocol','harness','qualification','editable_files','per_call_seconds','qualification_serving_probe','staged_investigation']:
+    if meta.get('session_ids'):config['session_id']=meta['session_ids'][role]
+    for key in ['thinking','temperature','tool_protocol','harness','qualification','editable_files','per_call_seconds','qualification_serving_probe','staged_investigation','public_trace']:
         if key in meta['config']:config[key]=meta['config'][key]
     write(payload/'config.json',config)
     if role=='coding':instructions=meta['config'].get('qualification_instructions') or (ROOT/'task/issue.md').read_text()
@@ -147,7 +163,9 @@ def build_payload(attempt,role,source=None,handoff=None):
         shutil.copytree(handoff,payload/'handoff')
     if meta['config'].get('harness')=='aider':
         instructions=instructions.replace('Finish via echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT.', 'Submit the final structured report when the runner requests it. Aider provides source inspection; the runner performs the public browser check in your separate boundary.')
-    (payload/'instructions.md').write_text(instructions+('' if config.get('qualification') else '\n\n'+skills(role)))
+    full_instructions=(teaching_instructions(meta,role)[0] if meta['config'].get('public_trace')
+                       else instructions+('' if config.get('qualification') else '\n\n'+skills(role)))
+    (payload/'instructions.md').write_text(full_instructions)
     (payload/'Dockerfile').write_text('FROM '+meta['config']['image']+'\nUSER root\nCOPY --chown=node:node source/ /sandbox/source/\nCOPY --chown=node:node config.json instructions.md /sandbox/\n'+
         ('COPY --chown=node:node handoff/ /sandbox/handoff/\n' if handoff else '')+
         'RUN ln -s /opt/deps/node_modules /sandbox/source/node_modules\nUSER node\n')
@@ -229,11 +247,11 @@ def capture(attempt,role,name):
     return destination
 
 
-def run_session(attempt,role,source=None,handoff=None):
+def run_session(attempt,role,source=None,handoff=None,on_event=None):
     attempt=Path(attempt)
     if any((attempt/name).exists() for name in [role+'-payload',role+'-memory.json',role+'-boundary.json',role+'-failure.json']):
         raise RuntimeError('Role already attempted; prepare a new attempt ID to preserve prior records.')
-    name=None;started=time.monotonic();started_utc=time.time();awake=None
+    name=None;started=time.monotonic();started_utc=time.time();awake=None;live=None
     samples=[];stop=threading.Event()
     def sample_memory():
         while not stop.is_set():
@@ -255,7 +273,13 @@ def run_session(attempt,role,source=None,handoff=None):
         if model_metadata(meta['config']['model'])['digest']!=meta['model']['digest']:raise RuntimeError('Local model digest changed')
         image=build_payload(attempt,role,source,handoff);name=provision(attempt,role,image)
         probes=boundary_probes(name,role);write(attempt/(role+'-probes.json'),probes)
+        if on_event:on_event({'event':'policy_checks','role':role,'run_id':attempt.name,'results':probes})
         if not probes['passed']:raise RuntimeError('OpenShell boundary checks failed. No inference was launched.')
+        if meta['config'].get('public_trace'):
+            if on_event is None:raise RuntimeError('Public-trace sessions require a live event sink before inference.')
+            from .live_trace import LiveTrace,READER
+            command,env=openshell_command('sandbox','exec',name,'--','/usr/bin/python3.11','-u','-c',READER)
+            live=LiveTrace(command,env,on_event)
         timeout=meta['config'][role]['seconds']+60
         if os.uname().sysname=='Darwin' and Path('/usr/bin/caffeinate').exists():
             try:
@@ -267,10 +291,14 @@ def run_session(attempt,role,source=None,handoff=None):
         r=exec_box(name,entry,timeout=timeout,check=False)
         write(attempt/(role+'-execution.json'),{'exit_code':r.returncode,'stdout':r.stdout[-2000:],
               'stderr':r.stderr[-2000:],'including_setup_seconds':time.monotonic()-started,'utc_including_setup_seconds':time.time()-started_utc,'clock_difference_seconds':(time.time()-started_utc)-(time.monotonic()-started)})
+        if live:
+            live.close()
+            if live.errors:raise RuntimeError('Live trace forwarding failed: '+'; '.join(live.errors))
     except Exception as exc:
         write(attempt/(role+'-failure.json'),{'type':type(exc).__name__,'error':str(exc).replace(str(ROOT),'[PROJECT]')})
         raise
     finally:
+        if live:live.close()
         stop.set()
         try:
             if monitor.is_alive():monitor.join(timeout=3)

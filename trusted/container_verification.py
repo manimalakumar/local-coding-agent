@@ -19,7 +19,9 @@ def verify_isolated(attempt,source,changed):
     for name in ['verify.py','container_entry.py']:shutil.copyfile(ROOT/'trusted'/name,context/'trusted'/name)
     image=json.loads((attempt/'attempt.json').read_text())['config']['image']
     (context/'Dockerfile').write_text('FROM '+image+'\nUSER root\nCOPY --chown=node:node . /verification\nUSER node\n')
-    tag='local-coding-agent:verify-'+attempt.name.lower()
+    # A tool may use nested verification-1 directories in different runs.
+    # Never share a mutable image tag between concurrent verifications.
+    tag='local-coding-agent:verify-'+uuid.uuid4().hex
     run(['docker','build','-q','-t',tag,'.'],cwd=context,timeout=120)
     name='lca-verify-'+uuid.uuid4().hex[:10]
     volume=name+'-out'
@@ -27,12 +29,16 @@ def verify_isolated(attempt,source,changed):
     command=['docker','run','--name',name,'--network','none','--read-only','--cap-drop','ALL',
         '--security-opt','no-new-privileges','--pids-limit','512','--memory','6g','--cpus','4',
         '--tmpfs','/tmp:rw,mode=1777,size=2g','--mount',f'type=volume,source={volume},target=/sandbox/out',
-        '--shm-size','256m','-e','LCA_DEPS=/opt/deps','-e','LCA_INSIDE_SANDBOX=1',
+        # This legacy variable selects OpenShell-specific Chromium process flags,
+        # not isolation. Docker enforcement above remains unchanged. The verifier
+        # can use normal multiprocess Chromium instead of --single-process.
+        '--shm-size','256m','-e','LCA_DEPS=/opt/deps','-e','LCA_INSIDE_SANDBOX=0',
         '-e','XDG_CACHE_HOME=/tmp/cache',tag,'/opt/venv/bin/python','/verification/trusted/container_entry.py']
     try:
         result=run(command,timeout=900,check=False)
         actual=json.loads(run(['docker','inspect',name]).stdout)[0]
         boundary={'network':actual['HostConfig']['NetworkMode'],
+                  'browser_process_mode':'standard multiprocess; fresh profile; Chromium OS sandbox disabled',
                   'read_only_root':actual['HostConfig']['ReadonlyRootfs'],
                   'capabilities_dropped':actual['HostConfig'].get('CapDrop'),
                   'mounts':[{'type':m['Type'],'destination':m['Destination']} for m in actual.get('Mounts',[])]}
@@ -42,6 +48,7 @@ def verify_isolated(attempt,source,changed):
         run(['docker','cp',name+':/sandbox/out/.',destination])
         write(attempt/'verifier-execution.json',{'exit_code':result.returncode,'stdout':result.stdout[-3000:],
             'stderr':result.stderr[-3000:],'actual_boundary':boundary,
+            'container_image_id':actual['Image'],
             'verifier_sha256':digest(ROOT/'trusted/verify.py'),'entry_sha256':digest(ROOT/'trusted/container_entry.py')})
         report=destination/'acceptance.json'
         if not report.exists():raise RuntimeError('Independent verifier failed before producing a report; inspect verifier-execution.json')

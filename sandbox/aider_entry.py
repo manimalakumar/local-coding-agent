@@ -3,6 +3,7 @@
 Importing this module never starts inference. Raw model reasoning is never logged.
 """
 import hashlib
+import difflib
 import io
 import json
 import os
@@ -22,6 +23,7 @@ CONFIG = {}
 LATEST_NATIVE = {}
 AGENT_COMMANDS = 0
 AGENT_EVIDENCE = set()
+WIRE_CALLS = set()
 
 
 class BudgetStop(BaseException):
@@ -30,7 +32,8 @@ class BudgetStop(BaseException):
 
 def emit(event, **fields):
     record = dict(event=event, role=CONFIG.get('role'), timestamp=time.time(),
-                  elapsed_seconds=time.monotonic()-START)
+                  elapsed_seconds=time.monotonic()-START, session_id=CONFIG.get('session_id'),
+                  run_id=CONFIG.get('attempt_id'), call=CALLS)
     record.update(fields)
     with (OUT/'trace.jsonl').open('a') as stream:
         stream.write(json.dumps(record)+'\n')
@@ -56,6 +59,23 @@ def clean(text):
     return re.sub(r'<think>.*$', '', text, flags=re.S).strip()
 
 
+def public_wire_request(details):
+    """Only the provider body, never headers, credentials or private reasoning fields."""
+    body=details.get('additional_args',{}).get('complete_input_dict')
+    if not isinstance(body,dict) or not isinstance(body.get('messages'),list):
+        raise ValueError('Provider did not expose its actual message body')
+    for message in body['messages']:
+        if any(message.get(k) for k in ['thinking','reasoning','reasoning_content']):
+            raise ValueError('Private reasoning must not enter public request tracing')
+        content=message.get('content')
+        if isinstance(content,str) and clean(content)!=content.strip():
+            raise ValueError('Unremoved private reasoning in request context')
+    allowed={'model','messages','stream','think','options','format','keep_alive','tools'}
+    if set(body)-allowed:
+        raise ValueError('Unrecognized provider body fields; inspect before publishing')
+    return json.loads(json.dumps(body))
+
+
 def command(args, seconds=180):
     emit('command_start', command=args)
     process=subprocess.Popen(args,cwd='/sandbox/source',stdout=subprocess.PIPE,
@@ -70,7 +90,8 @@ def command(args, seconds=180):
         stderr+='\nCommand exceeded its declared time limit.'
     output=(stdout+'\n'+stderr)[-8000:]
     emit('command_result',command=args,exit_code=code,output=output,
-         output_truncated=len(stdout)+len(stderr)>8000)
+         output_truncated=len(stdout)+len(stderr)>8000,
+         **({'stdout':stdout,'stderr':stderr} if CONFIG.get('public_trace') else {}))
     return code,output
 
 
@@ -148,6 +169,16 @@ def main():
     import aider.coders.base_coder as base_coder
     base_coder.run_cmd=agent_shell
     class NativeMetadata(CustomLogger):
+        def log_pre_api_call(self,model,messages,kwargs):
+            if CONFIG.get('public_trace'):
+                try:
+                    body=public_wire_request(kwargs)
+                    emit('model_request',phase=PHASE,body=body,
+                         request_sha256=hashlib.sha256(json.dumps(body,sort_keys=True).encode()).hexdigest(),
+                         origin='LiteLLM provider pre_call complete_input_dict; no headers')
+                    WIRE_CALLS.add(CALLS)
+                except Exception as exc:
+                    emit('trace_error',error_type=type(exc).__name__,message=str(exc))
         def log_post_api_call(self,kwargs,response_obj,start_time,end_time):
             LATEST_NATIVE.update(native_metadata(kwargs))
     litellm.input_callback.append(NativeMetadata())
@@ -183,7 +214,7 @@ def main():
             estimated=self.token_count(messages)
             check_context(estimated,cap,CONFIG['context_tokens'])
             CALLS+=1
-            emit('model_request',call=CALLS,phase=PHASE,message_count=len(messages),
+            emit('model_call_start' if CONFIG.get('public_trace') else 'model_request',call=CALLS,phase=PHASE,message_count=len(messages),
                  context_sha256=hashlib.sha256(json.dumps(messages,sort_keys=True).encode()).hexdigest(),
                  stream=False,thinking=actual_thinking,temperature=CONFIG.get('temperature',0),response_token_limit=cap)
             before=time.monotonic()
@@ -198,6 +229,8 @@ def main():
                 emit('model_error',call=CALLS,error_type=type(exc).__name__,cause_type=type(exc.__cause__).__name__ if exc.__cause__ else None,latency_seconds=time.monotonic()-before,unmeasured_output_reservation=cap)
                 raise BudgetStop('local_provider_error')
             usage=response.usage
+            if CONFIG.get('public_trace') and CALLS not in WIRE_CALLS:
+                raise BudgetStop('actual_wire_request_unavailable')
             output=getattr(usage,'completion_tokens',None)
             TOKENS+=output if isinstance(output,int) else cap
             reported_finish=[c.finish_reason for c in response.choices]
@@ -212,6 +245,10 @@ def main():
                  native_done_reason=LATEST_NATIVE.get('done_reason'),
                  native_timings_ns={k:LATEST_NATIVE.get(k) for k in ['total_duration','load_duration','prompt_eval_duration','eval_duration']},
                  ttft_seconds=None,ttft_note='Unavailable in non-streaming Aider transport.')
+            if CONFIG.get('public_trace'):
+                emit('public_response',phase=PHASE,
+                     choices=[{'role':'assistant','content':clean(c.message.content),
+                               'finish_reason':c.finish_reason} for c in response.choices])
             if any(getattr(c.message,'tool_calls',None) for c in response.choices):
                 raise BudgetStop('unexpected_model_tool_protocol')
             for choice in response.choices:
@@ -233,11 +270,15 @@ def main():
                 return True
             return super().confirm_ask(question,*args,**kwargs)
         def read_text(self,filename,*args,**kwargs):
-            emit('file_read',path=str(filename))
-            return super().read_text(filename,*args,**kwargs)
+            result=super().read_text(filename,*args,**kwargs)
+            emit('file_read',path=str(filename),**({'content':result} if CONFIG.get('public_trace') else {}))
+            return result
         def write_text(self,filename,content,*args,**kwargs):
+            previous=Path(filename).read_text() if Path(filename).exists() else ''
             result=super().write_text(filename,content,*args,**kwargs)
-            emit('file_write',path=str(filename),sha256=hashlib.sha256(content.encode()).hexdigest())
+            emit('file_write',path=str(filename),sha256=hashlib.sha256(content.encode()).hexdigest(),
+                 **({'diff':''.join(difflib.unified_diff(previous.splitlines(True),content.splitlines(True),
+                     fromfile=str(filename),tofile=str(filename)))} if CONFIG.get('public_trace') else {}))
             return result
 
     result={'submitted':False,'exit_status':'Incomplete'}

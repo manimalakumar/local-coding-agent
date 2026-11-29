@@ -31,7 +31,7 @@ def download_binaries():
         with tarfile.open(p) as archive:archive.extractall(base/'bin',filter='data')
 
 
-def prepare(config_path="configs/mac.json"):
+def prepare(config_path="configs/tutorial-mcp.json"):
     if platform.system()=='Darwin' and run(['docker','info'],check=False).returncode:
         run(['open','-a','Docker'])
         deadline=time.monotonic()+60
@@ -48,16 +48,25 @@ def prepare(config_path="configs/mac.json"):
     env=dict(os.environ,PLAYWRIGHT_BROWSERS_PATH=str(ROOT/'.local/browsers'))
     subprocess.run([sys.executable,'-m','playwright','install','chromium'],env=env,check=True)
     config=json.loads((ROOT/config_path).read_text())
-    run(['ollama','pull',config['model']],timeout=1800,env=dict(os.environ,OLLAMA_HOST='http://127.0.0.1:11434'))
+    try:selected=model_metadata(config['model'])
+    except Exception:
+        run(['ollama','pull',config['model']],timeout=1800,env=dict(os.environ,OLLAMA_HOST='http://127.0.0.1:11434'))
+        selected=model_metadata(config['model'])
+    if config.get('expected_model_digest') and selected['digest']!=config['expected_model_digest']:
+        raise RuntimeError('Downloaded model differs from the configured checkpoint. Qualify it explicitly; no substitution is allowed.')
     if config.get('harness')=='aider':
-        run(['docker','build','-f','sandbox/Dockerfile','-t','local-coding-agent:0.12.0','.'],timeout=900)
-        run(['docker','build','-f','sandbox/Dockerfile.aider','-t',config['image'],'.'],timeout=900)
+        base='local-coding-agent:aider-0.1.8' if config.get('public_trace') else config['image']
+        if run(['docker','image','inspect',base],check=False).returncode:
+            run(['docker','build','-f','sandbox/Dockerfile','-t','local-coding-agent:0.12.0','.'],timeout=900)
+            run(['docker','build','-f','sandbox/Dockerfile.aider','-t',base,'.'],timeout=900)
+        if config.get('public_trace'):
+            run(['docker','build','-f','sandbox/Dockerfile.tutorial','-t',config['image'],'.'],timeout=900)
     else:
         run(['docker','build','-f','sandbox/Dockerfile','-t',config['image'],'.'],timeout=900)
     print('Trusted preparation complete. No measured agent was launched.')
 
 
-def doctor(config_path="configs/mac.json"):
+def doctor(config_path="configs/tutorial-mcp.json"):
     checks=[]
     for name,command in [('Docker',['docker','info','--format','{{.ServerVersion}}']),
                          ('Node',['node','--version']),('Git',['git','--version'])]:
@@ -67,8 +76,10 @@ def doctor(config_path="configs/mac.json"):
     try:checks.append({'item':'OpenShell gateway','ready':openshell('status',check=False).returncode==0})
     except OSError:checks.append({'item':'OpenShell gateway','ready':False})
     try:
-        meta=model_metadata(json.loads((ROOT/config_path).read_text())['model'])
-        checks.append({'item':'Local tool-capable model','ready':True,'detail':meta['digest']})
+        config=json.loads((ROOT/config_path).read_text())
+        meta=model_metadata(config['model'])
+        checks.append({'item':'Local checkpoint','ready':not config.get('expected_model_digest') or meta['digest']==config['expected_model_digest'],'detail':meta['digest']})
+        checks.append({'item':'Configured sandbox image','ready':run(['docker','image','inspect',config['image']],check=False).returncode==0})
     except Exception:checks.append({'item':'Local model','ready':False})
     checks.append({'item':'Affected source','ready':(ROOT/'.local/recharts-baseline/src/index.ts').exists()})
     print(json.dumps(checks,indent=2))
@@ -77,7 +88,7 @@ def doctor(config_path="configs/mac.json"):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--prepare',action='store_true');parser.add_argument('--doctor',action='store_true')
-    parser.add_argument('--config',default='configs/mac.json');args=parser.parse_args()
+    parser.add_argument('--config',default='configs/tutorial-mcp.json');args=parser.parse_args()
     if args.prepare:prepare(args.config)
     if args.doctor:raise SystemExit(0 if doctor(args.config) else 1)
     if not args.prepare:parser.print_help()
