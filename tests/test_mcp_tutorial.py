@@ -82,10 +82,6 @@ def test_tutorial_is_explicit_and_preserves_its_current_run():
     saved_html=''.join(output.get('data',{}).get('text/html','') for cell in notebook.cells if cell.cell_type=='code' for output in cell.outputs)
     assert 'model_request' in saved_html and 'model_error' in saved_html
     assert any(cell.get('outputs') for cell in notebook.cells)
-    backup=nbformat.read(ROOT/'backups/tutorial-localCodeAgent-unexecuted.ipynb',as_version=4)
-    for cell in backup.cells:
-        if cell.cell_type=='code':
-            assert not cell.outputs and cell.execution_count is None
     source='\n'.join(c.source for c in notebook.cells)
     for cell in notebook.cells:
         if cell.cell_type=='code':

@@ -834,3 +834,7 @@ Every phase records: phase and issue ID; environment and versions; expected and 
 - Builder now targets the backup so regeneration cannot erase primary results. Validator checks saved-primary and output-free-backup structure; fresh execution clears old outputs first to prevent stale results after failures. Documentation and tests updated.
 - Lesson: a saved notebook must preserve inspectable traces as well as cell counts; headless widget state can omit dynamically generated children. Public outputs require sanitation before Git publication.
 - Verification: 37 project tests pass; saved notebook and clean backup validate; 777 public text files pass the artifact audit; Git diff whitespace checks pass. No new model calls, Git push or remote publication during this change.
+
+## TUTORIAL-008 — Remove backup from GitHub (2026-11-28)
+
+- User requests removing the unexecuted backup from GitHub. Untracked it and ignored backups/ while retaining the local copy. Removed published links and test/validation dependencies on that file so fresh clones work. Primary notebook saved outputs remain intact. Deletion applies to the current branch; prior Git history remains unchanged.

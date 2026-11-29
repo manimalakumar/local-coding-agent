@@ -43,12 +43,12 @@ MCP starts a separate local server process. It exposes whole-session coding/revi
 - **Independent browser crash:** its tool reports an infrastructure error with the current execution path. Diagnose it, then explicitly repeat verification if appropriate; each execution is separate. No automatic retry or cached result.
 - **Kernel interrupted:** current run files remain under `.local/attempts/RUN_ID`; use `uv run python scripts/cleanup.py --attempt RUN_ID` to stop only its recorded project workloads. Use `--delete` only when you want those workloads deleted. Model weights and run records are retained.
 
-Close the notebook's MCP connection after review. To reset, restart the tutorial from its first cell, creating a new run and workspace. The primary notebook now retains its own saved execution outputs. Rebuild only the output-free backup with `uv run python scripts/build_notebook.py`; this never overwrites the primary notebook.
+Close the notebook's MCP connection after review. To reset, restart the tutorial from its first cell, creating a new run and workspace. The primary notebook now retains its own saved execution outputs. Generate an ignored local output-free template with `uv run python scripts/build_notebook.py`; this never overwrites the primary notebook.
 
 Run `uv run pytest -q` and `uv run python scripts/validate_notebook.py` for non-inference checks. `uv run python scripts/validate_notebook.py --execute` explicitly runs the real model/browser/MCP workflow and saves its output under ignored `.local/tutorial-validation/`. It does not overwrite the delivered notebook.
 
 ## Saving runs and transferring to another machine
 
-Save the notebook after a fresh interactive run to retain its actual cell results. Do not copy results from another run. Inspect outputs for private paths, credentials and private reasoning before committing. The primary notebook preserves the displayed reduced-budget run, including failures. The output-free template is `backups/tutorial-localCodeAgent-unexecuted.ipynb`. Validation accepts saved outputs in the primary notebook and requires the backup to stay output-free.
+Save the notebook after a fresh interactive run to retain its actual cell results. Do not copy results from another run. Inspect outputs for private paths, credentials and private reasoning before committing. The primary notebook preserves the displayed reduced-budget run, including failures. Generated templates under `backups/` are local only and excluded from Git. Validation accepts saved outputs in the primary notebook.
 
 The current model pin is a Mac-specific MLX/NVFP4 artifact. Pulling this repository on a Dell does not qualify that checkpoint for NVIDIA inference. Select a compatible local checkpoint, record its digest and inference settings, and run readiness and policy checks before agent execution. No Dell run or compatible Dell model configuration is claimed yet.
