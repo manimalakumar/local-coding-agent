@@ -28,6 +28,5 @@ Opening/importing starts no inference. Running invocation cells executes the des
 | `task/tools/` | Sample data, local page and public browser checks |
 | `trusted/` | Independent verifier, excluded from agent access |
 | `policies/`, `skills/` | Inspectable role boundaries and frozen skills |
-| [docs/learning-log.md](docs/learning-log.md) | Separate learning/issue record |
 
 Validate notebook structure without inference: `uv run python scripts/validate_notebook.py` and `uv run pytest -q`. To execute a **new real workflow**, use the notebook or `uv run python scripts/validate_notebook.py --execute`. The execution utility writes new results to ignored `.local` storage. Save interactive notebook runs to retain their outputs; inspect them before publishing.
