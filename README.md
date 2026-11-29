@@ -1,6 +1,6 @@
 # local-coding-agent
 
-Start with **[tutorial-localCodeAgent.ipynb](tutorial-localCodeAgent.ipynb)**: a hands-on local coding workflow for a Recharts scatter-tooltip bug. Every displayed observation comes from the run you execute. The delivered notebook has no saved outputs.
+Start with **[tutorial-localCodeAgent.ipynb](tutorial-localCodeAgent.ipynb)**: a hands-on local coding workflow for a Recharts scatter-tooltip bug. The primary notebook retains the actual cell outputs from its displayed reduced-budget run, including provider errors. No repair was accepted. Rerunning cells performs new operations. The output-free template is [backed up separately](backups/tutorial-localCodeAgent-unexecuted.ipynb).
 
 The tutorial shows an explicit local model request, a real MCP connection and live tool discovery, coding-agent invocation, public request/response and tool events, a generated diff, independent verification, and a fresh review-agent invocation. It does not promise a repair or replace human judgment.
 
@@ -30,4 +30,4 @@ Opening/importing starts no inference. Running invocation cells executes the des
 | `policies/`, `skills/` | Inspectable role boundaries and frozen skills |
 | [docs/learning-log.md](docs/learning-log.md) | Separate learning/issue record |
 
-Validate source without inference: `uv run python scripts/validate_notebook.py` and `uv run pytest -q`. To execute a **new real workflow**, use the notebook or `uv run python scripts/validate_notebook.py --execute`. Execution outputs go only to ignored `.local` storage; they are not copied into the tutorial.
+Validate notebook structure and backup without inference: `uv run python scripts/validate_notebook.py` and `uv run pytest -q`. To execute a **new real workflow**, use the notebook or `uv run python scripts/validate_notebook.py --execute`. The execution utility writes new results to ignored `.local` storage. Save interactive notebook runs to retain their outputs; inspect them before publishing.

@@ -276,5 +276,7 @@ if __name__=='__main__':
         'kernelspec':{'display_name':'local-coding-agent (Python 3.11)','language':'python','name':'python3'},
         'language_info':{'name':'python','version':'3.11.15'}})
     nbf.validate(notebook)
-    nbf.write(notebook,ROOT/'tutorial-localCodeAgent.ipynb')
-    print('Built clean tutorial-localCodeAgent.ipynb; no cells executed.')
+    target=ROOT/'backups/tutorial-localCodeAgent-unexecuted.ipynb'
+    target.parent.mkdir(parents=True,exist_ok=True)
+    nbf.write(notebook,target)
+    print('Built output-free backup; primary saved execution was not modified.')

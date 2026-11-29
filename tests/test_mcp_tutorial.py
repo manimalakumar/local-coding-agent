@@ -76,12 +76,19 @@ def test_real_stdio_initialization_discovery_and_error_no_inference():
     asyncio.run(check())
 
 
-def test_tutorial_is_clean_explicit_and_current_run_only():
+def test_tutorial_is_explicit_and_preserves_its_current_run():
     notebook=nbformat.read(ROOT/'tutorial-localCodeAgent.ipynb',as_version=4)
+    assert notebook.metadata['saved_run']['run_id']
+    saved_html=''.join(output.get('data',{}).get('text/html','') for cell in notebook.cells if cell.cell_type=='code' for output in cell.outputs)
+    assert 'model_request' in saved_html and 'model_error' in saved_html
+    assert any(cell.get('outputs') for cell in notebook.cells)
+    backup=nbformat.read(ROOT/'backups/tutorial-localCodeAgent-unexecuted.ipynb',as_version=4)
+    for cell in backup.cells:
+        if cell.cell_type=='code':
+            assert not cell.outputs and cell.execution_count is None
     source='\n'.join(c.source for c in notebook.cells)
     for cell in notebook.cells:
         if cell.cell_type=='code':
-            assert not cell.outputs and cell.execution_count is None
             compile(cell.source,'notebook','exec',flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
     for forbidden in ['lab.coding','lab.dashboard','REPLAY_ATTEMPT','MODE =','evidence/attempts/','20261126T183822Z']:
         assert forbidden not in source

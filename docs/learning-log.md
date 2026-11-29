@@ -825,3 +825,12 @@ Every phase records: phase and issue ID; environment and versions; expected and 
 - Observed implementation environment: current Git checkout has no remote. Connected GitHub lookup for the expected personal repository returned 404; GitHub CLI is unavailable. A destination must be supplied or created before pushing. No remote publication claimed.
 - Portability: current model digest is Mac MLX-specific; Dell model selection/readiness remains unvalidated. Setup documents this constraint to prevent treating a code transfer as hardware qualification.
 - Lesson: distinguish a transferable repository, an executable hardware configuration, and an observed successful agent run. Saved outputs require privacy review before publication.
+
+## TUTORIAL-007 — Promote the executed notebook (2026-11-28)
+
+- User requests the new-structure notebook with visible run cells as the primary notebook; the output-free version moves to backups/tutorial-localCodeAgent-unexecuted.ipynb.
+- Promoted the actual 21-cell reduced-budget execution, run 20261126T202106Z-786d00c5. Budgets, responses, screenshots and failures remain from that execution. Both agent sessions reported provider errors; no accepted patch or valid submitted review is claimed. No inference was launched during promotion.
+- Saved headless widget models contained empty children. Exported expandable static public traces from the exact same run ledger into the corresponding role invocation outputs; explicitly labelled as post-execution exports, not new calls. Removed empty widget state. Replaced the sole personal interpreter path in displayed configuration with a project-relative path. Original private notebook/event ledger unchanged.
+- Builder now targets the backup so regeneration cannot erase primary results. Validator checks saved-primary and output-free-backup structure; fresh execution clears old outputs first to prevent stale results after failures. Documentation and tests updated.
+- Lesson: a saved notebook must preserve inspectable traces as well as cell counts; headless widget state can omit dynamically generated children. Public outputs require sanitation before Git publication.
+- Verification: 37 project tests pass; saved notebook and clean backup validate; 777 public text files pass the artifact audit; Git diff whitespace checks pass. No new model calls, Git push or remote publication during this change.

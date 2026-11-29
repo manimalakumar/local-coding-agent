@@ -1,4 +1,4 @@
-"""Check clean tutorial source, or explicitly execute a new live workflow."""
+"""Validate saved tutorial and clean backup, or explicitly execute a new live workflow."""
 import argparse
 import ast
 from datetime import datetime,timezone
@@ -17,11 +17,18 @@ if __name__=='__main__':
     nbformat.validate(notebook)
     for cell in notebook.cells:
         if cell.cell_type=='code':
-            if cell.outputs or cell.execution_count is not None:raise RuntimeError('Deliver the tutorial without saved outputs.')
             compile(cell.source,'tutorial','exec',flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
-    print('Clean notebook structure/code valid; no inference executed.',flush=True)
+    backup=nbformat.read(ROOT/'backups/tutorial-localCodeAgent-unexecuted.ipynb',as_version=4)
+    nbformat.validate(backup)
+    for cell in backup.cells:
+        if cell.cell_type=='code':
+            if cell.outputs or cell.execution_count is not None:raise RuntimeError('The backup template must remain output-free.')
+            compile(cell.source,'backup','exec',flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+    print('Saved tutorial and clean backup structure/code valid; no inference executed.',flush=True)
     if args.execute:
         import os
+        from nbconvert.preprocessors import ClearOutputPreprocessor
+        notebook,_=ClearOutputPreprocessor().preprocess(notebook,{})
         from nbclient import NotebookClient
         storage=ROOT/'.local/tutorial-validation';storage.mkdir(parents=True,exist_ok=True)
         os.environ.setdefault('IPYTHONDIR',str(storage/'ipython'))
