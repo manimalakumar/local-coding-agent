@@ -29,7 +29,7 @@ These lessons come from a local bug-fix experiment. These do not establish a gen
 
 ## Stack and workflow
 
-**One attempt = ** reproduce a bug → inspect a model request → prepare a fresh workspace → code to fix the bug → capture the patch → verify independently → review in a fresh session → human decision.
+**One attempt ** = reproduce a bug → inspect a model request → prepare a fresh workspace → code to fix the bug → capture the patch → verify independently → review in a fresh session → human decision.
 
 | Component | Role |
 | --- | --- |
