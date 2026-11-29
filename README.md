@@ -1,4 +1,4 @@
-##A local coding-agent workflow
+## A local coding-agent workflow
 
 **What does it take to turn a real bug report into a verified code change locally?**
 
@@ -25,7 +25,7 @@ Start with **[tutorial-localCodeAgent.ipynb](tutorial-localCodeAgent.ipynb)**. I
 - **Progress needs visibility and recovery:** repeated reads and growing context can exhaust a session before useful work is delivered.
 - **A diff is not proof:** distinguish the agent's claims, observed test results and the human acceptance decision.
 
-These lessons come from one local bug-fix experiment. They do not establish a general model ranking, a performance advantage or support for every development task.
+These lessons come from a local bug-fix experiment. These do not establish a general model ranking, a performance advantage or support for every development task.
 
 ## Stack and workflow
 
