@@ -1,4 +1,4 @@
-A local coding-agent workflow
+##A local coding-agent workflow
 
 **What does it take to turn a real bug report into a verified code change locally?**
 
@@ -29,7 +29,7 @@ These lessons come from one local bug-fix experiment. They do not establish a ge
 
 ## Stack and workflow
 
-**One attempt:** reproduce → inspect a model request → prepare a fresh workspace → code → capture the patch → verify independently → review in a fresh session → human decision.
+**One attempt = ** reproduce a bug → inspect a model request → prepare a fresh workspace → code to fix the bug → capture the patch → verify independently → review in a fresh session → human decision.
 
 | Component | Role |
 | --- | --- |
