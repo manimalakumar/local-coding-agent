@@ -3,11 +3,13 @@ from pathlib import Path
 import json,sys,zipfile
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from scripts.validate_notebook import validate
+from scripts.export_reading_view import export
 
 def package():
     validate()
+    export()
     output=ROOT/'local-coding-agent-cases.zip'
-    allowed={'.python-version','.dockerignore','.gitignore','AGENTS.md','README.md','cases','configs','docs','local_coding_agent_cases','policies','pyproject.toml','sandbox','scripts','tests','trusted','tutorial-localCodeAgent.ipynb','uv.lock'}
+    allowed={'.python-version','.dockerignore','.gitignore','.gitattributes','AGENTS.md','README.md','cases','configs','docs','local_coding_agent_cases','policies','pyproject.toml','sandbox','scripts','tests','trusted','tutorial-localCodeAgent.ipynb','tutorial-localCodeAgent.html','uv.lock'}
     excluded={'.git','.local','.venv','__pycache__','.pytest_cache','.ipynb_checkpoints'}
     with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(ROOT.rglob('*')):

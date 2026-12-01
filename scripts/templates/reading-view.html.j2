@@ -1,0 +1,84 @@
+{% extends 'lab/index.html.j2' %}
+
+{% block html_head_js %}{% endblock %}
+{% block jupyter_widgets %}{% endblock %}
+{% block html_head_js_mathjax %}{% endblock %}
+{% block html_head_js_mermaidjs %}{% endblock %}
+
+{% block html_head_css %}
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta name="notebook-sha256" content="{{ resources.notebook_sha256 }}">
+<meta name="description" content="Read the saved local coding-agent notebook with expandable results. No code execution is required.">
+<style>
+  :root { color-scheme: light; }
+  body.jp-Notebook { margin: 0; padding: 32px 20px 72px; background: #f6f7f9; }
+  main { max-width: 1120px; margin: auto; padding: 32px 24px; background: #fff;
+         border: 1px solid #dce2ea; border-radius: 12px; }
+  .reader-header { margin: 0 24px 32px 80px; padding-bottom: 24px; border-bottom: 1px solid #dce2ea; }
+  .reader-label { color: #4b5563; font: 600 12px/1.5 system-ui, sans-serif; letter-spacing: .09em; }
+  .reader-header p { color: #374151; font: 15px/1.6 system-ui, sans-serif; margin: 10px 0 16px; }
+  .reader-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+  .reader-nav a { padding: 7px 13px; border: 1px solid #dce2ea; border-radius: 6px;
+                  color: #1754a1; text-decoration: none; font: 500 14px/1.5 system-ui, sans-serif; }
+  .reader-nav a:hover { background: #edf4ff; border-color: #93b4e6; }
+  .reader-anchor { scroll-margin-top: 24px; }
+  .jp-CodeCell { margin-bottom: 22px; }
+  .jp-InputArea-editor { border-radius: 6px; }
+  details.saved-results { margin: 10px 0 8px 80px; border: 1px solid #dce2ea; border-radius: 6px; }
+  details.saved-results > summary { padding: 10px 14px; background: #f6f8fb;
+                                    color: #174b83; font: 600 14px/1.5 system-ui, sans-serif; }
+  details.saved-results[open] > summary { border-bottom: 1px solid #dce2ea; }
+  details.saved-results > .jp-Cell-outputWrapper { padding: 12px 8px; }
+  details.saved-results .jp-OutputArea { width: 100%; min-width: 0; }
+  details.saved-results .jp-OutputArea-output { min-width: 0; }
+  details.saved-results .jp-OutputArea-prompt { display: none; }
+  summary { cursor: pointer; overflow-wrap: anywhere; }
+  summary:focus-visible, .reader-nav a:focus-visible { outline: 3px solid #508cdb; outline-offset: 3px; }
+  details.saved-results details { margin: 8px 0; }
+  details.saved-results details > summary { padding: 5px 2px; line-height: 1.6; }
+  .jp-RenderedHTMLCommon pre { overflow-wrap: anywhere; }
+  @media (max-width: 700px) {
+    body.jp-Notebook { padding: 12px 8px 32px; }
+    main { padding: 20px 8px; }
+    .reader-header { margin: 0 8px 24px; }
+    details.saved-results { margin-left: 0; }
+    .jp-InputPrompt { min-width: 48px; width: 48px; padding-right: 6px; font-size: 11px; }
+    .jp-RenderedMarkdown { padding-left: 8px; padding-right: 8px; }
+  }
+</style>
+{% endblock %}
+
+{% block body_header %}
+{{ super() }}
+<header class="reader-header">
+  <div class="reader-label">NOTEBOOK READING VIEW</div>
+  <p>Browse the code and expand its saved results. Generated from <code>tutorial-localCodeAgent.ipynb</code>.</p>
+  <nav class="reader-nav" aria-label="Jump to a bug case">
+    <a href="#case-dateutil">1. dateutil</a>
+    <a href="#case-pandas">2. pandas</a>
+    <a href="#case-recharts">3. Recharts</a>
+  </nav>
+</header>
+{% endblock %}
+
+{% block markdowncell scoped %}
+{% if cell.source.startswith('## Bug 1 — dateutil: before') %}
+<div id="case-dateutil" class="reader-anchor"></div>
+{% elif cell.source.startswith('## Bug 2 — pandas: before') %}
+<div id="case-pandas" class="reader-anchor"></div>
+{% elif cell.source.startswith('## Bug 3 — Recharts: before') %}
+<div id="case-recharts" class="reader-anchor"></div>
+{% endif %}
+{{ super() }}
+{% endblock %}
+
+{% block output_group %}
+<details class="saved-results" data-execution-count="{{ cell.execution_count }}">
+  <summary>Saved results · In [{{ cell.execution_count }}]</summary>
+  {{ super() }}
+</details>
+{% endblock %}
+
+{% block footer %}
+</html>
+{% endblock %}

@@ -76,3 +76,9 @@ At the user's request, the saved execution became the only primary notebook, `tu
 ## Publication preparation
 
 The user authorized committing and pushing this project to the existing `manimalakumar/local-coding-agent` repository with the exact message `local multi-agent coding workflow`. Publication uses a separate checkout based on the current remote main branch, preserving the original local project's uncommitted changes and raw evidence. The three-case project replaces the previous tutorial implementation at the repository root; prior repository content remains available in Git history. The publishable files were checked for personal paths and common credential patterns, with no matches. Local environments, raw evidence and generated ZIPs are excluded from Git; the single primary notebook retains its actual saved outputs. No new model run is part of publication.
+
+## Offline HTML reading view
+
+Added an HTML export generated solely from the saved primary notebook, with closed native details elements around each cell's results and the existing nested public traces intact. The export omits live-only widget placeholders from its in-memory rendering copy and embeds its styling for offline reading. No kernel, inference or notebook cell execution is involved. The primary notebook remains byte-for-byte unchanged. Packaging refreshes the reading view, and the README explains downloading it and opening it locally because GitHub's normal HTML file preview displays source.
+
+Offline Chrome checks passed for all 46 saved-results sections starting closed, mouse and keyboard expansion, nested pandas acceptance results, case navigation and a 390-pixel mobile viewport without horizontal page overflow. There were no external resource requests or page errors. Screenshots and the browser report remain in ignored local storage. The result text was checked against the saved HTML outputs during export.
