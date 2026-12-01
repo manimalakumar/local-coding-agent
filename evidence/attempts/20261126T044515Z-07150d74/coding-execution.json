@@ -1,8 +1,0 @@
-{
-  "exit_code": 0,
-  "stdout": "{\"exit_status\": \"RepeatedFormatError\", \"role\": \"coding\", \"session_id\": \"coding-405a4aa7c1b64db2b780248c00e76dca\", \"model_calls\": 3, \"budget_output_tokens_charged\": 241, \"elapsed_seconds\": 14.329932173000998, \"submitted\": false, \"budget_clock\": \"monotonic; upstream UTC guard disabled\", \"utc_interval_seconds\": 14.329932689666748, \"clock_difference_seconds\": -5.484944267664105e-07}\n",
-  "stderr": "",
-  "including_setup_seconds": 17.658392124809325,
-  "utc_including_setup_seconds": 17.65900492668152,
-  "clock_difference_seconds": 0.0006120938342064619
-}

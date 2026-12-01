@@ -1,8 +1,0 @@
-{
-  "exit_code": 0,
-  "stdout": "{\"submitted\": true, \"exit_status\": \"Submitted\", \"role\": \"coding\", \"session_id\": \"coding-bb174577ce994be286ecdbd4bce5ce6f\", \"model_calls\": 6, \"budget_output_tokens_charged\": 4199, \"elapsed_seconds\": 684.8088122679983, \"harness\": \"aider\", \"harness_version\": \"0.86.2\"}\n",
-  "stderr": "",
-  "including_setup_seconds": 691.1196836249437,
-  "utc_including_setup_seconds": 691.1239111423492,
-  "clock_difference_seconds": 0.004225725308060646
-}

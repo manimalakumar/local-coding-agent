@@ -1,8 +1,8 @@
 version: 1
 filesystem_policy:
   include_workdir: false
-  read_only: [/usr, /bin, /lib, /lib64, /etc, /proc, /opt/venv, /opt/deps, /opt/browsers, /opt/task-tools, /opt/agent_entry.py, /opt/aider, /opt/aider_entry.py, /opt/aider-cache, /dev/urandom]
-  read_write: [/sandbox, /tmp, /dev/null, /dev/shm]
+  read_only: [/usr, /bin, /lib, /lib64, /etc, /proc, /opt/venv, /opt/deps, /opt/browsers, /opt/task-tools, /opt/agent_entry.py, /sandbox/original, /sandbox/config.json, /sandbox/instructions.md, /opt/token-cache, /dev/urandom]
+  read_write: [/sandbox/source, /sandbox/out, /tmp, /dev/null, /dev/shm]
 landlock:
   compatibility: hard_requirement
 network_policies:

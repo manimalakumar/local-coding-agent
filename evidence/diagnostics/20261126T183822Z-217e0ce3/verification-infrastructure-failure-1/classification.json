@@ -1,6 +1,0 @@
-{
-  "kind": "verification_infrastructure_failure",
-  "agent_failure": false,
-  "attempt": "20261126T183822Z-217e0ce3",
-  "reason": "Chromium launch SIGSEGV before acceptance.json; exact verifier retried with identical submitted source and checks."
-}

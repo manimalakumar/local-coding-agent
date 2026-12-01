@@ -1,0 +1,39 @@
+{
+  "model": "qwen3.8:27b",
+  "runtime": "Ollama",
+  "endpoint": "http://127.0.0.1:11434",
+  "context_tokens": 32768,
+  "image": "local-coding-agent-cases:dateutil-0.1.1",
+  "license_provenance": {
+    "declared_license": "Apache-2.0",
+    "source": "https://huggingface.co/Qwen/Qwen3.8-27B",
+    "note": "Local quantized checkpoint; creator thinking/temperature profile. Publisher SWE-bench Pro score is selection evidence, not a local reproduction."
+  },
+  "coding": {
+    "calls": 96,
+    "output_tokens": 128000,
+    "response_tokens": 8192,
+    "seconds": 3600,
+    "tool_seconds": 180
+  },
+  "review": {
+    "calls": 48,
+    "output_tokens": 64000,
+    "response_tokens": 4096,
+    "seconds": 900,
+    "tool_seconds": 180
+  },
+  "temperature": 1.0,
+  "thinking": true,
+  "harness": "mini-swe",
+  "per_call_seconds": 900,
+  "expected_model_digest": "47951e4a666180bc2aedfc93c169472f2de783696fe196efbf063f5730ecf163",
+  "public_trace": true,
+  "tool_protocol": "native",
+  "versions": {
+    "ollama": "0.40.5",
+    "openshell": "0.1.10",
+    "mini-swe-agent": "2.4.6",
+    "mcp": "1.30.0"
+  }
+}

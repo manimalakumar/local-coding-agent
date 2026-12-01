@@ -1,9 +1,0 @@
-{
-  "model": "qwen3-coder:30b",
-  "runtime": "Ollama",
-  "endpoint": "http://127.0.0.1:11434",
-  "context_tokens": 65536,
-  "image": "local-coding-agent:0.2.0",
-  "coding": {"calls": 96, "output_tokens": 24000, "response_tokens": 3072, "seconds": 1800, "tool_seconds": 180},
-  "review": {"calls": 40, "output_tokens": 8000, "response_tokens": 2048, "seconds": 900, "tool_seconds": 180}
-}

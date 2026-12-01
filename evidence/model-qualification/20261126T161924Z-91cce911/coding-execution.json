@@ -1,8 +1,0 @@
-{
-  "exit_code": 1,
-  "stdout": "",
-  "stderr": "Traceback (most recent call last):\n  File \"/opt/aider_entry.py\", line 257, in <module>\n    if __name__=='__main__':main()\n                            ^^^^^^\n  File \"/opt/aider_entry.py\", line 253, in main\n    emit('session_end',**result)\n  File \"/opt/aider_entry.py\", line 29, in emit\n    record = dict(event=event, role=CONFIG.get('role'), timestamp=time.time(),\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: dict() got multiple values for keyword argument 'role'\n",
-  "including_setup_seconds": 24.2471798339393,
-  "utc_including_setup_seconds": 24.24708080291748,
-  "clock_difference_seconds": -0.00010761409066617489
-}

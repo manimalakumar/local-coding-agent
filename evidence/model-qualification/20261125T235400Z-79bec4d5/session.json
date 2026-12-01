@@ -1,9 +1,0 @@
-{
-  "exit_status": "Submitted",
-  "role": "coding",
-  "session_id": "coding-b7bcf461e6fe4fecb2d81dd63fb67443",
-  "model_calls": 4,
-  "budget_output_tokens_charged": 425,
-  "elapsed_seconds": 51.69712218999939,
-  "submitted": true
-}

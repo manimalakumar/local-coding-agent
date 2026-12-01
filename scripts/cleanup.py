@@ -1,18 +1,20 @@
-"""Stop or delete only sandboxes named in one project attempt's boundary records."""
-import argparse
-import json
+"""Stop only recorded resources owned by this project; preserve evidence."""
 from pathlib import Path
-import sys
+import json,os,signal,subprocess,sys
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from local_coding_agent.runtime import openshell
+from local_coding_agent_cases.runtime import openshell
 
-if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--attempt',required=True);p.add_argument('--delete',action='store_true');a=p.parse_args()
-    if Path(a.attempt).name!=a.attempt:raise SystemExit('Invalid attempt ID')
-    root=ROOT/'.local/attempts'/a.attempt
-    for record in root.glob('*-boundary.json'):
-        name=json.loads(record.read_text())['name']
-        if not name.startswith('lca-'):raise SystemExit('Refusing non-project sandbox')
-        result=openshell('sandbox','delete' if a.delete else 'stop',name,check=False)
-        print(name,'deleted' if a.delete else 'stopped','exit',result.returncode)
-    print('Attempt records and model weights preserved.')
+def cleanup():
+    for path in (ROOT/'.local/runs').glob('*/*-boundary.json'):
+        name=json.loads(path.read_text()).get('name','')
+        if name.startswith('lcac-'):openshell('sandbox','stop',name,check=False)
+    pidfile=ROOT/'.local/openshell/gateway.pid'
+    if pidfile.exists():
+        pid=int(pidfile.read_text())
+        command=subprocess.run(['ps','-p',str(pid),'-o','command='],capture_output=True,text=True).stdout
+        if str(ROOT/'.local/openshell/bin/openshell-gateway') in command and str(ROOT/'.local/openshell/gateway.toml') in command:
+            os.kill(pid,signal.SIGTERM)
+            print('Stopped this project gateway. Evidence preserved.')
+        else:print('Gateway PID no longer identifies this project; no process signalled.')
+
+if __name__=='__main__':cleanup()

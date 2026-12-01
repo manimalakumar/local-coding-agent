@@ -1,8 +1,0 @@
-{
-  "exit_code": 0,
-  "stdout": "{\"exit_status\": \"BudgetStop\", \"error\": \"monotonic_execution_budget_exhausted\", \"role\": \"coding\", \"session_id\": \"coding-33371ac74d6a40ac9cee607379bfff6e\", \"model_calls\": 49, \"budget_output_tokens_charged\": 21383, \"elapsed_seconds\": 2400.0286657140005, \"submitted\": false, \"budget_clock\": \"monotonic; upstream UTC guard disabled\", \"utc_interval_seconds\": 2400.0272636413574, \"clock_difference_seconds\": -0.0014038458048162283}\n",
-  "stderr": "",
-  "including_setup_seconds": 2404.1558762909845,
-  "utc_including_setup_seconds": 2404.1541209220886,
-  "clock_difference_seconds": -0.0017562424764037132
-}

@@ -1,8 +1,0 @@
-[
-  "src/cartesian/Scatter.tsx",
-  "src/context/tooltipContext.tsx",
-  "src/state/selectors/combiners/combineTooltipPayloadConfigurations.ts",
-  "src/state/tooltipSlice.ts",
-  "test/chart/ScatterChart.spec.tsx",
-  "test/chart/ScatterChart.tooltip-ownership.spec.tsx"
-]

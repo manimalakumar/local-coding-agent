@@ -1,6 +1,0 @@
-{
-  "exit_code": 0,
-  "stdout": "{\"exit_status\": \"Submitted\", \"role\": \"coding\", \"session_id\": \"coding-aeed9c47eb314e5588e699cd4886a17b\", \"model_calls\": 90, \"budget_output_tokens_charged\": 9453, \"elapsed_seconds\": 637.3873255829999, \"submitted\": true}\n",
-  "stderr": "",
-  "including_setup_seconds": 640.9439246251713
-}

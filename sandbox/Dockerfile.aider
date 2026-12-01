@@ -1,9 +1,0 @@
-FROM local-coding-agent:0.12.0
-USER root
-COPY configs/aider-environment.txt /opt/aider-environment.txt
-RUN python3 -m venv /opt/aider && /opt/aider/bin/pip install --no-cache-dir -r /opt/aider-environment.txt
-ENV TIKTOKEN_CACHE_DIR=/opt/aider-cache
-RUN mkdir -p /opt/aider-cache && /opt/aider/bin/python -c "import tiktoken; tiktoken.get_encoding('cl100k_base'); tiktoken.get_encoding('o200k_base')" && /opt/aider/bin/pip freeze > /opt/aider-versions.txt
-COPY sandbox/aider_entry.py /opt/aider_entry.py
-USER node
-WORKDIR /sandbox

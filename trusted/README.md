@@ -1,7 +1,15 @@
-# Trusted material — never mount into measured agents
+# Independent verification
 
-`screening/recharts6075/` contains the behavioral oracle, historical baseline/fixed control configuration, immutable dependency locks and release provenance. Downloaded release implementations and bundles live under ignored `.local/trusted/`. Neither directory is agent task input. The current screening report and fixed-control evidence are for the human/trusted preparer, not agent handoff material.
+Nothing in this directory is copied into either agent payload. It is trusted controller/human material.
 
-During future measured attempts, use an allowlisted export of baseline source, sanitized issue, permitted reproduction assets and development checks. Never mount the project root, this directory, `.local/`, browser services for fixed controls, the screening evidence tree, hidden acceptance tests, or reference source. A separate review sandbox receives an explicit allowlisted handoff. Independent acceptance runs outside both agent-editable environments. These boundaries have been implemented and probed on the Mac; recorded results are under evidence/mac-readiness and each measured attempt. Dell enforcement remains unvalidated.
+`controls.json` pins the independent upstream release control. `oracle.py` derives expected dates from explicit calendar fixtures, independently of candidate implementation and the agent's summary. Its 149 checks cover day/month/year and leap boundaries, offset preservation, ordinary times, invalid hour-24 components and the unchanged bare-time midnight control.
 
-Trusted screening uses host browser execution and a fresh profile restricted at the Playwright routing layer to an ephemeral loopback server. This is not an OS-level network isolation or OpenShell enforcement claim.
+`entry.py` runs source checks in child processes. For patch acceptance, it runs the agent's same changed test files against candidate source and a pristine baseline with only those test files transplanted. Candidate tests must pass; baseline must have an assertion failure for a matching test ID, without collection errors. Focused upstream parser tests and the independent oracle must pass on candidate source. The baseline oracle must still reproduce the rollover defect. This qualifies the tested behavior, not full upstream CI or every possible date/time format.
+
+`verify.py` builds a fresh isolated image and retains report, outputs, container identity and boundary evidence in ignored `.local/` storage. It never uses an earlier pass. Missing/incomplete reports are failures. Human acceptance remains pending unless explicitly recorded.
+
+## Additional case boundaries
+
+Pandas uses an independent 325-check record-derived margin oracle and the captured changed tests. Native libraries come from the affected source build; Python implementation comes from each selected source snapshot. Pytest reports are explicitly directed to `/sandbox/out`, and any default root `test-data.xml` is retained separately as generated evidence, outside source capture. This filtering is plumbing and never changes library source or test assertions.
+
+Recharts uses separate source-built hover/click fixtures and identity/coordinate assertions. Its paired regression must fail for an assertion on original source and pass on candidate source. Pristine neighboring tests run before regression transplantation; candidate neighboring tests also run. Vitest uses its supported in-memory configuration loader and disabled cache to honor read-only review access. Browser and dependency environment paths are explicit because OpenShell does not inherit image environment variables.

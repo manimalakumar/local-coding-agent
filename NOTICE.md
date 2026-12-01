@@ -1,7 +1,5 @@
-# Attribution and scope
+# Attribution
 
-Recharts is MIT-licensed. This project obtains historical source during trusted preparation and exports focused generated patches for human review. The source checkout includes its upstream license. Reproduction data is synthetic.
+Selected orchestration, notebook-display, context-admission and mini-SWE transport code is adapted from `local-coding-agent` (MIT; copyright 2026 local-coding-agent contributors). See LICENSE. The new project does not depend on that sibling directory.
 
-OpenShell, Qwen3-Coder and gpt-oss use Apache-2.0 licensing; mini-SWE-agent and each runtime/dependency retain their own licenses. Review component licenses before redistribution of binaries or model weights. The public project does not bundle weights, upstream repositories or private runtime credentials. Historical browser evidence includes generated reproduction bundles containing upstream browser code; upstream license notices apply to those bundles.
-
-This is not an official SWE-bench result or an upstream-endorsed repair. Recorded release controls are not agent outputs. No push, PR or publication occurs in this workflow.
+mini-SWE-agent is a separately installed MIT-licensed dependency, version 2.4.6. Ollama and OpenShell are separate tools. Dateutil source remains upstream BSD/Apache-licensed material in ignored disposable storage; its LICENSE travels with each source export. Model licensing/provenance is recorded in configs/local.json. No model weights are distributed.

@@ -1,9 +1,0 @@
-{
-  "exit_status": "LimitsExceeded",
-  "role": "review",
-  "session_id": "review-aa9dda5a08224453a23096a7f1d553d1",
-  "model_calls": 40,
-  "budget_output_tokens_charged": 2160,
-  "elapsed_seconds": 112.39857855199989,
-  "submitted": false
-}

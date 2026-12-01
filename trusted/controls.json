@@ -1,0 +1,12 @@
+{
+  "dateutil": {
+    "fixed": "6b035517571e63b6a63a493740c5506ec1e5da44",
+    "provenance": "Upstream release 2.8.2. Screening retains failed controls: the initial fix merge rejects bare-time 24:00, and release 2.7.4 still exhibits the rollover defect. The final control must pass all unchanged assertions. Never exported to agents."
+  },
+  "pandas": {
+    "fixed": "a2315af1df30ec3648786502457eb544d002c71d"
+  },
+  "recharts": {
+    "fixed": "3bc45e34fe982fe5501f6c1d47bc9b599db777ba"
+  }
+}

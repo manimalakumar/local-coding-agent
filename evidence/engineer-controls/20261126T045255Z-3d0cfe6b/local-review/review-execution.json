@@ -1,8 +1,0 @@
-{
-  "exit_code": 0,
-  "stdout": "{\"exit_status\": \"LimitsExceeded\", \"role\": \"review\", \"session_id\": \"review-0e392db1e0ff4fc2aa8de14b032c43c1\", \"model_calls\": 16, \"budget_output_tokens_charged\": 468, \"elapsed_seconds\": 95.54327154299972, \"submitted\": false, \"budget_clock\": \"monotonic; upstream UTC guard disabled\", \"utc_interval_seconds\": 95.54432821273804, \"clock_difference_seconds\": 0.0010557411587797105}\n",
-  "stderr": "",
-  "including_setup_seconds": 99.21615166706033,
-  "utc_including_setup_seconds": 99.21647691726685,
-  "clock_difference_seconds": 0.0003242869861423969
-}

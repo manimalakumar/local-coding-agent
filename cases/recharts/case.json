@@ -1,0 +1,40 @@
+{
+  "id": "recharts",
+  "status": "implemented",
+  "repository": "https://github.com/recharts/recharts.git",
+  "issue": "https://github.com/recharts/recharts/issues/6075",
+  "baseline": "21bfe32b18e2a9168bdc9912f8b2959a112e2d26",
+  "image": "local-coding-agent-cases:recharts-0.1.1",
+  "export": [
+    "src",
+    "test",
+    "package.json",
+    "tsconfig.json",
+    "vitest.config.mts",
+    "types.d.ts",
+    "LICENSE"
+  ],
+  "editable_prefixes": [
+    "src/",
+    "test/"
+  ],
+  "test_prefix": "test/",
+  "development_command": [
+    "node",
+    "/opt/deps/node_modules/vitest/vitest.mjs",
+    "run",
+    "--config",
+    "vitest.config.mts",
+    "--configLoader",
+    "runner",
+    "--no-cache",
+    "--maxWorkers",
+    "2",
+    "--no-file-parallelism",
+    "test/chart/ScatterChart.spec.tsx"
+  ],
+  "editable_scope": {
+    "implementation": "src/**/*.ts, src/**/*.tsx",
+    "regressions": "test/**/*.ts, test/**/*.tsx"
+  }
+}

@@ -1,5 +1,0 @@
-{
-  "exit_code": 1,
-  "stdout": "{\n  \"checks\": 8,\n  \"passed\": false,\n  \"failures\": [\n    \"Unrelated series data on alpha-1 (forward)\",\n    \"Unrelated series data on alpha-2 (forward)\",\n    \"Unrelated series data on beta-1 (forward)\",\n    \"Unrelated series data on beta-2 (forward)\",\n    \"Unrelated series data on beta-1 (reverse)\",\n    \"Unrelated series data on beta-2 (reverse)\",\n    \"Unrelated series data on alpha-1 (reverse)\",\n    \"Unrelated series data on alpha-2 (reverse)\"\n  ]\n}\n",
-  "stderr": ""
-}

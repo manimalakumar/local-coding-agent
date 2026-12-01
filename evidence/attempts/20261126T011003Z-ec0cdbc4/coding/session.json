@@ -1,9 +1,0 @@
-{
-  "exit_status": "TimeExceeded",
-  "role": "coding",
-  "session_id": "coding-866610e72ee643e4b94a4babab4ce43f",
-  "model_calls": 67,
-  "budget_output_tokens_charged": 3409,
-  "elapsed_seconds": 761.9240160540012,
-  "submitted": false
-}

@@ -1,89 +1,94 @@
-## A local coding-agent workflow
+## A local coding-agent workflow: three bug cases
 
 **What does it take to turn a real bug report into a verified code change locally?**
 
-This hands-on tutorial follows a freelance developer contributing to an open-source library. The task is a Recharts scatter-tooltip bug: reproduce the incorrect behavior, ask a local coding agent to repair it, check the patch independently, and hand it to a fresh review agent before a human decides what to accept.
+This hands-on tutorial follows a developer contributing to open-source libraries. Reproduce a bug, ask a local coding agent to repair it, check its patch independently, and hand an eligible patch to a fresh review agent before a human decides what to accept.
 
-The goal is to understand the complete local developer experience: setup, model and harness fit, tool use, progress, verification and review.
+Start with **[tutorial-localCodeAgent.ipynb](tutorial-localCodeAgent.ipynb)**. It follows a linear sequence: **bug 1 before and after → bug 2 before and after → bug 3 before and after**. Request construction and invocation stay in the cells, with expandable public actions, results and measurements from the run you execute.
 
-Start with **[tutorial-localCodeAgent.ipynb](tutorial-localCodeAgent.ipynb)**. It puts request construction and invocation in the notebook cells, with expandable public responses, tool actions and measurements from the displayed run.
+| Case | Developer problem | Attempt to fix |
+| --- | --- | --- |
+| 1. [dateutil #658](https://github.com/dateutil/dateutil/issues/658) | End-of-day `24:00` returns the wrong calendar day | Implemented |
+| 2. [pandas #61509](https://github.com/pandas-dev/pandas/issues/61509) | Pivot-table margins omit a group with missing keys | Implemented |
+| 3. [Recharts #6075](https://github.com/recharts/recharts/issues/6075) | Scatter tooltips include another series' values | Implemented |
+
+Each case runs independently with its own disposable source and dependencies. The sequence is not a measured difficulty ranking. A working adapter does not establish that a local-model attempt passed; inspect that run's verification and review.
 
 ## What you will learn
 
-- Reproduce a real visual bug against pinned source, sample data and expected behavior.
-- Distinguish a single model response from a coding agent that reads, edits and tests code.
-- Connect a notebook to a real MCP server and inspect the context sent to the model.
+- Run a local multi-agent coding workflow with separate coding and review sessions.
+- Turn an issue report into an observable behavior contract and reproduce it against pinned source.
+- Distinguish a model response from an agent that investigates, edits and tests code.
+- Connect a notebook to a MCP server and inspect the actual public model requests.
 - Run coding and review in separate sessions with scoped permissions and explicit budgets.
-- Inspect a patch, compare it with independent checks, and identify what still needs human review.
+- Compare the captured patch with independent checks and decide what still needs human review.
 
 ## Takeaways
 
-**The stack can run while the developer's job remains unfinished.**
+**A running stack and a finished repair are separate outcomes.**
 
-- **Installed is not ready:** test the tools inside the actual sandbox and notebook workflow.
-- **A model response is not task completion:** smoke tests can pass while editing, context handling or submission still fails.
-- **Progress needs visibility and recovery:** repeated reads and growing context can exhaust a session before useful work is delivered.
-- **A diff is not proof:** distinguish the agent's claims, observed test results and the human acceptance decision.
+- **Reproduce first:** a crash caused by setup is different from the reported defect.
+- **Observe progress:** inspect actions and feedback; preserve unfinished work when limits are reached.
+- **Check the patch independently:** agent summaries and passing development checks are claims and evidence to assess.
+- **Keep the human decision explicit:** independent acceptance and review recommendations do not accept a patch automatically.
 
-These lessons come from a local bug-fix experiment. These do not establish a general model ranking, a performance advantage or support for every development task.
+The tutorial does not establish a general model ranking or guarantee a successful repair.
 
 ## Stack and workflow
 
-**One attempt ** = reproduce a bug → inspect a model request → prepare a fresh workspace → code to fix the bug → capture the patch → verify independently → review in a fresh session → human decision.
+**One attempt** = reproduce → inspect a model request → prepare fresh source → code → capture patch → verify independently → review in a fresh session if eligible → human decision.
 
 | Component | Role |
 | --- | --- |
-| Qwen3.5 27B, NVFP4 | Selected local model; checkpoint digest is pinned in the configuration |
-| Ollama 0.40.5 with an MLX runner | Serves the selected Mac checkpoint locally |
-| Aider 0.86.2 + LiteLLM 1.81.10 | Coding-agent loop and model transport |
-| MCP Python SDK 1.30.0 | Connects the notebook to a local stdio server for whole-agent orchestration |
-| NVIDIA OpenShell 0.1.10 + Docker | Scoped execution boundaries; coding can edit, review source is read-only |
-| Playwright + regression tests | Reproduces behavior and checks the captured patch independently |
-| JupyterLab | Step-by-step invocation, public traces and current-run observations |
+| Qwen3.8 27B, NVFP4 | Exact local checkpoint digest pinned in configuration |
+| Ollama 0.40.5 with MLX | Serves the selected checkpoint locally on the Mac |
+| mini-SWE-agent 2.4.6 | Coding/review loop using the native Bash tool |
+| MCP Python SDK 1.30.0 | Real notebook-to-server stdio orchestration |
+| OpenShell 0.1.10 + Docker | Separate scoped coding and read-only review boundaries |
+| Deterministic verifier | Checks captured source, per-case behavior controls and paired regressions outside agent access |
+| JupyterLab | Step-by-step requests, invocation, public events and observations |
 
-MCP invokes whole coding/review sessions and trusted orchestration. Aider's internal file and shell tools are not MCP tools. The independent verifier is deterministic code in a separate network-disabled container, outside both agents' editable environments. See [MCP and event flow](docs/MCP.md) for the architecture and trace boundary.
+MCP invokes whole sessions. mini-SWE's Bash tool operates inside a session and is not an MCP tool. The verifier is deterministic code, not a third agent. Fixed controls and independent acceptance code never enter either agent's image.
 
 ## Start here
 
-The tested machine is a **Mac M4 Pro with 48GB unified memory**. You need Python 3.11, [uv](https://docs.astral.sh/uv/getting-started/installation/), Git, Node/npm, Docker Desktop and Ollama.
+The demonstration target is a Mac with enough unified memory for the pinned local checkpoint. Preparation requires Python 3.11.15, [uv](https://docs.astral.sh/uv/getting-started/installation/), Git, Node, Docker Desktop and Ollama. See [setup](docs/SETUP.md) for exact model requirements.
 
-1. Follow [setup and prerequisites](docs/SETUP.md), including the local model and OpenShell requirements.
-2. From the repository root, prepare the environment and check readiness:
+1. From this repository root, prepare the environment:
 
    ```sh
    uv sync --frozen
    uv run python scripts/setup.py --prepare
+   uv run python scripts/setup.py --prepare --case pandas
+   uv run python scripts/setup.py --prepare --case recharts
    uv run python scripts/setup.py --doctor
+   uv run python scripts/screen.py
+   uv run python scripts/preflight.py
    uv run jupyter lab tutorial-localCodeAgent.ipynb
    ```
 
-3. Run the notebook in order. Inspect the task, permissions and budgets before invoking the agents. Opening the notebook starts no inference; invocation cells run real local operations.
-4. Inspect the patch, independent results and review findings. This run's patch, report and public events are written under ignored `.local/` storage. Close the MCP connection in the final cell; see [setup](docs/SETUP.md#troubleshooting) for interruption and cleanup instructions.
+2. Run the notebook cells in order. Inspect the task, permissions and budgets before invoking coding. Opening the notebook, imports and changing a case selection start no inference.
+To run pandas or Recharts individually, first execute the shared imports, the model/profile setup cell in the dateutil section, and the MCP connection cells.
 
-**Check the budgets before running.** The primary notebook currently overrides the configuration with reduced validation limits: four calls and 240 seconds per role. Longer configured budgets are in [configs/tutorial-mcp.json](configs/tutorial-mcp.json); changing limits creates a different experiment and does not guarantee a repair.
+3. Inspect the current patch, independent results and eligible review. Record your decision explicitly. The final cell closes the MCP connection.
 
-The selected checkpoint is Mac-specific. Setup checks its exact digest; a different download must be qualified before changing the pin. An NVIDIA/Windows configuration has not been validated. Preparation downloads dependencies and builds images; agent inference stays local, with no cloud fallback. The workflow ends at human review and does not push code or create a pull request.
+**Check budgets before running.** Coding allows up to 96 calls / 3,600 seconds; review allows 48 calls / 900 seconds. Token and tool limits also apply. A larger budget does not guarantee completion.
 
-## Recorded outcomes
-
-| Execution | Observed result |
-| --- | --- |
-| Development repair with human help to resume earlier work | Passed 16 public and 52 held-out browser tests, plus regression and neighboring tests. This was an assisted continuation, not a fresh one-shot repair; human acceptance remains pending. |
-| Saved reduced-budget tutorial run | Both agent calls ended in provider errors. No patch was accepted and no valid review recommendation was produced. Rerunning cells performs new operations. |
-
-Passing orchestration cells is different from completing the coding task. Configurations changed during development, so these records are not a controlled reliability comparison. Detailed results and limitations are in [findings](docs/FINDINGS.md) and the [learning log](docs/learning-log.md); the tutorial does not load those earlier results.
+Preparation downloads dependencies and source and builds images. It neither downloads models automatically nor starts inference. The exact local checkpoint must already be installed; a mismatched digest is an error. There is no cloud fallback. The workflow creates no upstream issue, push, pull request or deployment.
 
 ## Project guide
 
 | Resource | Purpose |
 | --- | --- |
-| [Setup](docs/SETUP.md) | Installation, component pins, troubleshooting and cleanup |
-| [MCP and event flow](docs/MCP.md) | Protocol boundary, session handoff and inspectable public traces |
-| [Tested environment](docs/TESTED_PLATFORMS.md) | Recorded platform checks and execution limits |
-| [Configuration](configs/tutorial-mcp.json) | Model digest, inference settings, image and configured budgets |
-| [Task](task/issue.md) and [browser tools](task/tools/) | Bug contract, sample data and public reproduction checks |
-| [Policies](policies/) and [skills](skills/) | Role permissions and task guidance |
-| [Independent verifier](trusted/README.md) | Checks kept outside agent access |
-| [Findings](docs/FINDINGS.md) and [learning log](docs/learning-log.md) | Experiment outcomes and setup-to-review friction |
+| [Setup](docs/SETUP.md) | Prerequisites, local checkpoint, preparation, interruption and cleanup |
+| [MCP and event flow](docs/MCP.md) | Protocol, roles, trust boundaries and public traces |
+| [Configuration](configs/local.json) | Exact model digest, inference profile and budgets |
+| [Cases](cases/) | Per-case contracts, pins and implementation status |
+| [Policies](policies/) | Coding and review permissions |
+| [Independent verifier](trusted/README.md) | Behavioral controls and candidate acceptance outside agent access |
+| [Case adapters](docs/EXTENSIONS.md) | Source builds, dependency pins and behavioral contracts |
+| [Observed outcomes](docs/VALIDATION.md) | Results from the three-case execution, independent checks and remaining limitations |
 
-Check notebook structure without inference with `uv run python scripts/validate_notebook.py`. Run the local checks with `uv run pytest -q`. Use `uv run python scripts/validate_notebook.py --execute` only when you intend to run a new real workflow; its executed notebook is saved separately under ignored `.local/` storage.
+The primary notebook includes saved outputs from its completed execution. Open `tutorial-localCodeAgent.ipynb` in VS Code, Jupyter or Colab to inspect them without rerunning cells. There is no second tutorial notebook. Colab can display saved outputs; executing the local workflow requires the Mac setup described above.
+
+Validate notebook structure and saved execution state without inference with `uv run python scripts/validate_notebook.py`. Run orchestration checks with `uv run python -m pytest -q`. Only an explicit `uv run python scripts/execute_notebook.py` or `uv run python scripts/validate_notebook.py --execute` starts a fresh real notebook workflow. It checkpoints evidence under `.local/notebook-validation/` and replaces the primary notebook after completion. Failed executions preserve their evidence without replacing the completed primary notebook. `uv run python scripts/package.py` creates `local-coding-agent-cases.zip` with the primary notebook and its saved outputs intact.

@@ -1,6 +1,0 @@
-{
-  "kind": "implementation_check_setup_failure_no_inference",
-  "readiness_id": "20261126T003105Z-15e7d69c",
-  "observed": "Import-by-directory of the adapter failed inside the narrow filesystem policy. Normal direct script execution remains the supported entrypoint.",
-  "resolution": "Use explicit direct-file loading for this synthetic check; keep the filesystem policy unchanged."
-}

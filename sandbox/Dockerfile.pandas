@@ -1,0 +1,10 @@
+FROM local-coding-agent-cases:dateutil-0.1.1
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential pkg-config python3-dev && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir pip==25.1.1 && pip install --no-cache-dir numpy==2.2.6 Cython==3.1.2 meson==1.8.2 meson-python==0.18.0 ninja==1.11.1.4 wheel==0.45.1 versioneer==0.29 python-dateutil==2.9.0.post0 tzdata==2025.2 pytz==2025.2 hypothesis==6.135.20 pytest-xdist==3.7.0
+COPY source /tmp/pandas-build
+RUN cd /tmp/pandas-build && pip wheel --no-build-isolation --no-deps -w /tmp/wheels -Ccompile-args=-j2 . && pip install --no-deps /tmp/wheels/*.whl && rm -rf /tmp/pandas-build /tmp/wheels
+COPY mini_entry.py /opt/agent_entry.py
+COPY agent_tools.py context_window.py /opt/venv/lib/python3.11/site-packages/
+COPY prepare_source.py reproduce.py capture.py /opt/task-tools/
+USER node

@@ -1,21 +1,9 @@
 [project]
-name = "local-coding-agent"
+name = "local-coding-agent-cases"
 version = "0.1.0"
-description = "A local two-agent visual coding tutorial with independent verification"
+description = "Three local coding-and-review case studies, beginning with dateutil"
 requires-python = ">=3.11,<3.12"
-dependencies = [
-  "jupyterlab==4.5.0",
-  "nbformat==5.10.4",
-  "nbclient==0.10.2",
-  "ipywidgets==8.1.8",
-  "playwright==1.58.0",
-  "pytest==9.0.1",
-  "pyyaml==6.0.4",
-  "mcp==1.30.0",
-]
+dependencies = ["jupyterlab==4.5.0", "nbformat==5.10.4", "nbclient==0.10.2", "ipywidgets==8.1.8", "pytest==9.0.1", "mcp==1.30.0", "httpx==0.28.1"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-
-[tool.ruff]
-line-length = 120

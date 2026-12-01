@@ -1,0 +1,33 @@
+{
+  "id": "pandas",
+  "status": "implemented",
+  "repository": "https://github.com/pandas-dev/pandas.git",
+  "issue": "https://github.com/pandas-dev/pandas/issues/61509",
+  "baseline": "4f2aa4d2be949a4b96c071b1e2213b46ba47a11a",
+  "image": "local-coding-agent-cases:pandas-0.1.1",
+  "export": [
+    "pandas",
+    "pyproject.toml",
+    "meson.build",
+    "LICENSE",
+    "README.md"
+  ],
+  "editable_prefixes": [
+    "pandas/"
+  ],
+  "test_prefix": "pandas/tests/",
+  "development_command": [
+    "python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--junitxml=/sandbox/out/pandas-focused.xml",
+    "pandas/tests/reshape/test_pivot.py"
+  ],
+  "editable_scope": {
+    "python": "pandas/**/*.py",
+    "documentation": "doc/source/whatsnew/*.rst"
+  }
+}

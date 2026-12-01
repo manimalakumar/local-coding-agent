@@ -1,5 +1,0 @@
-{
-  "exit_code": 0,
-  "stdout": "{\"latency_seconds\": 9.953432880000037, \"model\": \"qwen3-coder:30b\", \"tool_calls\": [{\"id\": \"call_cw31543u\", \"function\": {\"index\": 0, \"name\": \"bash\", \"arguments\": {\"command\": \"printf local-tool-smoke\"}}}], \"usage\": {\"prompt_eval_count\": 293, \"eval_count\": 26, \"load_duration\": 8965959333, \"total_duration\": 9934101125}}\n",
-  "stderr": ""
-}

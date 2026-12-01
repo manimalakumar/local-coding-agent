@@ -1,0 +1,33 @@
+{
+  "id": "dateutil",
+  "status": "implemented",
+  "repository": "https://github.com/dateutil/dateutil.git",
+  "issue": "https://github.com/dateutil/dateutil/issues/658",
+  "baseline": "fa3faf36d0c4e1dcd16f133d8c6d63d3a3cf7055",
+  "export": [
+    "dateutil",
+    "setup.cfg",
+    "setup.py",
+    "pyproject.toml",
+    "README.rst",
+    "LICENSE",
+    "CONTRIBUTING.md"
+  ],
+  "editable_prefixes": [
+    "dateutil/"
+  ],
+  "test_prefix": "dateutil/test/",
+  "development_command": [
+    "python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "dateutil/test/test_isoparser.py"
+  ],
+  "editable_scope": {
+    "python": "dateutil/**/*.py",
+    "documentation": "changelog.d/*.rst"
+  }
+}

@@ -1,60 +1,56 @@
-"""Deterministic host verifier, outside both agent editable environments."""
-import importlib.util
+"""Isolated deterministic controls and patch acceptance; no model calls."""
 import json
-import os
 from pathlib import Path
-import subprocess
-import sys
+import shutil
+import uuid
+from local_coding_agent_cases.cases import ROOT,export_baseline,export_revision,load_case
+from local_coding_agent_cases.runtime import run,write,digest
 
-ROOT=Path(__file__).resolve().parents[1]
-os.environ.setdefault('LCA_DEPS',str(ROOT/'configs/task-deps'))
-os.environ.setdefault('PLAYWRIGHT_BROWSERS_PATH',str(ROOT/'.local/browsers'))
-spec=importlib.util.spec_from_file_location('frozen_browser',ROOT/'task/tools/browser_check.py')
-driver=importlib.util.module_from_spec(spec);spec.loader.exec_module(driver)
-
-
-def fixture(series):return {'series':[{'name':name,'color':color,'points':[
-    {'pointId':name.lower()+'-'+str(i),'series':name,'x':x,'y':y,'z':z}
-    for i,(x,y,z) in enumerate(points)]} for name,color,points in series]}
-
-
-CASES={
- 'three-series':fixture([('Cedar','#166534',[(7,13,19),(27,33,39)]),
-                         ('Maple','#9333ea',[(47,53,59),(67,73,79)]),
-                         ('Pine','#0369a1',[(17,43,83),(87,23,93)])]),
- 'unequal-length':fixture([('Left','#2563eb',[(14,18,24)]),
-                           ('Right','#c2410c',[(34,38,44),(54,58,64),(74,78,84)])]),
- 'single-series':fixture([('Solo','#2563eb',[(16,26,36),(46,56,66),(76,86,96)])])
-}
-
-
-def verify(source,output):
-    output=Path(output);output.mkdir(parents=True,exist_ok=False)
-    reports=[]
-    for name,data in CASES.items():
-        data_file=output/(name+'.json');data_file.write_text(json.dumps(data,indent=2)+'\n')
-        observed=driver.observe(source,output/name,data_file)
-        failures=[]
-        for event in observed['records']:
-            point=event['target'];payload=event['observed']
-            identities={(r['series'],r['pointId']) for r in payload['rows']}
-            values={r['dataKey']:r['value'] for r in payload['rows']}
-            if not payload['active'] or identities!={(point['series'],point['pointId'])}:
-                failures.append({'target':point,'reason':'item identity mismatch','actual_identities':sorted(identities)})
-            elif len(payload['rows'])!=3 or values!={k:point[k] for k in ['x','y','z']}:
-                failures.append({'target':point,'reason':'coordinate entries mismatch','actual_values':values})
-            elif any(any(row[k]!=point[k] for k in ['x','y','z']) for row in payload['rows']):
-                failures.append({'target':point,'reason':'source coordinate mismatch'})
-        reports.append({'case':name,'checks':len(observed['records']),
-                        'passed':not failures and not observed['page_errors'],'failures':failures,
-                        'browser':observed['browser'],'page_errors':observed['page_errors']})
-    result={'kind':'independent_acceptance','passed':all(r['passed'] for r in reports),
-            'checks':sum(r['checks'] for r in reports),'cases':reports,
-            'human_review':'pending','oracle':'trusted verifier with independent identity/coordinate assertions'}
-    (output/'acceptance.json').write_text(json.dumps(result,indent=2)+'\n')
-    return result
-
-
-if __name__=='__main__':
-    result=verify(Path(sys.argv[1]),Path(sys.argv[2]));print(json.dumps(result,indent=2))
-    raise SystemExit(0 if result['passed'] else 1)
+def verify_isolated(directory,source=None,changed=None,case_id="dateutil"):
+    directory=Path(directory)
+    payload=directory/'verifier-payload';payload.mkdir(exist_ok=False)
+    export_baseline(payload/'baseline',case_id)
+    case=load_case(case_id)
+    plan={'mode':'screen' if source is None else 'candidate','case_id':case_id,'development_command':case['development_command']}
+    if source is None:
+        control=json.loads((ROOT/'trusted/controls.json').read_text())[case_id]['fixed']
+        export_revision(control,payload/'fixed',case_id)
+    else:
+        shutil.copytree(source,payload/'candidate',ignore=shutil.ignore_patterns('.git','__pycache__','.pytest_cache'))
+        plan['tests']=[p for p in changed if p.startswith(case['test_prefix']) and p.endswith(('.py','.spec.ts','.spec.tsx','.test.ts','.test.tsx')) and (Path(source)/p).is_file()]
+    for name in ['oracle.py','entry.py']:
+        origin=(case_id+'_oracle.py') if name=='oracle.py' and case_id!='dateutil' else ('recharts_entry.py' if name=='entry.py' and case_id=='recharts' else name)
+        shutil.copyfile(ROOT/'trusted'/origin,payload/name)
+    if case_id=='recharts':shutil.copytree(ROOT/'cases/recharts/tools',payload/'browser-tools')
+    write(payload/'plan.json',plan)
+    config=json.loads((ROOT/'configs/local.json').read_text());config['image']=case.get('image',config['image'])
+    (payload/'Dockerfile').write_text('FROM '+config['image']+'\nUSER root\nCOPY --chown=node:node . /verification\nUSER node\n')
+    name='lcac-verify-'+uuid.uuid4().hex[:12];image='local-coding-agent-cases:'+name
+    run(['docker','build','-q','-t',image,'.'],cwd=payload,timeout=180)
+    volume=name+'-out'
+    run(['docker','volume','create','--label','local-coding-agent-cases=verifier',volume])
+    command=['docker','run','--name',name,'--network','none','--read-only','--cap-drop','ALL',
+             '--security-opt','no-new-privileges','--pids-limit','256','--memory','4g','--cpus','4',
+             '--tmpfs','/tmp:rw,mode=1777,size=2g','--mount',f'type=volume,source={volume},target=/sandbox/out',
+             image,'python','/verification/entry.py']
+    try:
+        r=run(command,timeout=700,check=False)
+        inspected=json.loads(run(['docker','inspect',name]).stdout)[0]
+        boundary={'network':inspected['HostConfig']['NetworkMode'],
+                  'read_only_root':inspected['HostConfig']['ReadonlyRootfs'],
+                  'capabilities_dropped':inspected['HostConfig'].get('CapDrop'),
+                  'mounts':[{'type':m['Type'],'destination':m['Destination']} for m in inspected['Mounts']]}
+        if boundary['network']!='none' or not boundary['read_only_root'] or any(m['type']=='bind' for m in boundary['mounts']):
+            raise RuntimeError('Independent boundary mismatch')
+        output=directory/'independent';output.mkdir()
+        run(['docker','cp',name+':/sandbox/out/.',output])
+        write(directory/'verifier-execution.json',{'exit_code':r.returncode,'stdout':r.stdout,'stderr':r.stderr,
+              'actual_boundary':boundary,'image_id':inspected['Image'],'oracle_sha256':digest(ROOT/'trusted'/('oracle.py' if case_id=='dateutil' else case_id+'_oracle.py'))})
+        if not (output/'acceptance.json').exists():raise RuntimeError('Verifier did not produce a complete report; no acceptance.')
+        result=json.loads((output/'acceptance.json').read_text())
+        if r.returncode not in [0,1]:raise RuntimeError('Verifier infrastructure failed')
+        return result
+    finally:
+        run(['docker','rm','-f',name],check=False)
+        run(['docker','image','rm',image],check=False)
+        run(['docker','volume','rm',volume],check=False)
