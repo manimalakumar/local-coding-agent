@@ -6,7 +6,7 @@ This hands-on tutorial follows a developer contributing to open-source libraries
 
 Start with **[tutorial-localCodeAgent.ipynb](tutorial-localCodeAgent.ipynb)**. It follows a linear sequence: **bug 1 before and after → bug 2 before and after → bug 3 before and after**. Request construction and invocation stay in the cells, with expandable public actions, results and measurements from the run you execute.
 
-For a browser reading view with results collapsed by default, [download the HTML reading view](https://github.com/manimalakumar/local-coding-agent/raw/refs/heads/main/tutorial-localCodeAgent.html), then open the downloaded file in your browser. It works offline and displays the notebook's saved code and results with expandable sections. GitHub's regular file preview shows HTML source; you can also open the [HTML file](tutorial-localCodeAgent.html) and choose **Download raw file**. The executed notebook remains the primary notebook, with all its saved outputs intact.
+For a browser reading view with results collapsed by default, open the [HTML reading view](tutorial-localCodeAgent.html), choose **Download raw file** on GitHub, then open the downloaded `.html` file in your browser. It works offline and displays the notebook's saved code and results with expandable sections. GitHub's regular file preview shows HTML source. The executed notebook remains the primary notebook, with all its saved outputs intact.
 
 | Case | Developer problem | Attempt to fix |
 | --- | --- | --- |
