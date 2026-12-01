@@ -7,7 +7,7 @@ from scripts.validate_notebook import validate
 def package():
     validate()
     output=ROOT/'local-coding-agent-cases.zip'
-    allowed={'.python-version','.dockerignore','.gitignore','AGENTS.md','LICENSE','NOTICE.md','README.md','cases','configs','docs','local_coding_agent_cases','policies','pyproject.toml','sandbox','scripts','tests','trusted','tutorial-localCodeAgent.ipynb','uv.lock'}
+    allowed={'.python-version','.dockerignore','.gitignore','AGENTS.md','NOTICE.md','README.md','cases','configs','docs','local_coding_agent_cases','policies','pyproject.toml','sandbox','scripts','tests','trusted','tutorial-localCodeAgent.ipynb','uv.lock'}
     excluded={'.git','.local','.venv','__pycache__','.pytest_cache','.ipynb_checkpoints'}
     with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(ROOT.rglob('*')):

@@ -13,3 +13,5 @@ Never substitute a Codex-authored repair and label it a local-model success. Kee
 Retain the README's existing developer-focused structure during engineering iterations. Keep qualification evidence and learning-log material separate from the live tutorial. Sanitize any evidence before public export; exclude credentials, personal paths and local environments. The project ZIP must contain the one primary notebook with its saved outputs intact.
 
 The notebook must never become a history log. Keep only the current linear workflow and current-run results in it; put engineering chronology and failed-attempt records in separate evidence files.
+
+Do not add a project-wide LICENSE file unless the user requests one. Preserve upstream attribution and dependency license files.
